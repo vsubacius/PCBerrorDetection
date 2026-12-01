@@ -15,8 +15,22 @@ include(${cmake_dir}/utilities.cmake)
 
 # Must match the asm symbols in main.cpp: _binary_student_c2_espdl_start and
 # _binary_boards_bin_start/_end. boards.bin comes from tools/make_boards.py.
-set(model_file ${CMAKE_CURRENT_LIST_DIR}/../models/student_c2.espdl)
-set(boards_file ${CMAKE_CURRENT_LIST_DIR}/../models/boards.bin)
+# PCB_DATASET picks the model and boards: deeppcb (default, models/) or pku
+# (models/pku/). File names stay the same, so the asm symbols do not change.
+#   idf.py -B build_pku -DPCB_DATASET=pku build
+if(NOT DEFINED PCB_DATASET)
+    set(PCB_DATASET deeppcb)
+endif()
+if(PCB_DATASET STREQUAL "pku")
+    set(models_dir ${CMAKE_CURRENT_LIST_DIR}/../models/pku)
+elseif(PCB_DATASET STREQUAL "deeppcb")
+    set(models_dir ${CMAKE_CURRENT_LIST_DIR}/../models)
+else()
+    message(FATAL_ERROR "PCB_DATASET must be deeppcb or pku, not '${PCB_DATASET}'")
+endif()
+message(STATUS "pcb_bench: dataset ${PCB_DATASET}, models from ${models_dir}")
+set(model_file ${models_dir}/student_c2.espdl)
+set(boards_file ${models_dir}/boards.bin)
 
 idf_component_register(
     SRCS "main.cpp" "gate.cpp" "board.cpp" "boards.cpp" "live.cpp" "camera.cpp"

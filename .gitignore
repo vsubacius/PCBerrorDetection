@@ -27,6 +27,7 @@ venv/
 
 # ESP-IDF
 firmware/**/build/
+firmware/**/build_*/
 firmware/**/sdkconfig
 firmware/**/sdkconfig.old
 firmware/**/managed_components/

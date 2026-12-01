@@ -54,6 +54,13 @@ constexpr int kGateThreshold = 5;
 const char *kClassNames[pcb::kNumClasses] = {"open", "short", "mousebite",
                                              "spur", "copper", "pin-hole"};
 
+// PKU mode reuses the 6-output head; slot 6 is missing_hole instead of
+// pin-hole (data/pku.py). The blob header says which dataset it holds.
+bool is_pku(const pcb::BoardSet &set) { return set.header->dataset == 'P'; }
+void apply_dataset_names(const pcb::BoardSet &set) {
+    kClassNames[5] = is_pku(set) ? "missing_hole" : "pin-hole";
+}
+
 // Both files are embedded in .rodata by main/CMakeLists.txt. The symbol is
 // "_binary_" + filename with dots replaced by underscores + "_start"/"_end".
 extern "C" const uint8_t model_espdl_start[] asm("_binary_student_c2_espdl_start");
@@ -372,8 +379,10 @@ void run_benchmark()
                       "rerun tools/make_boards.py", static_cast<unsigned>(blob_size));
         return;
     }
+    apply_dataset_names(set);
     const RunConfig cfg = {static_cast<char>(set.header->representation),
                            set.header->thresholds_logit};
+    ESP_LOGI(TAG, "dataset: %s", is_pku(set) ? "PKU-Market-PCB" : "DeepPCB");
     ESP_LOGI(TAG, "%u boards, input mode %c (%u channels), thresholds (logit) "
                   "%.3f %.3f %.3f %.3f %.3f %.3f",
              static_cast<unsigned>(set.header->n_boards), cfg.rep,
@@ -1063,6 +1072,7 @@ bool live_setup()
         ESP_LOGE(TAG, "models/boards.bin is missing or malformed");
         return false;
     }
+    apply_dataset_names(g.set);
     g.cfg = {static_cast<char>(g.set.header->representation), g.set.header->thresholds_logit};
     if (!pcb::alloc_board(&g.board)) {
         ESP_LOGE(TAG, "board allocation failed");
@@ -1091,6 +1101,7 @@ bool live_setup()
     rec.add_str("camera", g.camera_ok ? pcb::camera::sensor_name() : "none");
     rec.add_int("model_flash_bytes", model_espdl_end - model_espdl_start);
     rec.add_str("input_mode", g.cfg.rep == 'C' ? "C" : g.cfg.rep == 'B' ? "B" : "A");
+    rec.add_str("dataset", is_pku(g.set) ? "pku" : "deeppcb");
     rec.add_int("boards", g.set.header->n_boards);
     rec.add_int("cpu_mhz", CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
     rec.add_int("gate_threshold", kGateThreshold);

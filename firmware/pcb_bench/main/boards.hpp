@@ -24,7 +24,8 @@ struct BlobHeader {
     uint32_t in_channels;      // 1 (mode A) or 2 (modes B, C)
     float thresholds_logit[kNumClasses];
     uint32_t representation;   // 'A', 'B' or 'C'
-    uint8_t pad[64 - 4 - 4 * 4 - 4 * kNumClasses];
+    uint32_t dataset;          // 'P' = PKU-Market-PCB; 0 or 'D' = DeepPCB
+    uint8_t pad[64 - 4 - 5 * 4 - 4 * kNumClasses];
 };
 
 struct BlobDefect {

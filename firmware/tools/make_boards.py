@@ -32,7 +32,7 @@ Usage::
 Blob layout (little-endian), mirrored by ``main/boards.hpp``::
 
     header (64 B): "PCB1", u32 version, u32 n_boards, u32 in_channels,
-                   f32 thresholds_logit[6], u32 rep ('A'|'B'|'C'), pad
+                   f32 thresholds_logit[6], u32 rep ('A'|'B'|'C'), u32 dataset ('P' = PKU, 0 = DeepPCB), pad
     meta (512 B) per board: char name[16], u32 is_clean, u32 n_defects,
                    u8 y_mask[25], u8 ignore_mask[25], u8 expect_mask[25],
                    u8 has_expect, then n <= 48 defects of
@@ -48,6 +48,7 @@ import argparse
 import json
 import struct
 import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -88,7 +89,7 @@ def int8_decisions(onnx_path: Path, npz: Path, rep: str, boards: list,
     setting.quantize_activation_setting.calib_algorithm = "percentile"
     graph = espdl_quantize_onnx(
         onnx_import_file=str(onnx_path),
-        espdl_export_file=str(Path("/tmp") / "make_boards_check.espdl"),
+        espdl_export_file=str(Path(tempfile.gettempdir()) / "make_boards_check.espdl"),
         calib_dataloader=calib, calib_steps=len(calib),
         input_shape=[1, 2 if rep in "BC" else 1, 160, 160], target="esp32s3",
         quant_type="w8a8", setting=setting, collate_fn=lambda b: b,
@@ -117,6 +118,12 @@ def main() -> None:
     ap.add_argument("--n-clean", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="firmware/pcb_bench/models/boards.bin")
+    ap.add_argument("--min-defects", type=int, default=0,
+                    help="only pick boards with at least this many boxes (PKU "
+                         "crops are sparse; many have none)")
+    ap.add_argument("--dataset", default="deeppcb", choices=["deeppcb", "pku"],
+                    help="written to the header; the firmware names class 6 "
+                         "missing_hole for pku, pin-hole for deeppcb")
     args = ap.parse_args()
 
     config = json.loads((Path(args.run) / "config.json").read_text())
@@ -126,7 +133,9 @@ def main() -> None:
 
     data = TileData.load(args.npz, "val")
     rng = np.random.default_rng(args.seed)
-    picks = rng.choice(len(data), size=args.n_defective, replace=False)
+    pool = np.array([i for i in range(len(data))
+                     if len(data.boxes[i]) >= args.min_defects])
+    picks = rng.choice(pool, size=args.n_defective, replace=False)
 
     boards = []   # (name, is_clean, test, temp, y, ignore, boxes)
     for i in picks:
@@ -149,8 +158,9 @@ def main() -> None:
 
     in_channels = 1 if rep == "A" else 2
     blob = bytearray()
-    header = MAGIC + struct.pack("<III6fI", VERSION, len(boards), in_channels,
-                                 *thresholds.tolist(), ord(rep))
+    header = MAGIC + struct.pack("<III6fII", VERSION, len(boards), in_channels,
+                                 *thresholds.tolist(), ord(rep),
+                                 ord("P") if args.dataset == "pku" else 0)
     blob += header.ljust(HEADER_BYTES, b"\0")
 
     summary = []

@@ -1,0 +1,80 @@
+{
+  "hinton_kd_s0": {
+    "model": "student",
+    "representation": "C",
+    "loss_kind": "hinton_kd",
+    "alpha": 1.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 0,
+    "best_val_macro_ap": 0.9154010714389381,
+    "best_epoch": 25,
+    "epochs_run": 30
+  },
+  "defect_kd_s0": {
+    "model": "student",
+    "representation": "C",
+    "loss_kind": "defect_kd",
+    "alpha": 3.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 0,
+    "best_val_macro_ap": 0.9209416462271153,
+    "best_epoch": 25,
+    "epochs_run": 30
+  },
+  "hinton_kd_s1": {
+    "model": "student",
+    "representation": "C",
+    "loss_kind": "hinton_kd",
+    "alpha": 1.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 1,
+    "best_val_macro_ap": 0.8953826993048254,
+    "best_epoch": 24,
+    "epochs_run": 30
+  },
+  "defect_kd_s1": {
+    "model": "student",
+    "representation": "C",
+    "loss_kind": "defect_kd",
+    "alpha": 3.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 1,
+    "best_val_macro_ap": 0.9017738536705764,
+    "best_epoch": 29,
+    "epochs_run": 30
+  },
+  "hinton_kd_s2": {
+    "model": "student",
+    "representation": "C",
+    "loss_kind": "hinton_kd",
+    "alpha": 1.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 2,
+    "best_val_macro_ap": 0.9163293198410912,
+    "best_epoch": 28,
+    "epochs_run": 30
+  },
+  "defect_kd_s2": {
+    "model": "student",
+    "representation": "C",
+    "loss_kind": "defect_kd",
+    "alpha": 3.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 2,
+    "best_val_macro_ap": 0.9009430715083981,
+    "best_epoch": 28,
+    "epochs_run": 30
+  }
+}
