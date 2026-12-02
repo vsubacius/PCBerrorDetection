@@ -595,6 +595,23 @@ struct LiveState {
     bool flat_valid = false;
     int selected = 0;
     bool camera_ok = false;
+
+    // Color path (PKU boards): the camera delivers RGB565, the board is
+    // binarized with the PKU copper rule, and the printed template can be
+    // captured with the camera to serve as the reference ("t").
+    bool color = false;
+    uint8_t *warp_g = nullptr;       // live::kWarpSize^2, green plane
+    uint8_t *live_temp = nullptr;    // 640x640 0/1, template captured by the camera
+    int live_temp_board = -1;        // board the captured template belongs to
+    int live_t_red = -1;             // copper thresholds of the captured template
+    int live_t_green = -1;
+    const uint8_t *rgb = nullptr;    // held color frame (driver buffer) between begin/end
+    int rgb_w = 0;
+    int rgb_h = 0;
+    int gray_scale = 1;              // rgb pixels per g.frame pixel
+    uint16_t *auto_cells = nullptr;  // automatic light correction, kept for the color sampler
+    pcb::live::FlatField auto_ff;
+    const pcb::live::FlatField *light = nullptr;   // the correction used on the last frame
 };
 
 LiveState g;
@@ -691,6 +708,10 @@ void print_help()
 {
     printf("\n");
     printf("=============================== PCB live test ===============================\n");
+    if (g.color) {
+        printf(" COLOR mode (PKU): real PCB photos; camera template %s\n",
+               g.live_temp_board >= 0 ? "captured" : "not captured yet (t)");
+    }
     printf(" camera: %s, %s%s\n", g.camera_ok ? pcb::camera::sensor_name() : "NOT FOUND",
            g.camera_ok ? pcb::camera::size(pcb::camera::current_size()).name : "-",
            g.flat_valid ? ", flat field recorded" : ", automatic light correction");
@@ -703,8 +724,14 @@ void print_help()
     }
     printf(" commands (type, then Enter):\n");
     printf("   0-9  select the board that is under the camera\n");
-    printf("   c    capture and test the selected board\n");
-    printf("   v    live view on the PC screen; in the view: c = capture, 0-9 = board, Enter = stop\n");
+    if (g.color) {
+        printf("   t    capture the TEMPLATE sheet of the selected board (do this first)\n");
+        printf("   c    capture the TEST sheet and test it against the captured template\n");
+    } else {
+        printf("   c    capture and test the selected board\n");
+    }
+    printf("   v    live view on the PC screen; in the view: %sc = capture, 0-9 = board, Enter = stop\n",
+           g.color ? "t = template, " : "");
     printf("   p    save a full-quality preview frame\n");
     printf("   w    record a blank white sheet as the flat field;  x  forget it\n");
     printf("   r    next camera resolution\n");
@@ -717,9 +744,36 @@ void print_help()
 
 double g_last_capture_ms = 0;
 
-bool capture_frame()
+// Color mode: the frame stays in the camera driver until release_color().
+void release_color()
+{
+    if (g.rgb != nullptr) {
+        pcb::camera::capture_color_end();
+        g.rgb = nullptr;
+    }
+}
+
+bool capture_frame(bool keep_color = false)
 {
     const int64_t t0 = esp_timer_get_time();
+    if (g.color) {
+        release_color();
+        if (!pcb::camera::capture_color_begin(&g.rgb, &g.rgb_w, &g.rgb_h)) {
+            g.rgb = nullptr;
+            return false;
+        }
+        // The gray copy is at most 800 px wide (it only has to find the corner squares).
+        g.gray_scale = (g.rgb_w + 799) / 800;
+        g.frame_w = g.rgb_w / g.gray_scale;
+        g.frame_h = g.rgb_h / g.gray_scale;
+        pcb::live::rgb565_to_gray(g.rgb, g.rgb_w, g.rgb_h, g.gray_scale, g.frame);
+        if (!keep_color) {
+            release_color();
+        }
+        g_last_capture_ms = (esp_timer_get_time() - t0) / 1000.0;
+        ESP_LOGI(TAG, "captured %dx%d color in %.0f ms", g.rgb_w, g.rgb_h, g_last_capture_ms);
+        return true;
+    }
     if (!pcb::camera::capture(g.frame, &g.frame_w, &g.frame_h)) {
         return false;
     }
@@ -732,16 +786,18 @@ void normalize_frame()
 {
     if (g.flat_valid && g.flat.w == g.frame_w && g.flat.h == g.frame_h) {
         pcb::live::apply_flat_field(g.frame, g.frame_w, g.frame_h, g.flat);
+        g.light = &g.flat;
         return;
     }
     // Automatic: paper brightness from the frame itself.
     static uint16_t cells[(1600 / 32 + 1) * (1200 / 32 + 1)];
-    pcb::live::FlatField ff;
+    pcb::live::FlatField &ff = g.auto_ff;
     ff.cell = 32;
     ff.mean = cells;
     const pcb::live::Frame f = {g.frame, g.frame_w, g.frame_h};
     pcb::live::build_auto_background(f, 3, &ff);
     pcb::live::apply_flat_field(g.frame, g.frame_w, g.frame_h, ff);
+    g.light = &ff;
 }
 
 void command_flat_field()
@@ -779,7 +835,7 @@ void command_preview()
 int64_t g_view_start = 0;
 
 // What the last key in the view asked for.
-enum class ViewKey { kNone, kCapture, kStop };
+enum class ViewKey { kNone, kCapture, kTemplate, kStop };
 ViewKey g_view_key = ViewKey::kNone;
 uint8_t g_view_last = '\n';
 
@@ -801,6 +857,10 @@ bool view_should_stop()
         }
         if (ch == 'c') {
             g_view_key = ViewKey::kCapture;
+            return true;
+        }
+        if (ch == 't' && g.color) {
+            g_view_key = ViewKey::kTemplate;
             return true;
         }
         if (ch == 'q') {
@@ -830,6 +890,7 @@ bool view_send_frame(const uint8_t *jpeg, size_t n, int w, int h)
 }
 
 void command_capture();
+void command_template();
 
 void drain_input()
 {
@@ -857,10 +918,13 @@ void command_view()
         const double secs = (esp_timer_get_time() - g_view_start) / 1e6;
         ESP_LOGI(TAG, "live view: %d frames in %.0f s (%.1f per second)", frames, secs,
                  secs > 0 ? frames / secs : 0.0);
-        if (g_view_key != ViewKey::kCapture) {
+        if (g_view_key == ViewKey::kTemplate) {
+            command_template();
+        } else if (g_view_key == ViewKey::kCapture) {
+            command_capture();
+        } else {
             break;
         }
-        command_capture();
         ESP_LOGI(TAG, "back to the live view (c = capture again, Enter = stop)");
     }
     ESP_LOGI(TAG, "live view stopped");
@@ -878,13 +942,19 @@ void command_capture()
     ESP_LOGI(TAG, "######## live test: board %d (%s, %s) ########", index, meta.name,
              meta.is_clean ? "clean" : "defective");
 
-    if (!capture_frame()) {
+    if (!capture_frame(true)) {
         return;
     }
     vTaskDelay(1);
     int64_t t = esp_timer_get_time();
     normalize_frame();
     const double normalize_ms = (esp_timer_get_time() - t) / 1000.0;
+    const bool cam_template = g.color && g.live_temp_board == index;
+    if (g.color && !cam_template) {
+        ESP_LOGW(TAG, "no camera template for board %d yet: comparing with the stored PC "
+                      "template. For the demo, put the TEMPLATE sheet under the camera and "
+                      "type t first.", index);
+    }
 
     // Reference: the stored copy of the same board, gate off.
     pcb::unpack_board(g.set, index, g.board);
@@ -896,7 +966,25 @@ void command_capture()
     // Align the frame to the template; board.test becomes the live image.
     t = esp_timer_get_time();
     const pcb::live::Frame f = {g.frame, g.frame_w, g.frame_h};
-    pcb::live::AlignResult a = pcb::live::align_frame(f, g.board.temp, g.board.test, g.warp);
+    pcb::live::AlignResult a;
+    if (g.color) {
+        pcb::live::ColorFrame cf;
+        cf.rgb565 = g.rgb;
+        cf.w = g.rgb_w;
+        cf.h = g.rgb_h;
+        cf.scale = g.gray_scale;
+        cf.light = g.light;
+        a = pcb::live::align_frame_color(f, cf, cam_template ? g.live_temp : g.board.temp,
+                                         cam_template ? g.live_t_red : -1,
+                                         cam_template ? g.live_t_green : -1,
+                                         g.board.test, g.warp, g.warp_g);
+        release_color();
+        if (cam_template) {
+            memcpy(g.board.temp, g.live_temp, static_cast<size_t>(pcb::kBoardSize) * pcb::kBoardSize);
+        }
+    } else {
+        a = pcb::live::align_frame(f, g.board.temp, g.board.test, g.warp);
+    }
     const double align_ms = (esp_timer_get_time() - t) / 1000.0;
     vTaskDelay(1);
     ESP_LOGI(TAG, "light correction %.0f ms (%s), alignment %.0f ms", normalize_ms,
@@ -917,10 +1005,19 @@ void command_capture()
                   "(next best orientation %d)",
              a.orientation & 3, a.orientation >= 4 ? " mirrored" : "", a.coarse_mismatch,
              a.coarse_samples, a.coarse_second);
-    ESP_LOGI(TAG, "board threshold %u, sharpness %.1f, shift (%d,%d), %.2f%% of pixels "
-                  "differ from template after shift",
-             a.board_threshold, a.sharpness, a.shift_x, a.shift_y,
-             100.0 * a.shift_mismatch / a.shift_samples);
+    if (g.color) {
+        ESP_LOGI(TAG, "copper thresholds red %d green %d (%s), paper RGB %.0f/%.0f/%.0f, "
+                      "sharpness %.1f, shift (%d,%d), %.2f%% of pixels differ from the %s template",
+                 a.t_red, a.t_green, cam_template ? "from the camera template" : "Otsu on this frame",
+                 a.paper_rgb[0], a.paper_rgb[1], a.paper_rgb[2], a.sharpness, a.shift_x,
+                 a.shift_y, 100.0 * a.shift_mismatch / a.shift_samples,
+                 cam_template ? "camera" : "stored");
+    } else {
+        ESP_LOGI(TAG, "board threshold %u, sharpness %.1f, shift (%d,%d), %.2f%% of pixels "
+                      "differ from template after shift",
+                 a.board_threshold, a.sharpness, a.shift_x, a.shift_y,
+                 100.0 * a.shift_mismatch / a.shift_samples);
+    }
     if (a.board_side_px < 0.45f * pcb::live::kBoardPx) {
         ESP_LOGW(TAG, "board is small in the frame (%.0f px): use a higher resolution (r)",
                  a.board_side_px);
@@ -967,6 +1064,10 @@ void command_capture()
     char name[32];
     snprintf(name, sizeof(name), "board%d_live", index);
     dump_board(name, g.board.test);
+    if (cam_template) {
+        snprintf(name, sizeof(name), "board%d_camtemplate", index);
+        dump_board(name, g.live_temp);
+    }
     pcb::unpack_board(g.set, index, g.board);
     snprintf(name, sizeof(name), "board%d_stored", index);
     dump_board(name, g.board.test);
@@ -979,6 +1080,10 @@ void command_capture()
     rec.add_int("frame_w", g.frame_w);
     rec.add_int("frame_h", g.frame_h);
     rec.add_str("light", g.flat_valid ? "flat_field" : "auto");
+    rec.add_int("color", g.color);
+    rec.add_int("camera_template", cam_template);
+    rec.add_int("t_red", a.t_red);
+    rec.add_int("t_green", a.t_green);
     rec.add("board_camera_px", a.board_side_px);
     rec.add("camera_px_per_board_px", a.board_side_px / pcb::live::kBoardPx);
     rec.add("sharpness", a.sharpness);
@@ -1009,6 +1114,80 @@ void command_capture()
             t_off.tiles_run ? t_off.infer_us / 1000.0 / t_off.tiles_run : 0.0);
     rec.add("gate_on_ms", t_on.total_us() / 1000.0);
     rec.add("gate_on_gate_ms", t_on.gate_us / 1000.0);
+    rec.add_memory();
+    rec.emit();
+}
+
+// Color mode: capture the printed TEMPLATE sheet of the selected board. Its
+// binarized board becomes the reference for that board's TEST sheet, and its
+// copper thresholds are reused there -- the protocol the training data used
+// (data/pku.py thresholds each test photo at its template's levels).
+void command_template()
+{
+    if (!g.camera_ok || !g.color) {
+        ESP_LOGE(TAG, "t is for color (PKU) boards with a camera");
+        return;
+    }
+    const int index = g.selected;
+    const pcb::BlobBoardMeta &meta = g.set.meta[index];
+    ESP_LOGI(TAG, "");
+    ESP_LOGI(TAG, "######## template capture: board %d (%s) ########", index, meta.name);
+    if (!capture_frame(true)) {
+        return;
+    }
+    vTaskDelay(1);
+    normalize_frame();
+    pcb::unpack_board(g.set, index, g.board);   // stored template: orientation reference
+    const int64_t t = esp_timer_get_time();
+    const pcb::live::Frame f = {g.frame, g.frame_w, g.frame_h};
+    pcb::live::ColorFrame cf;
+    cf.rgb565 = g.rgb;
+    cf.w = g.rgb_w;
+    cf.h = g.rgb_h;
+    cf.scale = g.gray_scale;
+    cf.light = g.light;
+    const pcb::live::AlignResult a = pcb::live::align_frame_color(
+        f, cf, g.board.temp, -1, -1, g.live_temp, g.warp, g.warp_g);
+    release_color();
+    const double align_ms = (esp_timer_get_time() - t) / 1000.0;
+    if (!a.ok) {
+        ESP_LOGE(TAG, "TEMPLATE CAPTURE FAILED: %s", a.message);
+        ESP_LOGE(TAG, "is the TEMPLATE sheet of board %d under the camera? (p saves a preview)", index);
+        return;
+    }
+    int diff = 0;
+    for (int i = 0; i < pcb::kBoardSize * pcb::kBoardSize; ++i) {
+        diff += g.live_temp[i] != g.board.temp[i];
+    }
+    g.live_temp_board = index;
+    g.live_t_red = a.t_red;
+    g.live_t_green = a.t_green;
+    ESP_LOGI(TAG, "template captured in %.0f ms: board %.0f camera px wide (%.2f camera px per "
+                  "board px), orientation %d%s, copper thresholds red %d green %d, paper RGB "
+                  "%.0f/%.0f/%.0f, sharpness %.1f",
+             align_ms, a.board_side_px, a.board_side_px / pcb::live::kBoardPx, a.orientation & 3,
+             a.orientation >= 4 ? " mirrored" : "", a.t_red, a.t_green, a.paper_rgb[0],
+             a.paper_rgb[1], a.paper_rgb[2], a.sharpness);
+    ESP_LOGI(TAG, "camera template vs the PC-binarized photo: %.2f%% of pixels differ",
+             100.0 * diff / (pcb::kBoardSize * pcb::kBoardSize));
+    if (a.board_side_px < 0.9f * pcb::live::kBoardPx) {
+        ESP_LOGW(TAG, "under 0.9 camera px per board px: use a higher resolution (r) or move "
+                      "the camera closer");
+    }
+    ESP_LOGI(TAG, "now put the TEST sheet of board %d under the camera and type c", index);
+    char name[32];
+    snprintf(name, sizeof(name), "board%d_camtemplate", index);
+    dump_board(name, g.live_temp);
+    Record rec("template_capture");
+    rec.add_int("board_index", index);
+    rec.add_str("board", meta.name);
+    rec.add_int("frame_w", g.rgb_w);
+    rec.add_int("frame_h", g.rgb_h);
+    rec.add("camera_px_per_board_px", a.board_side_px / pcb::live::kBoardPx);
+    rec.add_int("t_red", a.t_red);
+    rec.add_int("t_green", a.t_green);
+    rec.add("vs_pc_template_pct", 100.0 * diff / (pcb::kBoardSize * pcb::kBoardSize));
+    rec.add("align_ms", align_ms);
     rec.add_memory();
     rec.emit();
 }
@@ -1080,7 +1259,21 @@ bool live_setup()
     }
     g.gate_scratch = static_cast<uint8_t *>(
         heap_caps_malloc(pcb::gate_scratch_bytes(), MALLOC_CAP_INTERNAL));
-    g.frame = static_cast<uint8_t *>(heap_caps_malloc(1600 * 1200, MALLOC_CAP_SPIRAM));
+    // Color mode keeps the camera's RGB565 frame in the driver (3.8 MB at UXGA),
+    // so g.frame only holds the gray copy, at most 800x600.
+    g.color = is_pku(g.set);
+    g.frame = static_cast<uint8_t *>(
+        heap_caps_malloc(g.color ? 800 * 600 : 1600 * 1200, MALLOC_CAP_SPIRAM));
+    if (g.color) {
+        g.warp_g = static_cast<uint8_t *>(heap_caps_malloc(
+            static_cast<size_t>(pcb::live::kWarpSize) * pcb::live::kWarpSize, MALLOC_CAP_SPIRAM));
+        g.live_temp = static_cast<uint8_t *>(heap_caps_malloc(
+            static_cast<size_t>(pcb::kBoardSize) * pcb::kBoardSize, MALLOC_CAP_SPIRAM));
+        if (!g.warp_g || !g.live_temp) {
+            ESP_LOGE(TAG, "color buffer allocation failed");
+            return false;
+        }
+    }
     g.warp = static_cast<uint8_t *>(heap_caps_malloc(
         static_cast<size_t>(pcb::live::kWarpSize) * pcb::live::kWarpSize, MALLOC_CAP_SPIRAM));
     g.flat_cells = static_cast<uint16_t *>(heap_caps_malloc(
@@ -1156,14 +1349,16 @@ extern "C" void app_main(void)
             const int index = ch - '0';
             if (index < static_cast<int>(g.set.header->n_boards)) {
                 g.selected = index;
-                ESP_LOGI(TAG, "selected board %d (%s, %s) -- place its sheet under the camera, "
-                              "then type c", index, g.set.meta[index].name,
-                         g.set.meta[index].is_clean ? "clean" : "defective");
+                ESP_LOGI(TAG, "selected board %d (%s, %s) -- place its %s sheet under the camera, "
+                              "then type %s", index, g.set.meta[index].name,
+                         g.set.meta[index].is_clean ? "clean" : "defective",
+                         g.color ? "TEMPLATE" : "", g.color ? "t" : "c");
             }
             continue;
         }
         switch (ch) {
         case 'c': command_capture(); break;
+        case 't': command_template(); break;
         case 'p': command_preview(); break;
         case 'v': command_view(); break;
         case 'w': command_flat_field(); break;

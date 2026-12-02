@@ -37,7 +37,7 @@ set(model_file ${models_dir}/student_c2.espdl)
 set(boards_file ${models_dir}/boards.bin)
 
 idf_component_register(
-    SRCS "main.cpp" "gate.cpp" "board.cpp" "boards.cpp" "live.cpp" "camera.cpp"
+    SRCS "main.cpp" "gate.cpp" "board.cpp" "boards.cpp" "live.cpp" "camera.cpp" "pcb_binarize.cpp"
     INCLUDE_DIRS "."
     REQUIRES esp-dl esp_timer esp32-camera esp_driver_usb_serial_jtag
 )

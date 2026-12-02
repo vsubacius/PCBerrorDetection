@@ -30,6 +30,13 @@ int current_size();
 // so the frame is taken after this call starts.
 bool capture(uint8_t *dst, int *w, int *h);
 
+// Color capture (RGB565, 2 bytes per pixel, high byte first). The frame
+// stays in the driver's buffer -- no copy, which matters at UXGA (3.8 MB) --
+// until capture_color_end(), which also stops the camera. Call it as soon as
+// the frame has been used.
+bool capture_color_begin(const uint8_t **rgb565, int *w, int *h);
+void capture_color_end();
+
 // Live view: start the camera in JPEG mode at the current resolution and call
 // on_frame(jpeg, bytes, w, h) for every frame until should_stop() is true or
 // on_frame returns false. The camera is off again afterwards. Returns the

@@ -56,6 +56,53 @@ RESULTS = Path("results")
 last_saved = {"compare": ""}
 current = {"ser": None}
 last_boards = {}
+# Color (PKU) demo: tile firings of the current live test, for the result picture.
+TILE_LINE = re.compile(r"tile\s+(\d+)\s+(\S+)\s+logit\s+(-?[\d.]+)\s+(\w+)")
+live_fires = []
+
+
+def note_log_line(line):
+    if "######## live test" in line:
+        live_fires.clear()
+        return
+    m = TILE_LINE.search(line)
+    if m:
+        live_fires.append((int(m.group(1)), m.group(2), m.group(4)))
+
+
+def save_demo_image(board, live, camtemp, stamp):
+    """camera test | camera template | difference, with the tiles that fired boxed.
+
+    Red box = a firing on a tile that holds a labelled defect (TP), yellow =
+    any other firing. Tiles are 160 px on a 120 px stride (5x5 grid)."""
+    from PIL import ImageDraw
+    h, w = live.shape
+    diff = np.stack([live] * 3, -1).copy()
+    diff[(live == 0) & (camtemp == 255)] = (255, 0, 0)
+    diff[(live == 255) & (camtemp == 0)] = (0, 80, 255)
+    imgs = [Image.fromarray(np.stack([live] * 3, -1).copy()),
+            Image.fromarray(np.stack([camtemp] * 3, -1).copy()), Image.fromarray(diff)]
+    by_tile = {}
+    for t, cls, kind in live_fires:
+        by_tile.setdefault(t, []).append((cls, kind))
+    for im in (imgs[0], imgs[2]):
+        d = ImageDraw.Draw(im)
+        for t, items in by_tile.items():
+            x0, y0 = (t % 5) * 120, (t // 5) * 120
+            col = (255, 0, 0) if any(k == "TP" for _, k in items) else (255, 200, 0)
+            d.rectangle([x0 + 2, y0 + 2, x0 + 157, y0 + 157], outline=col, width=4)
+            d.text((x0 + 8, y0 + 6), ", ".join(c for c, _ in items), fill=col)
+    gap = Image.new("RGB", (8, h), (128, 128, 128))
+    out = Image.new("RGB", (3 * w + 16, h))
+    x = 0
+    for im in (imgs[0], gap, imgs[1], gap, imgs[2]):
+        out.paste(im, (x, 0))
+        x += im.width
+    path = CAPTURES / f"{board}_demo_{stamp}.png"
+    out.save(path)
+    print(f"[monitor] saved {path}  (camera test | camera template | difference; "
+          f"red box = defect found, yellow = other firing)")
+    return path
 
 
 def find_port():
@@ -261,7 +308,7 @@ def save_image(header, data):
     path = CAPTURES / f"{name}_{stamp}.png"
     Image.fromarray(img).save(path)
     print(f"[monitor] saved {path}")
-    if name.endswith("_live") or name.endswith("_stored"):
+    if name.endswith("_live") or name.endswith("_stored") or name.endswith("_camtemplate"):
         board, which = name.rsplit("_", 1)
         last_boards[(board, which)] = img
         live = last_boards.get((board, "live"))
@@ -277,6 +324,9 @@ def save_image(header, data):
             Image.fromarray(comp).save(cpath)
             print(f"[monitor] saved {cpath}  (live | stored | difference)")
             last_saved["compare"] = str(cpath)
+            camtemp = last_boards.pop((board, "camtemplate"), None)
+            if camtemp is not None:
+                last_saved["compare"] = str(save_demo_image(board, live, camtemp, stamp))
             del last_boards[(board, "live")]
             del last_boards[(board, "stored")]
 
@@ -351,6 +401,7 @@ def main():
                                 if line.split()[1] != "live":
                                     print(f"[monitor] receiving image {line.split()[1]} ...")
                                 continue
+                            note_log_line(line)
                             print(line)
                             log.write(line + "\n")
                             log.flush()

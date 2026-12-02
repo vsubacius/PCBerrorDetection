@@ -1,0 +1,77 @@
+    // 4. Try the 8 ways to match image corners to board corners.
+    //    Image picks are in clockwise order (TL, TR, BR, BL in image coords).
+    //    Board corners are also clockwise in board coords (y down). A mirror
+    //    reverses the order.
+    constexpr int kCoarse = 64;   // coarse grid per side
+    r.coarse_samples = kCoarse * kCoarse;
+    int best_mis = 1 << 30;
+    int second_mis = 1 << 30;
+    double best_h[9] = {};
+    int best_o = -1;
+    for (int o = 0; o < 8; ++o) {
+        const int rot = o & 3;
+        const bool mirror = o >= 4;
+        Point src[4];
+        for (int d = 0; d < 4; ++d) {
+            const int corner = mirror ? ((rot - d) % 4 + 4) % 4 : (rot + d) % 4;
+            src[d] = fiducial_board_position(corner);
+        }
+        double h[9];
+        if (!solve_homography(src, img_pt, h)) {
+            continue;
+        }
+        const HomographyF hf(h);
+        int mis = 0;
+        for (int gy = 0; gy < kCoarse; ++gy) {
+            const int by = gy * kBoardPx / kCoarse + kBoardPx / (2 * kCoarse);
+            for (int gx = 0; gx < kCoarse; ++gx) {
+                const int bx = gx * kBoardPx / kCoarse + kBoardPx / (2 * kCoarse);
+                const Point p = hf.map(static_cast<float>(bx), static_cast<float>(by));
+                const uint8_t bit = bilinear(frame, p.x, p.y) > r.frame_threshold ? 1 : 0;
+                mis += bit != template_board[by * kBoardPx + bx];
+            }
+        }
+        if (mis < best_mis) {
+            second_mis = best_mis;
+            best_mis = mis;
+            best_o = o;
+            memcpy(best_h, h, sizeof(h));
+        } else if (mis < second_mis) {
+            second_mis = mis;
+        }
+    }
+    if (best_o < 0) {
+        snprintf(r.message, sizeof(r.message), "homography failed for every orientation");
+        return r;
+    }
+    // A real match disagrees with the template on a few percent of samples
+    // (defects, print and camera error); a wrong one on a third or more.
+    if (best_mis > r.coarse_samples * 15 / 100) {
+        snprintf(r.message, sizeof(r.message),
+                 "the printed board does not match the stored template (best %d of %d samples "
+                 "differ, need < 15%%): wrong board number selected, or a corner square not in view",
+                 best_mis, r.coarse_samples);
+        r.orientation = best_o;
+        r.coarse_mismatch = best_mis;
+        r.coarse_second = second_mis;
+        return r;
+    }
+    r.orientation = best_o;
+    r.coarse_mismatch = best_mis;
+    r.coarse_second = second_mis;
+    memcpy(r.homography, best_h, sizeof(best_h));
+    for (int c = 0; c < 4; ++c) {
+        const Point fp = fiducial_board_position(c);
+        const Point ip = apply_homography(best_h, fp.x, fp.y);
+        // The image blob nearest to where board corner c's fiducial maps.
+        int nearest = 0;
+        for (int d = 1; d < 4; ++d) {
+            if (distance(img_pt[d], ip) < distance(img_pt[nearest], ip)) {
+                nearest = d;
+            }
+        }
+        r.fiducial[c] = img_pt[nearest];
+        r.fiducial_area[c] = img_area[nearest];
+    }
+    r.board_side_px = mean_side * kBoardPx / (kBoardPx + 2 * kFidOffset);
+

@@ -52,7 +52,7 @@ char g_sensor[24] = "none";
 // every frame whose size differs from the size it was started with
 // (cam_hal.c, "FB-SIZE"), so a size change needs a full restart; changing the
 // size with set_framesize() alone makes every capture time out.
-bool start(int index, bool jpeg = false)
+bool start(int index, bool jpeg = false, bool color = false)
 {
     camera_config_t config = {};
     config.pin_pwdn = kPinPwdn;
@@ -74,7 +74,7 @@ bool start(int index, bool jpeg = false)
     config.xclk_freq_hz = 20000000;
     config.ledc_timer = LEDC_TIMER_0;
     config.ledc_channel = LEDC_CHANNEL_0;
-    config.pixel_format = jpeg ? PIXFORMAT_JPEG : PIXFORMAT_GRAYSCALE;
+    config.pixel_format = jpeg ? PIXFORMAT_JPEG : color ? PIXFORMAT_RGB565 : PIXFORMAT_GRAYSCALE;
     config.frame_size = kModes[index].frame;
     // Live view: small JPEG frames, two buffers, always the newest frame.
     config.jpeg_quality = 16;
@@ -202,6 +202,55 @@ int stream_jpeg(bool (*on_frame)(const uint8_t *, size_t, int, int), bool (*shou
     }
     esp_camera_deinit();
     return frames;
+}
+
+namespace {
+camera_fb_t *g_color_fb = nullptr;
+}
+
+bool capture_color_begin(const uint8_t **rgb565, int *w, int *h)
+{
+    if (g_color_fb != nullptr) {
+        capture_color_end();
+    }
+    if (!start(g_mode, false, true)) {
+        return false;
+    }
+    for (int i = 0; i < kSettleFrames; ++i) {
+        camera_fb_t *old = esp_camera_fb_get();
+        if (old != nullptr) {
+            esp_camera_fb_return(old);
+        }
+    }
+    camera_fb_t *fb = esp_camera_fb_get();
+    if (fb == nullptr) {
+        ESP_LOGE(TAG, "no color frame from the camera");
+        esp_camera_deinit();
+        return false;
+    }
+    const size_t n = static_cast<size_t>(fb->width) * fb->height * 2;
+    if (fb->format != PIXFORMAT_RGB565 || fb->len < n) {
+        ESP_LOGE(TAG, "unexpected color frame: format %d, %ux%u, %u bytes", fb->format,
+                 static_cast<unsigned>(fb->width), static_cast<unsigned>(fb->height),
+                 static_cast<unsigned>(fb->len));
+        esp_camera_fb_return(fb);
+        esp_camera_deinit();
+        return false;
+    }
+    g_color_fb = fb;
+    *rgb565 = fb->buf;
+    *w = fb->width;
+    *h = fb->height;
+    return true;
+}
+
+void capture_color_end()
+{
+    if (g_color_fb != nullptr) {
+        esp_camera_fb_return(g_color_fb);
+        g_color_fb = nullptr;
+        esp_camera_deinit();
+    }
 }
 
 }  // namespace camera

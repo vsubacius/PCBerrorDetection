@@ -73,6 +73,11 @@ struct AlignResult {
     int shift_samples = 0;
 
     float sharpness = 0;        // mean |Laplacian| of the resampled board (relative)
+
+    // Color path only (align_frame_color): the copper thresholds used.
+    int t_red = -1;
+    int t_green = -1;
+    float paper_rgb[3] = {};    // mean light-corrected R, G, B outside the board (white balance check)
 };
 
 // Flat field: per-cell mean of a blank white sheet, applied as gray * 230 / bg.
@@ -98,6 +103,43 @@ void apply_flat_field(uint8_t *gray, int w, int h, const FlatField &ff);
 void build_auto_background(const Frame &frame, int spread, FlatField *ff);
 
 uint8_t otsu_threshold(const uint32_t hist[256]);
+
+// A color camera frame (RGB565, 2 bytes per pixel, high byte first as the
+// esp32-camera driver delivers it) plus a downscaled gray copy of it.
+// The gray copy (`Frame`, w/scale x h/scale) is only used to find the corner
+// squares and for light correction; the board itself is sampled from the
+// full-resolution color pixels.
+struct ColorFrame {
+    const uint8_t *rgb565 = nullptr;
+    int w = 0;
+    int h = 0;
+    int scale = 1;                     // full-res pixels per gray pixel
+    const FlatField *light = nullptr;  // on the gray copy; null = no correction
+};
+
+// Downscale an RGB565 frame to gray (box average of scale x scale pixels,
+// gray = (77 R + 150 G + 29 B) / 256). `gray` holds (w/scale)*(h/scale) bytes.
+void rgb565_to_gray(const uint8_t *rgb565, int w, int h, int scale, uint8_t *gray);
+
+// Color pipeline for PKU-trained models: the same corner squares and
+// orientation/shift search as align_frame, but the board is binarized with
+// the PKU copper rule (pcb_binarize.hpp, data/binarize.py):
+//
+//     copper = (red > t_red) | ((green > t_green) & (red <= t_red))
+//     board pixel = 1 where there is NO copper
+//
+// t_red / t_green < 0 (a TEMPLATE capture): the levels are fitted so that the
+// rule reproduces `template_board` (the PC binarization of the same template
+// photo) as closely as possible -- the print and the camera change the
+// colors, but not what is copper. Otherwise the given levels are used: pass
+// the template capture's levels for the TEST capture, the protocol the
+// training data used (data/pku.py thresholds each test photo at its
+// template's levels). `template_board` is also the reference for the
+// orientation and shift search (the camera-captured template for a TEST
+// capture). `warp_r` and `warp_g` each hold kWarpSize^2 bytes.
+AlignResult align_frame_color(const Frame &gray_small, const ColorFrame &color,
+                              const uint8_t *template_board, int t_red, int t_green,
+                              uint8_t *out_test, uint8_t *warp_r, uint8_t *warp_g);
 
 // Full pipeline. `template_board` is the stored 640x640 0/1 template.
 // `out_test` receives the 640x640 0/1 aligned test image.

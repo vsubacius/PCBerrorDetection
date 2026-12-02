@@ -1,0 +1,75 @@
+    // 7. Shift search against the template. Threshold the resampled board once
+    //    (in place: 0/1), then search all shifts on every 4th pixel and refine
+    //    the best ones on every 2nd pixel.
+    yield_now();
+    for (size_t i = 0, n = static_cast<size_t>(kWarpSize) * kWarpSize; i < n; ++i) {
+        warp_scratch[i] = warp_scratch[i] > thr ? 1 : 0;
+    }
+    auto mismatch = [&](int dx, int dy, int step) {
+        int mis = 0;
+        for (int y = 0; y < kBoardPx; y += step) {
+            const uint8_t *w = warp_scratch + static_cast<size_t>(y + kShiftRadius + dy) * kWarpSize
+                               + kShiftRadius + dx;
+            const uint8_t *t = template_board + static_cast<size_t>(y) * kBoardPx;
+            for (int x = 0; x < kBoardPx; x += step) {
+                mis += w[x] ^ t[x];
+            }
+        }
+        return mis;
+    };
+    // Coarse pass: keep the 4 best shifts.
+    constexpr int kKeep = 4;
+    int keep_mis[kKeep];
+    int keep_dx[kKeep];
+    int keep_dy[kKeep];
+    for (int k = 0; k < kKeep; ++k) {
+        keep_mis[k] = 1 << 30;
+        keep_dx[k] = 0;
+        keep_dy[k] = 0;
+    }
+    for (int dy = -kShiftRadius; dy <= kShiftRadius; ++dy) {
+        for (int dx = -kShiftRadius; dx <= kShiftRadius; ++dx) {
+            const int mis = mismatch(dx, dy, 4);
+            int worst = 0;
+            for (int k = 1; k < kKeep; ++k) {
+                if (keep_mis[k] > keep_mis[worst]) {
+                    worst = k;
+                }
+            }
+            if (mis < keep_mis[worst]) {
+                keep_mis[worst] = mis;
+                keep_dx[worst] = dx;
+                keep_dy[worst] = dy;
+            }
+        }
+        yield_now();
+    }
+    // Fine pass: each kept shift and its 8 neighbours, on every 2nd pixel.
+    int best_shift_mis = 1 << 30;
+    r.shift_samples = (kBoardPx / 2) * (kBoardPx / 2);
+    for (int k = 0; k < kKeep; ++k) {
+        for (int ny = -1; ny <= 1; ++ny) {
+            for (int nx = -1; nx <= 1; ++nx) {
+                const int dx = keep_dx[k] + nx;
+                const int dy = keep_dy[k] + ny;
+                if (abs(dx) > kShiftRadius || abs(dy) > kShiftRadius) {
+                    continue;
+                }
+                const int mis = mismatch(dx, dy, 2);
+                // Prefer the smaller shift on ties.
+                if (mis < best_shift_mis ||
+                    (mis == best_shift_mis && abs(dx) + abs(dy) < abs(r.shift_x) + abs(r.shift_y))) {
+                    best_shift_mis = mis;
+                    r.shift_x = dx;
+                    r.shift_y = dy;
+                }
+            }
+        }
+    }
+    r.shift_mismatch = best_shift_mis;
+
+    for (int y = 0; y < kBoardPx; ++y) {
+        const uint8_t *w = warp_scratch + static_cast<size_t>(y + kShiftRadius + r.shift_y) * kWarpSize
+                           + kShiftRadius + r.shift_x;
+        memcpy(out_test + static_cast<size_t>(y) * kBoardPx, w, kBoardPx);
+    }
