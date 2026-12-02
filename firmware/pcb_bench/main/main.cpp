@@ -63,10 +63,81 @@ void apply_dataset_names(const pcb::BoardSet &set) {
 
 // Both files are embedded in .rodata by main/CMakeLists.txt. The symbol is
 // "_binary_" + filename with dots replaced by underscores + "_start"/"_end".
-extern "C" const uint8_t model_espdl_start[] asm("_binary_student_c2_espdl_start");
 extern "C" const uint8_t boards_bin_start[] asm("_binary_boards_bin_start");
 extern "C" const uint8_t boards_bin_end[] asm("_binary_boards_bin_end");
+
+// --- model variants ---------------------------------------------------------
+// The normal builds hold one model (student_c2.espdl) whose thresholds and
+// input mode come from the boards.bin header. The ablation build
+// (PCB_DATASET=pku_ablation) holds five, each with its own input mode and
+// thresholds; 'm' picks the current one and 'c' / 'a' run all of them.
+struct Variant {
+    const char *key;        // short id written to every result record
+    const char *label;      // what it is, for the table
+    const uint8_t *start;
+    const uint8_t *end;
+    char rep;               // input mode A / B / C
+    bool system_gate;       // whether this row of the table uses the gate
+    const float *thresholds;
+    bool matches_blob;      // boards.bin's PC int8 expectations are for this model
+};
+
+#ifdef PCB_ABLATION
+#define PCB_MODEL_SYMBOLS(m)                                                     \
+    extern "C" const uint8_t m##_start[] asm("_binary_" #m "_espdl_start");     \
+    extern "C" const uint8_t m##_end[] asm("_binary_" #m "_espdl_end");
+PCB_MODEL_SYMBOLS(m_dkd)
+PCB_MODEL_SYMBOLS(m_hkd)
+PCB_MODEL_SYMBOLS(m_nokd)
+PCB_MODEL_SYMBOLS(m_inb)
+PCB_MODEL_SYMBOLS(m_base)
+#include "variants.inc"
+const Variant kVariants[] = {
+    {"full", "gate + defect-aware KD student, input C (our system)", m_dkd_start, m_dkd_end,
+     'C', true, kThr_m_dkd, true},
+    {"hinton_kd", "gate + Hinton KD student, input C (prior KD)", m_hkd_start, m_hkd_end,
+     'C', true, kThr_m_hkd, false},
+    {"no_kd", "gate + student without KD, input C", m_nokd_start, m_nokd_end, 'C', true,
+     kThr_m_nokd, false},
+    {"input_b", "gate + student without KD, input B (test+template)", m_inb_start, m_inb_end,
+     'B', true, kThr_m_inb, false},
+    {"baseline", "naive baseline: test image only (input A), no gate, no KD", m_base_start,
+     m_base_end, 'A', false, kThr_m_base, false},
+};
+constexpr int kNumVariants = sizeof(kVariants) / sizeof(kVariants[0]);
+const Variant &variant(int v, const pcb::BoardSet &) { return kVariants[v]; }
+#else
+extern "C" const uint8_t model_espdl_start[] asm("_binary_student_c2_espdl_start");
 extern "C" const uint8_t model_espdl_end[] asm("_binary_student_c2_espdl_end");
+constexpr int kNumVariants = 1;
+const Variant &variant(int, const pcb::BoardSet &set)
+{
+    static Variant v;
+    v = {"deployed", "gate + deployed student", model_espdl_start, model_espdl_end,
+         static_cast<char>(set.header->representation), true, set.header->thresholds_logit,
+         true};
+    return v;
+}
+#endif
+
+int g_variant = 0;   // the current variant ('m')
+
+dl::Model *load_model(const Variant &v)
+{
+    return new dl::Model(reinterpret_cast<const char *>(v.start),
+                         fbs::MODEL_LOCATION_IN_FLASH_RODATA);
+}
+
+// The blob's PC int8 expectations belong to one model only; for the others
+// the parity check is switched off rather than reported against the wrong model.
+pcb::BlobBoardMeta meta_for(const Variant &v, const pcb::BlobBoardMeta &m)
+{
+    pcb::BlobBoardMeta copy = m;
+    if (!v.matches_blob) {
+        copy.has_expect = 0;
+    }
+    return copy;
+}
 
 // --- machine-readable results: one "@@RESULT {json}" line per test --------
 // tools/monitor.py appends each record to results/<kind>.csv and
@@ -366,7 +437,7 @@ void report_score(const char *label, const pcb::Score &s)
 
 // One full benchmark. Everything it allocates is freed before it returns, so
 // app_main can run it again and again.
-void run_benchmark()
+void run_benchmark(int variant_index = g_variant)
 {
     ESP_LOGI(TAG, "PCB defect cascade benchmark -- real DeepPCB boards, gate radius %d, "
                   "gate threshold %d", pcb::kGateRadius, kGateThreshold);
@@ -380,13 +451,14 @@ void run_benchmark()
         return;
     }
     apply_dataset_names(set);
-    const RunConfig cfg = {static_cast<char>(set.header->representation),
-                           set.header->thresholds_logit};
+    const Variant &var = variant(variant_index, set);
+    const RunConfig cfg = {var.rep, var.thresholds};
     ESP_LOGI(TAG, "dataset: %s", is_pku(set) ? "PKU-Market-PCB" : "DeepPCB");
+    ESP_LOGI(TAG, "model variant %d/%d: %s -- %s", variant_index, kNumVariants, var.key, var.label);
     ESP_LOGI(TAG, "%u boards, input mode %c (%u channels), thresholds (logit) "
                   "%.3f %.3f %.3f %.3f %.3f %.3f",
              static_cast<unsigned>(set.header->n_boards), cfg.rep,
-             static_cast<unsigned>(set.header->in_channels),
+             static_cast<unsigned>(cfg.rep == 'A' ? 1 : 2),
              cfg.thresholds[0], cfg.thresholds[1], cfg.thresholds[2],
              cfg.thresholds[3], cfg.thresholds[4], cfg.thresholds[5]);
 
@@ -398,16 +470,17 @@ void run_benchmark()
     }
     log_memory("after board alloc");
 
-    auto *model = new dl::Model(reinterpret_cast<const char *>(model_espdl_start),
-                               fbs::MODEL_LOCATION_IN_FLASH_RODATA);
+    auto *model = load_model(var);
     log_memory("after model load");
 
-    // The model's input must match the blob's input mode.
+    // The model's input must match the variant's input mode.
     dl::TensorBase *input = model->get_inputs().begin()->second;
     const int model_channels = input->shape.back();   // NHWC
-    if (model_channels != static_cast<int>(set.header->in_channels)) {
-        ESP_LOGE(TAG, "model expects %d input channels but boards.bin was made for %u",
-                 model_channels, static_cast<unsigned>(set.header->in_channels));
+    if (model_channels != (cfg.rep == 'A' ? 1 : 2)) {
+        ESP_LOGE(TAG, "model expects %d input channels but input mode %c has %d",
+                 model_channels, cfg.rep, cfg.rep == 'A' ? 1 : 2);
+        delete model;
+        pcb::free_board(&board);
         return;
     }
 
@@ -441,7 +514,7 @@ void run_benchmark()
     pcb::Score score_off, score_on;
 
     for (uint32_t b = 0; b < set.header->n_boards; ++b) {
-        const pcb::BlobBoardMeta &meta = set.meta[b];
+        const pcb::BlobBoardMeta meta = meta_for(var, set.meta[b]);
         pcb::unpack_board(set, static_cast<int>(b), board);
 
         const StageTiming t_off = run_board(model, cfg, board, gate_scratch, false,
@@ -465,6 +538,8 @@ void run_benchmark()
                  s_on.false_positives, t_on.total_us() / 1000.0);
         {
             Record rec("bench_board");
+            rec.add_str("variant", var.key);
+            rec.add_int("board_index", static_cast<int>(b));
             rec.add_str("board", meta.name);
             rec.add_int("clean", meta.is_clean);
             rec.add_int("defects", s_off.n_defects);
@@ -550,6 +625,9 @@ void run_benchmark()
             rec.add_int(k, sc.parity_checked);
         };
         Record rec("bench_summary");
+        rec.add_str("variant", var.key);
+        rec.add_str("input_mode", var.rep == 'C' ? "C" : var.rep == 'B' ? "B" : "A");
+        rec.add_int("system_gate", var.system_gate);
         rec.add_int("boards", time_off.boards);
         rec.add_int("defects", score_off.n_defects);
         rec.add_int("clean_boards", score_off.clean_boards);
@@ -558,7 +636,7 @@ void run_benchmark()
         add_timing(rec, "off", time_off);
         add_timing(rec, "on", time_on);
         rec.add("gate_speedup", on_ms > 0.0 ? off_ms / on_ms : 0.0);
-        rec.add_int("model_flash_bytes", model_espdl_end - model_espdl_start);
+        rec.add_int("model_flash_bytes", var.end - var.start);
         rec.add_int("cpu_mhz", CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
         rec.add_memory();
         rec.emit();
@@ -735,7 +813,15 @@ void print_help()
     printf("   p    save a full-quality preview frame\n");
     printf("   w    record a blank white sheet as the flat field;  x  forget it\n");
     printf("   r    next camera resolution\n");
-    printf("   b    run the stored-image benchmark (no camera)\n");
+    printf("   b    run the stored-image benchmark (no camera), current model\n");
+    if (kNumVariants > 1) {
+        printf("   a    run the stored-image benchmark for ALL %d models (no camera)\n", kNumVariants);
+        printf("   m    next model (energy test e uses it; c always runs all of them)\n");
+        for (int v = 0; v < kNumVariants; ++v) {
+            printf("        %c %-9s %s\n", v == g_variant ? '>' : ' ', variant(v, g.set).key,
+                   variant(v, g.set).label);
+        }
+    }
     printf("   e    energy test: 30 s running, 30 s idle (read a USB power meter)\n");
     printf("   h    this help\n");
     printf("==============================================================================\n");
@@ -956,12 +1042,9 @@ void command_capture()
                       "type t first.", index);
     }
 
-    // Reference: the stored copy of the same board, gate off.
+    // The stored copy of the same board: its template is the alignment
+    // reference; its test image is scored after the live passes.
     pcb::unpack_board(g.set, index, g.board);
-    pcb::BoardOutput ref_out;
-    run_board(g.model, g.cfg, g.board, g.gate_scratch, false, &ref_out, nullptr);
-    const pcb::Score ref_score = pcb::score_board(meta, ref_out);
-    vTaskDelay(1);   // let the idle task run between long steps (task watchdog)
 
     // Align the frame to the template; board.test becomes the live image.
     t = esp_timer_get_time();
@@ -1031,35 +1114,40 @@ void command_capture()
         pixel_err += bit != g.board.test[i];
     }
 
-    // Live passes.
+    // Live passes: every model variant on the same aligned camera image
+    // (one variant in the normal builds), gate off and gate on.
+    struct VariantRun {
+        pcb::Score off, on, ref;
+        StageTiming t_off, t_on;
+        pcb::BoardOutput out_off;
+        int changed = 0;
+    };
+    static VariantRun runs[kNumVariants];
     static float logits[pcb::kTilesPerBoard][pcb::kNumClasses];
-    pcb::BoardOutput out_off, out_on;
-    const StageTiming t_off = run_board(g.model, g.cfg, g.board, g.gate_scratch, false,
-                                        &out_off, logits);
-    const pcb::Score s_off = pcb::score_board(meta, out_off);
-    vTaskDelay(1);
-    const StageTiming t_on = run_board(g.model, g.cfg, g.board, g.gate_scratch, true,
-                                       &out_on, nullptr);
-    const pcb::Score s_on = pcb::score_board(meta, out_on);
-    int changed = 0;
-    for (int tile = 0; tile < pcb::kTilesPerBoard; ++tile) {
-        changed += __builtin_popcount(out_off.fired[tile] ^ ref_out.fired[tile]);
+    for (int v = 0; v < kNumVariants; ++v) {
+        const Variant &var = variant(v, g.set);
+        dl::Model *model = v == g_variant ? g.model : load_model(var);
+        const RunConfig cfg = {var.rep, var.thresholds};
+        const pcb::BlobBoardMeta mv = meta_for(var, meta);
+        pcb::BoardOutput out_on;
+        VariantRun &r = runs[v];
+        r.t_off = run_board(model, cfg, g.board, g.gate_scratch, false, &r.out_off, logits);
+        r.off = pcb::score_board(mv, r.out_off);
+        if (v == g_variant) {
+            ESP_LOGI(TAG, "---- result (%s) ----", var.key);
+            log_board_detail(mv, r.out_off, logits, "stored image", "live");
+        }
+        vTaskDelay(1);
+        r.t_on = run_board(model, cfg, g.board, g.gate_scratch, true, &out_on, nullptr);
+        r.on = pcb::score_board(mv, out_on);
+        if (model != g.model) {
+            delete model;
+        }
+        vTaskDelay(1);
     }
 
-    ESP_LOGI(TAG, "---- result ----");
-    log_board_detail(meta, out_off, logits, "stored image", "live");
     ESP_LOGI(TAG, "pixels different from the stored image: %d (%.2f%%)", pixel_err,
              100.0 * pixel_err / (pcb::kBoardSize * pcb::kBoardSize));
-    ESP_LOGI(TAG, "LIVE   gate OFF: found %d/%d defects, TP %d FP %d ign %d, %.0f ms",
-             s_off.n_found, s_off.n_defects, s_off.true_positives, s_off.false_positives,
-             s_off.ignored_firings, t_off.total_us() / 1000.0);
-    ESP_LOGI(TAG, "LIVE   gate ON : ran %d/25 tiles, found %d/%d (%d lost to gate), FP %d, %.0f ms",
-             t_on.tiles_run, s_on.n_found, s_on.n_defects, s_on.n_lost_to_gate,
-             s_on.false_positives, t_on.total_us() / 1000.0);
-    ESP_LOGI(TAG, "STORED gate OFF: found %d/%d defects, TP %d FP %d ign %d",
-             ref_score.n_found, ref_score.n_defects, ref_score.true_positives,
-             ref_score.false_positives, ref_score.ignored_firings);
-    ESP_LOGI(TAG, "(tile,class) decisions that changed, live vs stored: %d of 150", changed);
 
     char name[32];
     snprintf(name, sizeof(name), "board%d_live", index);
@@ -1072,50 +1160,102 @@ void command_capture()
     snprintf(name, sizeof(name), "board%d_stored", index);
     dump_board(name, g.board.test);
 
-    Record rec("live_capture");
-    rec.add_int("board_index", index);
-    rec.add_str("board", meta.name);
-    rec.add_int("clean", meta.is_clean);
-    rec.add_str("camera", pcb::camera::sensor_name());
-    rec.add_int("frame_w", g.frame_w);
-    rec.add_int("frame_h", g.frame_h);
-    rec.add_str("light", g.flat_valid ? "flat_field" : "auto");
-    rec.add_int("color", g.color);
-    rec.add_int("camera_template", cam_template);
-    rec.add_int("t_red", a.t_red);
-    rec.add_int("t_green", a.t_green);
-    rec.add("board_camera_px", a.board_side_px);
-    rec.add("camera_px_per_board_px", a.board_side_px / pcb::live::kBoardPx);
-    rec.add("sharpness", a.sharpness);
-    rec.add_int("orientation", a.orientation);
-    rec.add("coarse_mismatch_pct", 100.0 * a.coarse_mismatch / a.coarse_samples);
-    rec.add_int("shift_x", a.shift_x);
-    rec.add_int("shift_y", a.shift_y);
-    rec.add("pixel_error_pct", 100.0 * pixel_err / (pcb::kBoardSize * pcb::kBoardSize));
-    rec.add_int("defects", s_off.n_defects);
-    rec.add_int("live_found", s_off.n_found);
-    rec.add_int("live_tp", s_off.true_positives);
-    rec.add_int("live_fp", s_off.false_positives);
-    rec.add_int("live_ignored", s_off.ignored_firings);
-    rec.add_int("stored_found", ref_score.n_found);
-    rec.add_int("stored_tp", ref_score.true_positives);
-    rec.add_int("stored_fp", ref_score.false_positives);
-    rec.add_int("stored_ignored", ref_score.ignored_firings);
-    rec.add_int("decisions_changed", changed);
-    rec.add_int("gate_on_tiles_run", t_on.tiles_run);
-    rec.add_int("gate_on_found", s_on.n_found);
-    rec.add_int("gate_on_lost_to_gate", s_on.n_lost_to_gate);
-    rec.add_int("gate_on_fp", s_on.false_positives);
-    rec.add("capture_ms", g_last_capture_ms);
-    rec.add("light_ms", normalize_ms);
-    rec.add("align_ms", align_ms);
-    rec.add("gate_off_ms", t_off.total_us() / 1000.0);
-    rec.add("gate_off_infer_ms_per_tile",
-            t_off.tiles_run ? t_off.infer_us / 1000.0 / t_off.tiles_run : 0.0);
-    rec.add("gate_on_ms", t_on.total_us() / 1000.0);
-    rec.add("gate_on_gate_ms", t_on.gate_us / 1000.0);
-    rec.add_memory();
-    rec.emit();
+    // Reference passes: the same variants on the stored (no camera) image.
+    for (int v = 0; v < kNumVariants; ++v) {
+        const Variant &var = variant(v, g.set);
+        dl::Model *model = v == g_variant ? g.model : load_model(var);
+        const RunConfig cfg = {var.rep, var.thresholds};
+        pcb::BoardOutput ref_out;
+        run_board(model, cfg, g.board, g.gate_scratch, false, &ref_out, nullptr);
+        VariantRun &r = runs[v];
+        r.ref = pcb::score_board(meta_for(var, meta), ref_out);
+        r.changed = 0;
+        for (int tile = 0; tile < pcb::kTilesPerBoard; ++tile) {
+            r.changed += __builtin_popcount(r.out_off.fired[tile] ^ ref_out.fired[tile]);
+        }
+        if (model != g.model) {
+            delete model;
+        }
+        vTaskDelay(1);
+    }
+
+    ESP_LOGI(TAG, "%-9s | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on",
+             "model");
+    for (int v = 0; v < kNumVariants; ++v) {
+        const VariantRun &r = runs[v];
+        ESP_LOGI(TAG, "%-9s |        %2d/%-2d %3d |               %2d  %2d/%-2d %3d |        %2d/%-2d %3d | %.0f/%.0f",
+                 variant(v, g.set).key, r.off.n_found, r.off.n_defects, r.off.false_positives,
+                 r.t_on.tiles_run, r.on.n_found, r.on.n_defects, r.on.false_positives,
+                 r.ref.n_found, r.ref.n_defects, r.ref.false_positives,
+                 r.t_off.total_us() / 1000.0, r.t_on.total_us() / 1000.0);
+    }
+    {
+        const VariantRun &r = runs[g_variant];
+        ESP_LOGI(TAG, "LIVE   gate OFF: found %d/%d defects, TP %d FP %d ign %d, %.0f ms",
+                 r.off.n_found, r.off.n_defects, r.off.true_positives, r.off.false_positives,
+                 r.off.ignored_firings, r.t_off.total_us() / 1000.0);
+        ESP_LOGI(TAG, "LIVE   gate ON : ran %d/25 tiles, found %d/%d (%d lost to gate), FP %d, %.0f ms",
+                 r.t_on.tiles_run, r.on.n_found, r.on.n_defects, r.on.n_lost_to_gate,
+                 r.on.false_positives, r.t_on.total_us() / 1000.0);
+        ESP_LOGI(TAG, "STORED gate OFF: found %d/%d defects, TP %d FP %d ign %d",
+                 r.ref.n_found, r.ref.n_defects, r.ref.true_positives, r.ref.false_positives,
+                 r.ref.ignored_firings);
+        ESP_LOGI(TAG, "(tile,class) decisions that changed, live vs stored: %d of 150", r.changed);
+    }
+
+    for (int v = 0; v < kNumVariants; ++v) {
+        const Variant &var = variant(v, g.set);
+        const VariantRun &r = runs[v];
+        Record rec("live_capture");
+        rec.add_str("variant", var.key);
+        rec.add_int("system_gate", var.system_gate);
+        rec.add_int("board_index", index);
+        rec.add_str("board", meta.name);
+        rec.add_int("clean", meta.is_clean);
+        rec.add_str("camera", pcb::camera::sensor_name());
+        rec.add_int("frame_w", g.color ? g.rgb_w : g.frame_w);
+        rec.add_int("frame_h", g.color ? g.rgb_h : g.frame_h);
+        rec.add_str("light", g.flat_valid ? "flat_field" : "auto");
+        rec.add_int("color", g.color);
+        rec.add_int("camera_template", cam_template);
+        rec.add_int("t_red", a.t_red);
+        rec.add_int("t_green", a.t_green);
+        rec.add("board_camera_px", a.board_side_px * (g.color ? g.gray_scale : 1));
+        rec.add("camera_px_per_board_px",
+                a.board_side_px * (g.color ? g.gray_scale : 1) / pcb::live::kBoardPx);
+        rec.add("sharpness", a.sharpness);
+        rec.add_int("orientation", a.orientation);
+        rec.add("coarse_mismatch_pct", 100.0 * a.coarse_mismatch / a.coarse_samples);
+        rec.add_int("shift_x", a.shift_x);
+        rec.add_int("shift_y", a.shift_y);
+        rec.add("pixel_error_pct", 100.0 * pixel_err / (pcb::kBoardSize * pcb::kBoardSize));
+        rec.add_int("defects", r.off.n_defects);
+        rec.add_int("live_found", r.off.n_found);
+        rec.add_int("live_tp", r.off.true_positives);
+        rec.add_int("live_fp", r.off.false_positives);
+        rec.add_int("live_ignored", r.off.ignored_firings);
+        rec.add_int("stored_found", r.ref.n_found);
+        rec.add_int("stored_tp", r.ref.true_positives);
+        rec.add_int("stored_fp", r.ref.false_positives);
+        rec.add_int("stored_ignored", r.ref.ignored_firings);
+        rec.add_int("decisions_changed", r.changed);
+        rec.add_int("gate_on_tiles_run", r.t_on.tiles_run);
+        rec.add_int("gate_on_found", r.on.n_found);
+        rec.add_int("gate_on_lost_to_gate", r.on.n_lost_to_gate);
+        rec.add_int("gate_on_tp", r.on.true_positives);
+        rec.add_int("gate_on_fp", r.on.false_positives);
+        rec.add("capture_ms", g_last_capture_ms);
+        rec.add("light_ms", normalize_ms);
+        rec.add("align_ms", align_ms);
+        rec.add("gate_off_ms", r.t_off.total_us() / 1000.0);
+        rec.add("gate_off_infer_ms_per_tile",
+                r.t_off.tiles_run ? r.t_off.infer_us / 1000.0 / r.t_off.tiles_run : 0.0);
+        rec.add("gate_on_ms", r.t_on.total_us() / 1000.0);
+        rec.add("gate_on_gate_ms", r.t_on.gate_us / 1000.0);
+        rec.add_int("model_flash_bytes", var.end - var.start);
+        rec.add_memory();
+        rec.emit();
+    }
 }
 
 // Color mode: capture the printed TEMPLATE sheet of the selected board. Its
@@ -1183,7 +1323,7 @@ void command_template()
     rec.add_str("board", meta.name);
     rec.add_int("frame_w", g.rgb_w);
     rec.add_int("frame_h", g.rgb_h);
-    rec.add("camera_px_per_board_px", a.board_side_px / pcb::live::kBoardPx);
+    rec.add("camera_px_per_board_px", a.board_side_px * g.gray_scale / pcb::live::kBoardPx);
     rec.add_int("t_red", a.t_red);
     rec.add_int("t_green", a.t_green);
     rec.add("vs_pc_template_pct", 100.0 * diff / (pcb::kBoardSize * pcb::kBoardSize));
@@ -1223,12 +1363,27 @@ void command_energy()
                   "Energy per tile = power while running / %.1f", tiles, run_s, tps,
              1000.0 / tps, tps);
     Record rec("energy_run");
+    rec.add_str("variant", variant(g_variant, g.set).key);
     rec.add_int("tiles", tiles);
     rec.add("run_s", run_s);
     rec.add("tiles_per_s", tps);
     rec.add("ms_per_tile", 1000.0 / tps);
     rec.add_int("cpu_mhz", CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ);
     rec.emit();
+}
+
+void command_next_variant()
+{
+    if (kNumVariants < 2) {
+        ESP_LOGI(TAG, "this build holds one model");
+        return;
+    }
+    g_variant = (g_variant + 1) % kNumVariants;
+    delete g.model;
+    const Variant &v = variant(g_variant, g.set);
+    g.model = load_model(v);
+    g.cfg = {v.rep, v.thresholds};
+    ESP_LOGI(TAG, "model now %d/%d: %s -- %s", g_variant, kNumVariants, v.key, v.label);
 }
 
 void command_resolution()
@@ -1252,7 +1407,7 @@ bool live_setup()
         return false;
     }
     apply_dataset_names(g.set);
-    g.cfg = {static_cast<char>(g.set.header->representation), g.set.header->thresholds_logit};
+    g.cfg = {variant(g_variant, g.set).rep, variant(g_variant, g.set).thresholds};
     if (!pcb::alloc_board(&g.board)) {
         ESP_LOGE(TAG, "board allocation failed");
         return false;
@@ -1282,8 +1437,7 @@ bool live_setup()
         ESP_LOGE(TAG, "buffer allocation failed");
         return false;
     }
-    g.model = new dl::Model(reinterpret_cast<const char *>(model_espdl_start),
-                            fbs::MODEL_LOCATION_IN_FLASH_RODATA);
+    g.model = load_model(variant(g_variant, g.set));
     // Long live-mode steps call this so the idle task (watchdog) can run.
     pcb::live::set_yield([]() { vTaskDelay(1); });
     g.camera_ok = pcb::camera::init();
@@ -1292,7 +1446,9 @@ bool live_setup()
     }
     Record rec("session");
     rec.add_str("camera", g.camera_ok ? pcb::camera::sensor_name() : "none");
-    rec.add_int("model_flash_bytes", model_espdl_end - model_espdl_start);
+    rec.add_str("variant", variant(g_variant, g.set).key);
+    rec.add_int("variants", kNumVariants);
+    rec.add_int("model_flash_bytes", variant(g_variant, g.set).end - variant(g_variant, g.set).start);
     rec.add_str("input_mode", g.cfg.rep == 'C' ? "C" : g.cfg.rep == 'B' ? "B" : "A");
     rec.add_str("dataset", is_pku(g.set) ? "pku" : "deeppcb");
     rec.add_int("boards", g.set.header->n_boards);
@@ -1368,6 +1524,14 @@ extern "C" void app_main(void)
             break;
         case 'r': command_resolution(); break;
         case 'b': run_benchmark(); break;
+        case 'm': command_next_variant(); break;
+        case 'a':
+            for (int v = 0; v < kNumVariants; ++v) {
+                run_benchmark(v);
+                vTaskDelay(1);
+            }
+            ESP_LOGI(TAG, "stored-image benchmark done for all %d model variants", kNumVariants);
+            break;
         case 'e': command_energy(); break;
         case 'h': print_help(); break;
         default: break;   // Enter, spaces, unknown keys

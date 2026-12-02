@@ -124,7 +124,7 @@ def main() -> None:
             pc_temp = np.unpackbits(np.frombuffer(raw, np.uint8, packed, start + packed)).reshape(640, 640)
             row = find_row(rows, names[b])
             test_rgb, temp_rgb, *_ = color_crops(Path("data/PKU-DATASET"), row)
-            if b >= 6:   # clean boards: the template sheet is also the test sheet
+            if blob[b][2]:   # clean boards: the template sheet is also the test sheet
                 test_rgb = temp_rgb
             sheet_scale = 2.0
             t_sheet = render_color(temp_rgb, sheet_scale)
