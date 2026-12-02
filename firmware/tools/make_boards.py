@@ -118,6 +118,11 @@ def main() -> None:
     ap.add_argument("--n-clean", type=int, default=2)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="firmware/pcb_bench/models/boards.bin")
+    ap.add_argument("--fold", default="val", choices=["val", "test"],
+                    help="test only for demo sheets, never for tuning")
+    ap.add_argument("--names", default=None,
+                    help="comma-separated crop names to use as the defective boards, "
+                         "in order (overrides the random pick)")
     ap.add_argument("--min-defects", type=int, default=0,
                     help="only pick boards with at least this many boxes (PKU "
                          "crops are sparse; many have none)")
@@ -131,11 +136,15 @@ def main() -> None:
     thresholds = np.array(json.loads(args.thresholds), dtype=np.float32)
     assert thresholds.shape == (6,)
 
-    data = TileData.load(args.npz, "val")
+    data = TileData.load(args.npz, args.fold)
     rng = np.random.default_rng(args.seed)
-    pool = np.array([i for i in range(len(data))
-                     if len(data.boxes[i]) >= args.min_defects])
-    picks = rng.choice(pool, size=args.n_defective, replace=False)
+    if args.names:
+        lookup = {str(n): i for i, n in enumerate(data.names)}
+        picks = np.array([lookup[n] for n in args.names.split(",")])
+    else:
+        pool = np.array([i for i in range(len(data))
+                         if len(data.boxes[i]) >= args.min_defects])
+        picks = rng.choice(pool, size=args.n_defective, replace=False)
 
     boards = []   # (name, is_clean, test, temp, y, ignore, boxes)
     for i in picks:
