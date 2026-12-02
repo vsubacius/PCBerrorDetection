@@ -52,7 +52,21 @@ char g_sensor[24] = "none";
 // every frame whose size differs from the size it was started with
 // (cam_hal.c, "FB-SIZE"), so a size change needs a full restart; changing the
 // size with set_framesize() alone makes every capture time out.
-bool start(int index, bool jpeg = false, bool color = false)
+// RGB565 at UXGA is 3.84 MB per frame, copied from the DMA buffers into PSRAM
+// by the camera task. At the usual 20 MHz XCLK the copy cannot keep up and
+// every frame is dropped ("Failed to get the frame on time"), so large color
+// frames run the sensor slower.
+int xclk_for(int index, bool jpeg, bool color, int slow)
+{
+    if (jpeg || !color) {
+        return 20000000;
+    }
+    const int px = kModes[index].size.w * kModes[index].size.h;
+    const int base = px > 1024 * 768 ? 10000000 : 20000000;
+    return base >> slow;   // slow = 1, 2: retries at half and a quarter
+}
+
+bool start(int index, bool jpeg = false, bool color = false, int slow = 0)
 {
     camera_config_t config = {};
     config.pin_pwdn = kPinPwdn;
@@ -71,7 +85,7 @@ bool start(int index, bool jpeg = false, bool color = false)
     config.pin_vsync = kPinVsync;
     config.pin_href = kPinHref;
     config.pin_pclk = kPinPclk;
-    config.xclk_freq_hz = 20000000;
+    config.xclk_freq_hz = xclk_for(index, jpeg, color, slow);
     config.ledc_timer = LEDC_TIMER_0;
     config.ledc_channel = LEDC_CHANNEL_0;
     config.pixel_format = jpeg ? PIXFORMAT_JPEG : color ? PIXFORMAT_RGB565 : PIXFORMAT_GRAYSCALE;
@@ -213,19 +227,34 @@ bool capture_color_begin(const uint8_t **rgb565, int *w, int *h)
     if (g_color_fb != nullptr) {
         capture_color_end();
     }
-    if (!start(g_mode, false, true)) {
-        return false;
-    }
-    for (int i = 0; i < kSettleFrames; ++i) {
-        camera_fb_t *old = esp_camera_fb_get();
-        if (old != nullptr) {
-            esp_camera_fb_return(old);
+    camera_fb_t *fb = nullptr;
+    for (int slow = 0; slow < 3 && fb == nullptr; ++slow) {
+        if (!start(g_mode, false, true, slow)) {
+            return false;
+        }
+        // Fewer settle frames at large sizes: each one is slow there.
+        const bool big = kModes[g_mode].size.w > 1024;
+        int got = 0;
+        for (int i = 0; i < (big ? 4 : kSettleFrames); ++i) {
+            camera_fb_t *old = esp_camera_fb_get();
+            if (old != nullptr) {
+                esp_camera_fb_return(old);
+                ++got;
+            } else if (got == 0 && i >= 1) {
+                break;   // two timeouts in a row: this clock does not work here
+            }
+        }
+        fb = esp_camera_fb_get();
+        if (fb == nullptr) {
+            esp_camera_deinit();
+            ESP_LOGW(TAG, "no color frame at %s with XCLK %d MHz%s", kModes[g_mode].size.name,
+                     xclk_for(g_mode, false, true, slow) / 1000000,
+                     slow < 2 ? "; retrying with a slower clock" : "");
         }
     }
-    camera_fb_t *fb = esp_camera_fb_get();
     if (fb == nullptr) {
-        ESP_LOGE(TAG, "no color frame from the camera");
-        esp_camera_deinit();
+        ESP_LOGE(TAG, "no color frame from the camera at %s: press r for a smaller size "
+                      "(XGA 1024x768 works)", kModes[g_mode].size.name);
         return false;
     }
     const size_t n = static_cast<size_t>(fb->width) * fb->height * 2;
