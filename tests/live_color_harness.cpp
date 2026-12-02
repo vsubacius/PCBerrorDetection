@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <string>
 #include <vector>
 
 #include "live.hpp"
@@ -31,6 +32,20 @@ static std::vector<uint8_t> read_file(const char *path, size_t n)
 
 int main(int argc, char **argv)
 {
+    // live_color_harness --refine test01.bin temp01.bin out01.bin
+    if (argc == 5 && std::string(argv[1]) == "--refine") {
+        std::vector<uint8_t> test = read_file(argv[2], static_cast<size_t>(kBoardPx) * kBoardPx);
+        const std::vector<uint8_t> tmp = read_file(argv[3], static_cast<size_t>(kBoardPx) * kBoardPx);
+        std::vector<uint8_t> scratch(test.size());
+        const LocalRefine r = refine_local(test.data(), tmp.data(), scratch.data());
+        printf("before=%.3f after=%.3f max_shift=%d dx=", r.before_pct, r.after_pct, r.max_shift);
+        for (int t = 0; t < 25; ++t) printf("%d%s", r.dx[t], t < 24 ? "," : " dy=");
+        for (int t = 0; t < 25; ++t) printf("%d%s", r.dy[t], t < 24 ? "," : "\n");
+        FILE *o = fopen(argv[4], "wb");
+        fwrite(test.data(), 1, test.size(), o);
+        fclose(o);
+        return 0;
+    }
     if (argc != 8) {
         fprintf(stderr, "usage: %s frame.rgb565 w h template01.bin t_red t_green out01.bin\n", argv[0]);
         return 2;
@@ -67,11 +82,16 @@ int main(int argc, char **argv)
     std::vector<uint8_t> wg(wr.size());
     const AlignResult a = align_frame_color(f, cf, temp.data(), t_red, t_green, out.data(),
                                             wr.data(), wg.data());
+    LocalRefine lr;
+    if (a.ok && !getenv("NO_REFINE")) {
+        std::vector<uint8_t> scratch(out.size());
+        lr = refine_local(out.data(), temp.data(), scratch.data());
+    }
     printf("ok=%d orientation=%d t_red=%d t_green=%d shift=%d,%d mismatch_pct=%.3f "
-           "board_px=%.1f paper=%.0f/%.0f/%.0f msg=%s\n",
+           "board_px=%.1f paper=%.0f/%.0f/%.0f refine=%.2f->%.2f msg=%s\n",
            a.ok, a.orientation, a.t_red, a.t_green, a.shift_x, a.shift_y,
            a.shift_samples ? 100.0 * a.shift_mismatch / a.shift_samples : -1.0, a.board_side_px,
-           a.paper_rgb[0], a.paper_rgb[1], a.paper_rgb[2], a.message);
+           a.paper_rgb[0], a.paper_rgb[1], a.paper_rgb[2], lr.before_pct, lr.after_pct, a.message);
     FILE *o = fopen(argv[7], "wb");
     fwrite(out.data(), 1, out.size(), o);
     fclose(o);

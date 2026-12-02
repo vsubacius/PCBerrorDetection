@@ -147,6 +147,23 @@ AlignResult align_frame_color(const Frame &gray_small, const ColorFrame &color,
 AlignResult align_frame(const Frame &frame, const uint8_t *template_board,
                         uint8_t *out_test, uint8_t *warp_scratch);
 
+// Local refinement after the corner-square alignment. The four corner squares
+// fix the board only at its corners, so a slightly mis-measured square (at the
+// frame edge, in shadow, lens distortion) leaves a smooth residual error that
+// grows across the board. This searches the best +-radius px shift of the test
+// image against the template in each of the 5x5 tiles, median-filters the
+// shift field (one tile with a defect or no copper cannot pull it away),
+// interpolates it per pixel and resamples `test` in place.
+// `scratch` holds kBoardPx^2 bytes.
+struct LocalRefine {
+    int dx[25] = {};
+    int dy[25] = {};
+    float before_pct = 0;   // pixels differing from the template, before / after
+    float after_pct = 0;
+    int max_shift = 0;      // largest |shift| in the filtered field
+};
+LocalRefine refine_local(uint8_t *test, const uint8_t *temp, uint8_t *scratch, int radius = 6);
+
 // Optional: called between long steps and every few rows, so the firmware can
 // let other tasks run (the task watchdog). Not needed on a PC.
 void set_yield(void (*fn)());

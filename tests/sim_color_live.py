@@ -91,6 +91,8 @@ def main() -> None:
     ap.add_argument("--onnx", default="firmware/pcb_bench/models/pku/student_c2.onnx")
     ap.add_argument("--out", default=None, help="folder for PNGs")
     ap.add_argument("--majority", action="store_true", help="3x3 majority filter (experiment)")
+    ap.add_argument("--stored", action="store_true",
+                    help="test against the stored PC template (no camera template)")
     ap.add_argument("--blur", type=float, default=1.2)
     ap.add_argument("--noise", type=float, default=3.0)
     args = ap.parse_args()
@@ -135,7 +137,11 @@ def main() -> None:
             if cam_temp is None or kv_t["ok"] != "1":
                 print(f"board {b}: TEMPLATE FAILED {kv_t}")
                 continue
-            kv_s, cam_test = run(exe, fr_s, w, h, cam_temp, kv_t["t_red"], kv_t["t_green"], tmp, "s")
+            if args.stored:   # what 'c' does without 't': the stored PC template
+                cam_temp = pc_temp.astype(np.uint8)
+                kv_s, cam_test = run(exe, fr_s, w, h, cam_temp, -1, -1, tmp, "s")
+            else:
+                kv_s, cam_test = run(exe, fr_s, w, h, cam_temp, kv_t["t_red"], kv_t["t_green"], tmp, "s")
             if cam_test is None or kv_s["ok"] != "1":
                 print(f"board {b}: TEST FAILED {kv_s}")
                 continue
@@ -158,7 +164,7 @@ def main() -> None:
             pos = [(t, [cls_names[c] for c in range(6) if y_mask[t] >> c & 1]) for t in range(25) if y_mask[t]]
             print(f"board {b} {names[b]}: template t=({kv_t['t_red']},{kv_t['t_green']}) "
                   f"orient {kv_t['orientation']} board {kv_t['board_px']}px; "
-                  f"test shift {kv_s['shift']} diff {kv_s['mismatch_pct']}%; "
+                  f"test shift {kv_s['shift']} diff {kv_s['mismatch_pct']}% refine {kv_s.get('refine')}; "
                   f"cam vs PC test agree {(cam_test == pc_test).mean():.3f}, "
                   f"cam vs PC temp agree {(cam_temp == pc_temp).mean():.3f}; "
                   f"xor px cam {int((cam_test ^ cam_temp).sum())} PC {int((pc_test ^ pc_temp).sum())}")

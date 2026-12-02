@@ -668,6 +668,7 @@ struct LiveState {
     int frame_w = 0;
     int frame_h = 0;
     uint8_t *warp = nullptr;         // live::kWarpSize^2
+    uint8_t *refine_scratch = nullptr;   // 640x640, local alignment refinement
     uint16_t *flat_cells = nullptr;  // recorded blank-paper flat field
     pcb::live::FlatField flat;
     bool flat_valid = false;
@@ -1106,6 +1107,21 @@ void command_capture()
                  a.board_side_px);
     }
 
+    // Local refinement: per-tile shifts against the template remove what the
+    // four corner squares leave (a square slightly mis-measured, lens distortion).
+    t = esp_timer_get_time();
+    const pcb::live::LocalRefine lr = pcb::live::refine_local(
+        g.board.test, cam_template ? g.live_temp : g.board.temp, g.refine_scratch);
+    const double refine_ms = (esp_timer_get_time() - t) / 1000.0;
+    vTaskDelay(1);
+    ESP_LOGI(TAG, "local refinement %.0f ms: %.2f%% -> %.2f%% of pixels differ from the template, "
+                  "largest tile shift %d px", refine_ms, lr.before_pct, lr.after_pct, lr.max_shift);
+    if (lr.after_pct > 6.0f) {
+        ESP_LOGW(TAG, "still %.1f%% of pixels differ: expect false alarms. Check focus, light "
+                      "(no shadows) and that all 4 corner squares are well inside the frame",
+                 lr.after_pct);
+    }
+
     // Camera error: live image vs the stored test image of the same board.
     const uint8_t *packed_test = g.set.images + static_cast<size_t>(index) * 2 * pcb::kPackedImageBytes;
     int pixel_err = 0;
@@ -1229,6 +1245,10 @@ void command_capture()
         rec.add_int("shift_x", a.shift_x);
         rec.add_int("shift_y", a.shift_y);
         rec.add("pixel_error_pct", 100.0 * pixel_err / (pcb::kBoardSize * pcb::kBoardSize));
+        rec.add("refine_before_pct", lr.before_pct);
+        rec.add("refine_after_pct", lr.after_pct);
+        rec.add_int("refine_max_shift", lr.max_shift);
+        rec.add("refine_ms", refine_ms);
         rec.add_int("defects", r.off.n_defects);
         rec.add_int("live_found", r.off.n_found);
         rec.add_int("live_tp", r.off.true_positives);
@@ -1295,6 +1315,10 @@ void command_template()
         ESP_LOGE(TAG, "is the TEMPLATE sheet of board %d under the camera? (p saves a preview)", index);
         return;
     }
+    const pcb::live::LocalRefine lr =
+        pcb::live::refine_local(g.live_temp, g.board.temp, g.refine_scratch);
+    ESP_LOGI(TAG, "local refinement: %.2f%% -> %.2f%% of pixels differ, largest tile shift %d px",
+             lr.before_pct, lr.after_pct, lr.max_shift);
     int diff = 0;
     for (int i = 0; i < pcb::kBoardSize * pcb::kBoardSize; ++i) {
         diff += g.live_temp[i] != g.board.temp[i];
@@ -1431,9 +1455,11 @@ bool live_setup()
     }
     g.warp = static_cast<uint8_t *>(heap_caps_malloc(
         static_cast<size_t>(pcb::live::kWarpSize) * pcb::live::kWarpSize, MALLOC_CAP_SPIRAM));
+    g.refine_scratch = static_cast<uint8_t *>(heap_caps_malloc(
+        static_cast<size_t>(pcb::kBoardSize) * pcb::kBoardSize, MALLOC_CAP_SPIRAM));
     g.flat_cells = static_cast<uint16_t *>(heap_caps_malloc(
         sizeof(uint16_t) * (1600 / 16) * (1200 / 16), MALLOC_CAP_SPIRAM));
-    if (!g.gate_scratch || !g.frame || !g.warp || !g.flat_cells) {
+    if (!g.gate_scratch || !g.frame || !g.warp || !g.flat_cells || !g.refine_scratch) {
         ESP_LOGE(TAG, "buffer allocation failed");
         return false;
     }

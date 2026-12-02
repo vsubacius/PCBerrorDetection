@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <stdlib.h>
+
 #include <algorithm>
 #include <vector>
 
@@ -133,7 +135,9 @@ std::vector<Blob> dark_blobs(const Frame &f, uint8_t threshold)
         b.max_x = std::max(b.max_x, r.x1);
         b.min_y = std::min(b.min_y, r.y);
         b.max_y = std::max(b.max_y, r.y);
-        if (r.x0 == 0 || r.x1 == f.w - 1 || r.y == 0 || r.y == f.h - 1) {
+        // Within 3 px of the frame edge counts as touching it: a corner square
+        // cut by the edge has a shifted centre and would skew the whole fit.
+        if (r.x0 <= 2 || r.x1 >= f.w - 3 || r.y <= 2 || r.y >= f.h - 3) {
             b.touches_border = true;
         }
     }
@@ -213,7 +217,8 @@ bool find_fiducials(const Frame &frame, AlignResult &r, Point img_pt[4], float i
     if (cand.size() < 4) {
         snprintf(r.message, sizeof(r.message),
                  "only %d square-ish dark blobs found (need the 4 corner squares); "
-                 "check that the whole sheet pattern is in view", r.n_candidates);
+                 "check that all 4 squares are in view with a margin from the frame edge",
+                 r.n_candidates);
         return false;
     }
 
@@ -583,6 +588,137 @@ private:
 }  // namespace
 
 // ------------------------------------------------------------ public ----
+
+namespace {
+int median9(int v[9])
+{
+    std::sort(v, v + 9);
+    return v[4];
+}
+
+int board_mismatch(const uint8_t *a, const uint8_t *b)
+{
+    int n = 0;
+    for (int i = 0; i < kBoardPx * kBoardPx; ++i) {
+        n += a[i] != b[i];
+    }
+    return n;
+}
+}  // namespace
+
+LocalRefine refine_local(uint8_t *test, const uint8_t *temp, uint8_t *scratch, int radius)
+{
+    LocalRefine r;
+    constexpr int kTile = 160;
+    constexpr int kStride = 120;
+    constexpr int kGrid = 5;
+    r.before_pct = 100.0f * board_mismatch(test, temp) / (kBoardPx * kBoardPx);
+
+    // 1. Best shift per tile: corrected(x, y) = test(x + dx, y + dy). Every
+    //    second pixel in each direction; the border band of `radius` is skipped
+    //    so every sample stays on the board.
+    int raw_dx[kGrid * kGrid];
+    int raw_dy[kGrid * kGrid];
+    for (int t = 0; t < kGrid * kGrid; ++t) {
+        const int x0 = std::max(radius, (t % kGrid) * kStride);
+        const int y0 = std::max(radius, (t / kGrid) * kStride);
+        const int x1 = std::min(kBoardPx - radius, (t % kGrid) * kStride + kTile);
+        const int y1 = std::min(kBoardPx - radius, (t / kGrid) * kStride + kTile);
+        int best = 1 << 30;
+        int best_dx = 0;
+        int best_dy = 0;
+        for (int dy = -radius; dy <= radius; ++dy) {
+            for (int dx = -radius; dx <= radius; ++dx) {
+                int cost = 0;
+                for (int y = y0; y < y1 && cost < best; y += 2) {
+                    const uint8_t *tr = temp + static_cast<size_t>(y) * kBoardPx;
+                    const uint8_t *sr = test + static_cast<size_t>(y + dy) * kBoardPx + dx;
+                    for (int x = x0; x < x1; x += 2) {
+                        cost += tr[x] != sr[x];
+                    }
+                }
+                // Ties go to the smaller shift.
+                const int mag = dx * dx + dy * dy;
+                if (cost < best || (cost == best && mag < best_dx * best_dx + best_dy * best_dy)) {
+                    best = cost;
+                    best_dx = dx;
+                    best_dy = dy;
+                }
+            }
+        }
+        raw_dx[t] = best_dx;
+        raw_dy[t] = best_dy;
+        yield_now();
+    }
+
+    // 2. 3x3 median of the shift field (edges use the available neighbours,
+    //    padded with the tile's own value).
+    for (int t = 0; t < kGrid * kGrid; ++t) {
+        const int tx = t % kGrid;
+        const int ty = t / kGrid;
+        int vx[9];
+        int vy[9];
+        int k = 0;
+        for (int oy = -1; oy <= 1; ++oy) {
+            for (int ox = -1; ox <= 1; ++ox) {
+                const int nx = tx + ox;
+                const int ny = ty + oy;
+                const bool in = nx >= 0 && nx < kGrid && ny >= 0 && ny < kGrid;
+                vx[k] = in ? raw_dx[ny * kGrid + nx] : raw_dx[t];
+                vy[k] = in ? raw_dy[ny * kGrid + nx] : raw_dy[t];
+                ++k;
+            }
+        }
+        r.dx[t] = median9(vx);
+        r.dy[t] = median9(vy);
+        r.max_shift = std::max(r.max_shift, std::max(std::abs(r.dx[t]), std::abs(r.dy[t])));
+    }
+
+    // 3. Per-pixel shift, bilinear between tile centres (80 + 120 i), rounded;
+    //    nearest-neighbour resample of the 0/1 board.
+    for (int y = 0; y < kBoardPx; ++y) {
+        float gy = (y - 80.0f) / kStride;
+        gy = std::min(std::max(gy, 0.0f), kGrid - 1.001f);
+        const int iy = static_cast<int>(gy);
+        const float ay = gy - iy;
+        uint8_t *out = scratch + static_cast<size_t>(y) * kBoardPx;
+        for (int x = 0; x < kBoardPx; ++x) {
+            float gx = (x - 80.0f) / kStride;
+            gx = std::min(std::max(gx, 0.0f), kGrid - 1.001f);
+            const int ix = static_cast<int>(gx);
+            const float ax = gx - ix;
+            const int a = iy * kGrid + ix;
+            const int b = a + 1;
+            const int c = a + kGrid;
+            const int d = c + 1;
+            const float fx = (1 - ay) * ((1 - ax) * r.dx[a] + ax * r.dx[b]) +
+                             ay * ((1 - ax) * r.dx[c] + ax * r.dx[d]);
+            const float fy = (1 - ay) * ((1 - ax) * r.dy[a] + ax * r.dy[b]) +
+                             ay * ((1 - ax) * r.dy[c] + ax * r.dy[d]);
+            int sx = x + static_cast<int>(lroundf(fx));
+            int sy = y + static_cast<int>(lroundf(fy));
+            sx = std::min(std::max(sx, 0), kBoardPx - 1);
+            sy = std::min(std::max(sy, 0), kBoardPx - 1);
+            out[x] = test[static_cast<size_t>(sy) * kBoardPx + sx];
+        }
+        if ((y & 63) == 0) {
+            yield_now();
+        }
+    }
+    const int after = board_mismatch(scratch, temp);
+    r.after_pct = 100.0f * after / (kBoardPx * kBoardPx);
+    // Keep the refinement only if it helped.
+    if (r.after_pct < r.before_pct) {
+        memcpy(test, scratch, static_cast<size_t>(kBoardPx) * kBoardPx);
+    } else {
+        r.after_pct = r.before_pct;
+        for (int t = 0; t < kGrid * kGrid; ++t) {
+            r.dx[t] = r.dy[t] = 0;
+        }
+        r.max_shift = 0;
+    }
+    return r;
+}
 
 void set_yield(void (*fn)())
 {
