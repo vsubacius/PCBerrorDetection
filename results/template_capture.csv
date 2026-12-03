@@ -1,0 +1,2 @@
+pc_time,kind,uptime_s,board_index,board,frame_w,frame_h,camera_px_per_board_px,t_red,t_green,vs_pc_template_pct,align_ms,sram_free_min_bytes,psram_free_min_bytes,sram_peak_used_bytes,psram_peak_used_bytes
+2026-12-02 12:55:23,template_capture,446.5,0,06_open_circuit,1024,768,0.570438,107,111,16.354,2410.45,200023,4051316,144480,4337292
