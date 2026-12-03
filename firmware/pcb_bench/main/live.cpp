@@ -222,60 +222,123 @@ bool find_fiducials(const Frame &frame, AlignResult &r, Point img_pt[4], float i
         return false;
     }
 
-    // 3. Extreme candidates in the four diagonal directions (image TL, TR, BR, BL).
+    // 3. Try every set of 4 among the largest candidates (a phone photo can also
+    //    show the other sheet on the page and the printed labels). Each set is
+    //    ordered image TL, TR, BR, BL by its extremes in the diagonal
+    //    directions and must pass the shape check: a near-square quadrilateral
+    //    of similar blobs, blob size matching the corner squares. Of the sets
+    //    that pass, the one whose centre is nearest the frame centre wins.
+    std::sort(cand.begin(), cand.end(),
+              [&](int a, int b) { return blobs[a].area > blobs[b].area; });
+    if (cand.size() > 14) {
+        cand.resize(14);
+    }
+    const int nc = static_cast<int>(cand.size());
     const int dir_x[4] = {-1, 1, 1, -1};
     const int dir_y[4] = {-1, -1, 1, 1};
-    int pick[4];
-    for (int d = 0; d < 4; ++d) {
-        double best = -1e30;
-        pick[d] = -1;
+    const float expected_ratio = kFidSize / (kBoardPx + 2 * kFidOffset);
+    float best_score = 1e30f;
+    char first_fail[160] = "";
+    int n_sets = 0;
+    for (int i0 = 0; i0 < nc; ++i0)
+    for (int i1 = i0 + 1; i1 < nc; ++i1)
+    for (int i2 = i1 + 1; i2 < nc; ++i2)
+    for (int i3 = i2 + 1; i3 < nc; ++i3) {
+        const int set[4] = {cand[i0], cand[i1], cand[i2], cand[i3]};
+        int pick[4];
+        bool distinct = true;
+        for (int d = 0; d < 4 && distinct; ++d) {
+            double best = -1e30;
+            pick[d] = -1;
+            for (int i : set) {
+                const Blob &b = blobs[i];
+                const double s = dir_x[d] * b.sum_x / b.area + dir_y[d] * b.sum_y / b.area;
+                if (s > best) {
+                    best = s;
+                    pick[d] = i;
+                }
+            }
+            for (int e = 0; e < d; ++e) {
+                distinct = distinct && pick[d] != pick[e];
+            }
+        }
+        if (!distinct) {
+            continue;
+        }
+        ++n_sets;
+        Point pt[4];
+        float area[4];
+        for (int d = 0; d < 4; ++d) {
+            const Blob &b = blobs[pick[d]];
+            pt[d] = {static_cast<float>(b.sum_x / b.area), static_cast<float>(b.sum_y / b.area)};
+            area[d] = static_cast<float>(b.area);
+        }
+        float side[4];
+        for (int d = 0; d < 4; ++d) {
+            side[d] = distance(pt[d], pt[(d + 1) % 4]);
+        }
+        const float side_min = *std::min_element(side, side + 4);
+        const float side_max = *std::max_element(side, side + 4);
+        const float diag_ratio = distance(pt[0], pt[2]) / std::max(1.0f, distance(pt[1], pt[3]));
+        const float area_min = *std::min_element(area, area + 4);
+        const float area_max = *std::max_element(area, area + 4);
+        const float mean_side = (side[0] + side[1] + side[2] + side[3]) / 4;
+        const float size_ratio = sqrtf((area_min + area_max) / 2) / mean_side;
+        if (side_max > 1.5f * side_min || diag_ratio > 1.3f || diag_ratio < 1 / 1.3f ||
+            area_max > 2.5f * area_min || size_ratio < 0.5f * expected_ratio ||
+            size_ratio > 2.0f * expected_ratio) {
+            if (first_fail[0] == 0) {   // the set of the 4 largest blobs, usually
+                snprintf(first_fail, sizeof(first_fail),
+                         "sides %.0f..%.0f px, diagonal ratio %.2f, blob areas %.0f..%.0f, "
+                         "size ratio %.3f vs %.3f",
+                         side_min, side_max, diag_ratio, area_min, area_max, size_ratio,
+                         expected_ratio);
+            }
+            continue;
+        }
+        // A corner-square-sized blob inside the quad means the set spans two
+        // sheets (e.g. the top squares of both sheets on the page).
+        int inside = 0;
         for (int i : cand) {
             const Blob &b = blobs[i];
-            const double s = dir_x[d] * b.sum_x / b.area + dir_y[d] * b.sum_y / b.area;
-            if (s > best) {
-                best = s;
-                pick[d] = i;
+            if (i == pick[0] || i == pick[1] || i == pick[2] || i == pick[3] ||
+                b.area < 0.5f * area_min || b.area > 2.0f * area_max) {
+                continue;
             }
+            const Point p = {static_cast<float>(b.sum_x / b.area), static_cast<float>(b.sum_y / b.area)};
+            bool in = true;
+            for (int d = 0; d < 4 && in; ++d) {
+                const Point &a = pt[d];
+                const Point &c = pt[(d + 1) % 4];
+                in = (c.x - a.x) * (p.y - a.y) - (c.y - a.y) * (p.x - a.x) > 0;   // TL,TR,BR,BL: clockwise
+            }
+            inside += in;
+        }
+        const float cx = (pt[0].x + pt[1].x + pt[2].x + pt[3].x) / 4 - frame.w / 2.0f;
+        const float cy = (pt[0].y + pt[1].y + pt[2].y + pt[3].y) / 4 - frame.h / 2.0f;
+        const float score = hypotf(cx, cy) / mean_side + 0.5f * (side_max / side_min - 1) +
+                            0.2f * (area_max / area_min - 1) + 5.0f * inside;
+        if (score < best_score) {
+            best_score = score;
+            for (int d = 0; d < 4; ++d) {
+                img_pt[d] = pt[d];
+                img_area[d] = area[d];
+            }
+            *mean_side_out = mean_side;
         }
     }
-    for (int d = 0; d < 4; ++d) {
-        for (int e = 0; e < d; ++e) {
-            if (pick[d] == pick[e]) {
-                snprintf(r.message, sizeof(r.message),
-                         "corner squares not found: one blob is extreme in two directions "
-                         "(sheet rotated more than ~30 degrees?)");
-                return false;
-            }
+    if (best_score >= 1e29f) {
+        if (n_sets == 0) {
+            snprintf(r.message, sizeof(r.message),
+                     "corner squares not found: no 4 blobs form a quadrilateral "
+                     "(sheet rotated more than ~30 degrees?)");
+        } else {
+            snprintf(r.message, sizeof(r.message),
+                     "corner squares failed the shape check for all %d sets of 4 blobs "
+                     "(largest 4: %s)", n_sets, first_fail);
         }
-        const Blob &b = blobs[pick[d]];
-        img_pt[d] = {static_cast<float>(b.sum_x / b.area), static_cast<float>(b.sum_y / b.area)};
-        img_area[d] = static_cast<float>(b.area);
-    }
-
-    // Geometry check: a near-square quadrilateral with similar blobs.
-    float side[4];
-    for (int d = 0; d < 4; ++d) {
-        side[d] = distance(img_pt[d], img_pt[(d + 1) % 4]);
-    }
-    const float side_min = *std::min_element(side, side + 4);
-    const float side_max = *std::max_element(side, side + 4);
-    const float diag_ratio = distance(img_pt[0], img_pt[2]) / std::max(1.0f, distance(img_pt[1], img_pt[3]));
-    const float area_min = *std::min_element(img_area, img_area + 4);
-    const float area_max = *std::max_element(img_area, img_area + 4);
-    const float mean_side = (side[0] + side[1] + side[2] + side[3]) / 4;
-    const float size_ratio = sqrtf((area_min + area_max) / 2) / mean_side;
-    const float expected_ratio = kFidSize / (kBoardPx + 2 * kFidOffset);
-    if (side_max > 1.5f * side_min || diag_ratio > 1.3f || diag_ratio < 1 / 1.3f ||
-        area_max > 2.5f * area_min || size_ratio < 0.5f * expected_ratio ||
-        size_ratio > 2.0f * expected_ratio) {
-        snprintf(r.message, sizeof(r.message),
-                 "corner squares failed the shape check (sides %.0f..%.0f px, diagonal ratio "
-                 "%.2f, blob areas %.0f..%.0f, size ratio %.3f vs %.3f)",
-                 side_min, side_max, diag_ratio, area_min, area_max, size_ratio, expected_ratio);
         return false;
     }
-
-    *mean_side_out = mean_side;
     return true;
 }
 
@@ -1014,9 +1077,10 @@ void rgb565_to_gray(const uint8_t *rgb565, int w, int h, int scale, uint8_t *gra
     }
 }
 
-AlignResult align_frame_color(const Frame &gray_small, const ColorFrame &color,
-                              const uint8_t *template_board, int t_red, int t_green,
-                              uint8_t *out_test, uint8_t *warp_r, uint8_t *warp_g)
+namespace {
+AlignResult align_color_once(const Frame &gray_small, const ColorFrame &color,
+                             const uint8_t *template_board, int t_red, int t_green,
+                             uint8_t *out_test, uint8_t *warp_r, uint8_t *warp_g)
 {
     AlignResult r;
     Point img_pt[4];
@@ -1176,6 +1240,36 @@ AlignResult align_frame_color(const Frame &gray_small, const ColorFrame &color,
     shift_search(warp_r, template_board, r, out_test);
     r.ok = true;
     snprintf(r.message, sizeof(r.message), "aligned (color)");
+    return r;
+}
+}  // namespace
+
+// A degenerate threshold fit (a level at the bottom of its range: one class
+// everywhere) means the light correction saturated the colors, as with a
+// bright phone photo whose board fills most of the frame. Retry without it and
+// keep whichever result matches the reference better.
+AlignResult align_frame_color(const Frame &gray_small, const ColorFrame &color,
+                              const uint8_t *template_board, int t_red, int t_green,
+                              uint8_t *out_test, uint8_t *warp_r, uint8_t *warp_g)
+{
+    AlignResult r = align_color_once(gray_small, color, template_board, t_red, t_green, out_test,
+                                     warp_r, warp_g);
+    const bool fitted = t_red < 0 || t_green < 0;
+    if (!r.ok || !fitted || color.light == nullptr || (r.t_red > 3 && r.t_green > 3)) {
+        return r;
+    }
+    ColorFrame raw = color;
+    raw.light = nullptr;
+    AlignResult r2 = align_color_once(gray_small, raw, template_board, t_red, t_green, out_test,
+                                      warp_r, warp_g);
+    r2.light_retry = true;
+    if (r2.ok && static_cast<int64_t>(r2.shift_mismatch) * r.shift_samples <
+                     static_cast<int64_t>(r.shift_mismatch) * r2.shift_samples) {
+        return r2;
+    }
+    r = align_color_once(gray_small, color, template_board, t_red, t_green, out_test, warp_r,
+                         warp_g);
+    r.light_retry = true;
     return r;
 }
 

@@ -71,6 +71,7 @@ struct AlignResult {
     int shift_y = 0;
     int shift_mismatch = 0;     // of shift_samples, at the best shift
     int shift_samples = 0;
+    bool light_retry = false;   // color path: retried without the light correction
 
     float sharpness = 0;        // mean |Laplacian| of the resampled board (relative)
 

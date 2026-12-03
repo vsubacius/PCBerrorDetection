@@ -1121,7 +1121,8 @@ void command_capture()
     ESP_LOGI(TAG, "frame threshold %u, %d dark blobs, %d square-ish", a.frame_threshold,
              a.n_blobs, a.n_candidates);
     if (!a.ok) {
-        phone_note("ALIGNMENT FAILED: %s\n", a.message);
+        phone_note("ALIGNMENT FAILED: %s\nTip: fill the photo with ONE sheet, centred, all 4 "
+                   "corner squares in view, no glare.\n", a.message);
         ESP_LOGE(TAG, "ALIGNMENT FAILED: %s", a.message);
         ESP_LOGE(TAG, "type p to save a preview frame and check the view");
         return;
@@ -1142,6 +1143,9 @@ void command_capture()
                  a.paper_rgb[0], a.paper_rgb[1], a.paper_rgb[2], a.sharpness, a.shift_x,
                  a.shift_y, 100.0 * a.shift_mismatch / a.shift_samples,
                  cam_template ? "camera" : "stored");
+        if (a.light_retry) {
+            ESP_LOGW(TAG, "the color fit collapsed with light correction; retried without it");
+        }
     } else {
         ESP_LOGI(TAG, "board threshold %u, sharpness %.1f, shift (%d,%d), %.2f%% of pixels "
                       "differ from template after shift",
@@ -1370,7 +1374,8 @@ void command_template()
     release_color();
     const double align_ms = (esp_timer_get_time() - t) / 1000.0;
     if (!a.ok) {
-        phone_note("TEMPLATE FAILED: %s\n", a.message);
+        phone_note("TEMPLATE FAILED: %s\nTip: fill the photo with ONE sheet, centred, all 4 "
+                   "corner squares in view, no glare.\n", a.message);
         ESP_LOGE(TAG, "TEMPLATE CAPTURE FAILED: %s", a.message);
         ESP_LOGE(TAG, "is the TEMPLATE sheet of board %d under the camera? (p saves a preview)", index);
         return;
@@ -1598,6 +1603,14 @@ extern "C" void app_main(void)
                 g.selected = g_phone_job.board;
                 ESP_LOGI(TAG, "phone photo: board %d, %s", g.selected,
                          g_phone_job.action == 't' ? "TEMPLATE" : "TEST");
+                if (g_phone_job.jpeg != nullptr) {   // monitor.py saves it in captures/
+                    printf("@@IMG phone_board%d_%s %d %d jpeg %u\n", g.selected,
+                           g_phone_job.action == 't' ? "template" : "test", g_phone_job.w,
+                           g_phone_job.h, static_cast<unsigned>(g_phone_job.jpeg_len));
+                    base64_stream(g_phone_job.jpeg, g_phone_job.jpeg_len);
+                    printf("@@END %08" PRIx32 "\n", crc32(g_phone_job.jpeg, g_phone_job.jpeg_len));
+                    fflush(stdout);
+                }
                 if (g_phone_job.action == 't') {
                     command_template();
                 } else {

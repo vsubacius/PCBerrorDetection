@@ -39,7 +39,9 @@ select,button{font-size:18px;padding:12px;width:100%;margin:6px 0;border-radius:
 button{background:#1d6b3a;color:#fff;border:0}
 button.b{background:#2b4f8a}
 button:disabled{opacity:.5}
-pre{white-space:pre-wrap;font-size:13px;background:#f2f2f2;padding:10px;border-radius:8px}
+pre{white-space:pre-wrap;font-size:13px;background:#f2f2f2;padding:10px;border-radius:8px;border-left:6px solid #999}
+pre.good{border-color:#1d8a3a;background:#eef8f0}
+pre.bad{border-color:#c0392b;background:#fbeeee}
 #st{font-size:15px;margin:8px 0}
 </style></head><body>
 <h1>PCB defect check &mdash; phone camera</h1>
@@ -49,7 +51,7 @@ pre{white-space:pre-wrap;font-size:13px;background:#f2f2f2;padding:10px;border-r
 <button id="bc">2. Photo of the TEST sheet</button>
 <label><input type="checkbox" id="skip"> skip the template (use the stored one)</label>
 <input type="file" id="file" accept="image/*" capture="environment" style="display:none">
-<div id="st">Hold the phone flat over the sheet, all 4 corner squares in view.</div>
+<div id="st">Hold the phone flat over ONE sheet, centred, all 4 corner squares in view. Cover or fold away the other sheet on the page if you can.</div>
 <pre id="out"></pre>
 <script>
 const sel=document.getElementById('board');
@@ -60,21 +62,27 @@ document.getElementById('bc').onclick=()=>{action='c';file.value='';file.click()
 file.onchange=async()=>{
   const f=file.files[0];if(!f)return;
   const btns=document.querySelectorAll('button');btns.forEach(b=>b.disabled=true);
+  const what=(action==='t'?'TEMPLATE':'TEST')+' of board '+sel.value;
+  out.textContent='';out.className='';
   try{
-    st.textContent='Scaling the photo...';
+    st.textContent=what+': scaling the photo...';
     const bmp=await createImageBitmap(f);
     const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
     let w=Math.round(bmp.width*k)&~1,h=Math.round(bmp.height*k)&~1;
     if(w>h&&h>1200){const k2=1200/h;w=Math.round(w*k2)&~1;h=1200;}
     const c=document.createElement('canvas');c.width=w;c.height=h;
     const ctx=c.getContext('2d');ctx.drawImage(bmp,0,0,w,h);
-    const buf=await new Promise(res=>c.toBlob(res,'image/jpeg',0.92));
-    st.textContent='Sending '+w+'x'+h+' JPEG ('+(buf.size/1e3).toFixed(0)+' KB), then the chip runs every model (about 20 s)...';
+    const buf=await new Promise(res=>c.toBlob(res,'image/jpeg',0.88));
+    st.textContent=what+': sending '+(buf.size/1e3).toFixed(0)+' KB, then the chip runs every model (about 20 s)...';
     const a=(action==='c'&&document.getElementById('skip').checked)?'s':action;
     const r=await fetch('/upload?board='+sel.value+'&action='+a,{method:'POST',body:buf,headers:{'Content-Type':'image/jpeg'}});
-    out.textContent=await r.text();
-    st.textContent=action==='t'?'Template done. Now put the TEST sheet down and press 2.':'Done. Pick the next board.';
-  }catch(e){st.textContent='Failed: '+e;}
+    const txt=await r.text();
+    const bad=!r.ok||/FAILED|stalled|not a JPEG|busy/.test(txt);
+    const tm=new Date().toLocaleTimeString();
+    out.className=bad?'bad':'good';
+    out.textContent=(bad?'FAILED':'OK')+': '+what+' ('+tm+')\n\n'+txt;
+    st.textContent=bad?'Retake this photo.':(action==='t'?'Template stored. Now put the TEST sheet down and press 2.':'Test done. Pick the next board.');
+  }catch(e){out.className='bad';out.textContent='FAILED: '+what+'\n'+e;st.textContent='Retake this photo.';}
   btns.forEach(b=>b.disabled=false);
 };
 </script></body></html>)HTML";
@@ -181,8 +189,8 @@ esp_err_t upload_post(httpd_req_t *req)
     cfg.outbuf_size = rgb_bytes;
     const int64_t t1 = esp_timer_get_time();
     const esp_err_t derr = esp_jpeg_decode(&cfg, &info);
-    heap_caps_free(buf);
     if (derr != ESP_OK) {
+        heap_caps_free(buf);
         heap_caps_free(rgb);
         return reply_text(req, "400 Bad Request", "JPEG decode failed");
     }
@@ -192,14 +200,13 @@ esp_err_t upload_post(httpd_req_t *req)
                     static_cast<size_t>(w) * 2);
         }
     }
-    buf = rgb;
     ESP_LOGI(TAG, "photo for board %d (%c): %u KB JPEG received in %.0f ms, %dx%d decoded in %.0f ms",
              board, action[0], static_cast<unsigned>(n / 1024), recv_ms, w, h,
              (esp_timer_get_time() - t1) / 1000.0);
 
     xSemaphoreTake(g_done, 0);   // clear a stale signal
     xSemaphoreTake(g_lock, portMAX_DELAY);
-    g_job = {buf, w, h, board, action[0]};
+    g_job = {rgb, w, h, board, action[0], buf, n};   // the JPEG goes to the PC log too
     g_pending = true;
     xSemaphoreGive(g_lock);
 
@@ -290,6 +297,10 @@ void finish(const char *reply)
     if (g_job.rgb565 != nullptr) {
         heap_caps_free(g_job.rgb565);
         g_job.rgb565 = nullptr;
+    }
+    if (g_job.jpeg != nullptr) {
+        heap_caps_free(g_job.jpeg);
+        g_job.jpeg = nullptr;
     }
     g_taken = false;
     xSemaphoreGive(g_lock);

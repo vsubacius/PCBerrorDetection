@@ -27,6 +27,8 @@ struct Job {
     int h = 0;
     int board = 0;
     char action = 'c';           // 't' = template sheet, 'c' = test sheet
+    uint8_t *jpeg = nullptr;     // the uploaded photo (PSRAM), freed with the job
+    size_t jpeg_len = 0;
 };
 
 // Start the hotspot and the web server. Returns false if Wi-Fi failed.
