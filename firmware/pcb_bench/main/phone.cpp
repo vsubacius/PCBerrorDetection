@@ -8,6 +8,8 @@
 #include "esp_heap_caps.h"
 #include "esp_http_server.h"
 #include "esp_log.h"
+#include "esp_timer.h"
+#include "jpeg_decoder.h"
 #include "esp_netif.h"
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
@@ -66,11 +68,10 @@ file.onchange=async()=>{
     if(w>h&&h>1200){const k2=1200/h;w=Math.round(w*k2)&~1;h=1200;}
     const c=document.createElement('canvas');c.width=w;c.height=h;
     const ctx=c.getContext('2d');ctx.drawImage(bmp,0,0,w,h);
-    const px=ctx.getImageData(0,0,w,h).data;const buf=new Uint8Array(w*h*2);
-    for(let i=0,j=0;i<px.length;i+=4,j+=2){const v=((px[i]>>3)<<11)|((px[i+1]>>2)<<5)|(px[i+2]>>3);buf[j]=v>>8;buf[j+1]=v&255;}
-    st.textContent='Sending '+w+'x'+h+' ('+(buf.length/1e6).toFixed(1)+' MB) and running the models...';
+    const buf=await new Promise(res=>c.toBlob(res,'image/jpeg',0.92));
+    st.textContent='Sending '+w+'x'+h+' JPEG ('+(buf.size/1e3).toFixed(0)+' KB), then the chip runs every model (about 20 s)...';
     const a=(action==='c'&&document.getElementById('skip').checked)?'s':action;
-    const r=await fetch('/upload?board='+sel.value+'&action='+a+'&w='+w+'&h='+h,{method:'POST',body:buf});
+    const r=await fetch('/upload?board='+sel.value+'&action='+a,{method:'POST',body:buf,headers:{'Content-Type':'image/jpeg'}});
     out.textContent=await r.text();
     st.textContent=action==='t'?'Template done. Now put the TEST sheet down and press 2.':'Done. Pick the next board.';
   }catch(e){st.textContent='Failed: '+e;}
@@ -82,6 +83,12 @@ esp_err_t page_get(httpd_req_t *req)
 {
     httpd_resp_set_type(req, "text/html");
     return httpd_resp_send(req, kPage, sizeof(kPage) - 1);
+}
+
+esp_err_t icon_get(httpd_req_t *req)
+{
+    httpd_resp_set_status(req, "204 No Content");
+    return httpd_resp_send(req, nullptr, 0);
 }
 
 int query_int(const char *query, const char *key, int fallback)
@@ -104,14 +111,12 @@ esp_err_t upload_post(httpd_req_t *req)
 {
     char query[96] = {};
     httpd_req_get_url_query_str(req, query, sizeof(query));
-    const int w = query_int(query, "w", 0);
-    const int h = query_int(query, "h", 0);
     const int board = query_int(query, "board", 0);
     char action[4] = "c";
     httpd_query_key_value(query, "action", action, sizeof(action));
-    const size_t n = static_cast<size_t>(w) * h * 2;
-    if (w < 64 || h < 64 || w > kMaxW || h > kMaxH || req->content_len != n) {
-        return reply_text(req, "400 Bad Request", "bad image size");
+    const size_t n = req->content_len;   // a JPEG (the page re-encodes the photo)
+    if (n < 1000 || n > kMaxJpegBytes) {
+        return reply_text(req, "400 Bad Request", "expected a JPEG under 3 MB");
     }
 
     xSemaphoreTake(g_lock, portMAX_DELAY);
@@ -125,19 +130,72 @@ esp_err_t upload_post(httpd_req_t *req)
     if (buf == nullptr) {
         return reply_text(req, "500 Internal Server Error", "not enough PSRAM for this photo");
     }
+    const int64_t t0 = esp_timer_get_time();
     size_t got = 0;
+    int timeouts = 0;
     while (got < n) {
-        const int r = httpd_req_recv(req, reinterpret_cast<char *>(buf) + got, n - got);
+        const size_t want = n - got < 8192 ? n - got : 8192;
+        const int r = httpd_req_recv(req, reinterpret_cast<char *>(buf) + got, want);
         if (r == HTTPD_SOCK_ERR_TIMEOUT) {
+            if (++timeouts >= 4) {
+                ESP_LOGE(TAG, "upload stalled at %u of %u bytes", static_cast<unsigned>(got),
+                         static_cast<unsigned>(n));
+                heap_caps_free(buf);
+                return reply_text(req, "408 Request Timeout", "the upload stalled; try again");
+            }
             continue;
         }
         if (r <= 0) {
+            ESP_LOGE(TAG, "upload broke off at %u of %u bytes", static_cast<unsigned>(got),
+                     static_cast<unsigned>(n));
             heap_caps_free(buf);
             return ESP_FAIL;
         }
+        timeouts = 0;
         got += static_cast<size_t>(r);
     }
-    ESP_LOGI(TAG, "photo %dx%d for board %d (%c) received", w, h, board, action[0]);
+    const double recv_ms = (esp_timer_get_time() - t0) / 1000.0;
+
+    // Decode to RGB565, high byte first (as the OV3660 delivers it).
+    esp_jpeg_image_cfg_t cfg = {};
+    cfg.indata = buf;
+    cfg.indata_size = n;
+    cfg.out_format = JPEG_IMAGE_FORMAT_RGB565;
+    cfg.out_scale = JPEG_IMAGE_SCALE_0;
+    cfg.flags.swap_color_bytes = 1;
+    esp_jpeg_image_output_t info = {};
+    if (esp_jpeg_get_image_info(&cfg, &info) != ESP_OK || info.width < 64 || info.height < 64 ||
+        info.width > kMaxW || info.height > kMaxH) {
+        heap_caps_free(buf);
+        return reply_text(req, "400 Bad Request", "not a JPEG the chip can read (max 1600 px)");
+    }
+    const int w = info.width & ~1;
+    const int h = info.height;
+    const size_t rgb_bytes = static_cast<size_t>(info.width) * info.height * 2;
+    auto *rgb = static_cast<uint8_t *>(heap_caps_malloc(rgb_bytes, MALLOC_CAP_SPIRAM));
+    if (rgb == nullptr) {
+        heap_caps_free(buf);
+        return reply_text(req, "500 Internal Server Error", "not enough PSRAM for this photo");
+    }
+    cfg.outbuf = rgb;
+    cfg.outbuf_size = rgb_bytes;
+    const int64_t t1 = esp_timer_get_time();
+    const esp_err_t derr = esp_jpeg_decode(&cfg, &info);
+    heap_caps_free(buf);
+    if (derr != ESP_OK) {
+        heap_caps_free(rgb);
+        return reply_text(req, "400 Bad Request", "JPEG decode failed");
+    }
+    if (w != static_cast<int>(info.width)) {   // odd width: repack rows to an even width
+        for (int y = 1; y < h; ++y) {
+            memmove(rgb + static_cast<size_t>(y) * w * 2, rgb + static_cast<size_t>(y) * info.width * 2,
+                    static_cast<size_t>(w) * 2);
+        }
+    }
+    buf = rgb;
+    ESP_LOGI(TAG, "photo for board %d (%c): %u KB JPEG received in %.0f ms, %dx%d decoded in %.0f ms",
+             board, action[0], static_cast<unsigned>(n / 1024), recv_ms, w, h,
+             (esp_timer_get_time() - t1) / 1000.0);
 
     xSemaphoreTake(g_done, 0);   // clear a stale signal
     xSemaphoreTake(g_lock, portMAX_DELAY);
@@ -191,7 +249,7 @@ bool start()
 
     httpd_handle_t server = nullptr;
     httpd_config_t hc = HTTPD_DEFAULT_CONFIG();
-    hc.stack_size = 6144;
+    hc.stack_size = 8192;
     hc.recv_wait_timeout = 15;
     hc.send_wait_timeout = 15;
     if (httpd_start(&server, &hc) != ESP_OK) {
@@ -199,9 +257,11 @@ bool start()
         return false;
     }
     static const httpd_uri_t page = {"/", HTTP_GET, page_get, nullptr};
+    static const httpd_uri_t icon = {"/favicon.ico", HTTP_GET, icon_get, nullptr};
     static const httpd_uri_t upload = {"/upload", HTTP_POST, upload_post, nullptr};
     httpd_register_uri_handler(server, &page);
     httpd_register_uri_handler(server, &upload);
+    httpd_register_uri_handler(server, &icon);
     ESP_LOGI(TAG, "phone camera: join Wi-Fi \"%s\" (password %s), open http://192.168.4.1",
              kSsid, kPassword);
     return true;

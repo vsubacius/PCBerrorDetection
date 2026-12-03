@@ -33,6 +33,9 @@
 #include "camera.hpp"
 #include "live.hpp"
 #include "phone.hpp"
+#ifndef PCB_PHONE
+#define PCB_PHONE 0
+#endif
 #include <stdarg.h>
 #include "driver/usb_serial_jtag.h"
 #include "driver/usb_serial_jtag_vfs.h"
@@ -793,6 +796,11 @@ void print_help()
         printf(" COLOR mode (PKU): real PCB photos; camera template %s\n",
                g.live_temp_board >= 0 ? "captured" : "not captured yet (t)");
     }
+#if PCB_PHONE
+    printf(" PHONE build: the OV3660 is off. Join Wi-Fi \"%s\" (password %s) and open\n"
+           " http://192.168.4.1 on the phone. Results print here and on the phone.\n",
+           pcb::phone::kSsid, pcb::phone::kPassword);
+#endif
     printf(" camera: %s, %s%s\n", g.camera_ok ? pcb::camera::sensor_name() : "NOT FOUND",
            g.camera_ok ? pcb::camera::size(pcb::camera::current_size()).name : "-",
            g.flat_valid ? ", flat field recorded" : ", automatic light correction");
@@ -826,7 +834,7 @@ void print_help()
         }
     }
     printf("   e    energy test: 30 s running, 30 s idle (read a USB power meter)\n");
-    if (g.color) {
+    if (PCB_PHONE && g.color) {
         printf("   phone camera: join Wi-Fi \"%s\" (password %s), open http://192.168.4.1\n",
                pcb::phone::kSsid, pcb::phone::kPassword);
     }
@@ -1523,15 +1531,20 @@ bool live_setup()
     g.model = load_model(variant(g_variant, g.set));
     // Long live-mode steps call this so the idle task (watchdog) can run.
     pcb::live::set_yield([]() { vTaskDelay(1); });
+#if PCB_PHONE
+    // Phone build: the OV3660 stays off; photos come from the phone over Wi-Fi.
+    g.camera_ok = false;
+    if (g.color) {
+        pcb::phone::start();
+    }
+#else
     g.camera_ok = pcb::camera::init();
     if (g.camera_ok) {
         ESP_LOGI(TAG, "camera: %s", pcb::camera::sensor_name());
     }
-    if (g.color) {
-        pcb::phone::start();   // optional: a phone as a better camera
-    }
+#endif
     Record rec("session");
-    rec.add_str("camera", g.camera_ok ? pcb::camera::sensor_name() : "none");
+    rec.add_str("camera", PCB_PHONE ? "phone" : g.camera_ok ? pcb::camera::sensor_name() : "none");
     rec.add_str("variant", variant(g_variant, g.set).key);
     rec.add_int("variants", kNumVariants);
     rec.add_int("model_flash_bytes", variant(g_variant, g.set).end - variant(g_variant, g.set).start);

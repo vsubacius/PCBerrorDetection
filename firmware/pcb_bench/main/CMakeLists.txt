@@ -44,7 +44,7 @@ idf_component_register(
     SRCS "main.cpp" "gate.cpp" "board.cpp" "boards.cpp" "live.cpp" "camera.cpp" "pcb_binarize.cpp" "phone.cpp"
     INCLUDE_DIRS "."
     REQUIRES esp-dl esp_timer esp32-camera esp_driver_usb_serial_jtag esp_wifi esp_http_server
-             nvs_flash esp_netif esp_event
+             nvs_flash esp_netif esp_event espressif__esp_jpeg
 )
 
 if(PCB_DATASET STREQUAL "pku_ablation")
@@ -57,3 +57,9 @@ else()
     target_add_aligned_binary_data(${COMPONENT_LIB} ${model_file} BINARY)
 endif()
 target_add_aligned_binary_data(${COMPONENT_LIB} ${boards_file} BINARY)
+# PCB_PHONE=1: phone build (Wi-Fi hotspot + upload page, OV3660 off).
+#   idf.py -B build_pku_ablation_phone -DPCB_DATASET=pku_ablation -DPCB_PHONE=1 build
+if(PCB_PHONE)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE PCB_PHONE=1)
+    message(STATUS "pcb_bench: PHONE build (camera off, Wi-Fi upload)")
+endif()

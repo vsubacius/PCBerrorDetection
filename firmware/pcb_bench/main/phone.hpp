@@ -1,7 +1,8 @@
 // A phone as the camera: the S3 runs a Wi-Fi hotspot and a small web page.
 // The page (Safari on an iPhone) takes a photo, scales it to at most
-// 1600x1200, converts it to RGB565 (high byte first, as the OV3660 delivers
-// it) and POSTs the raw pixels. No JPEG decoding on the chip.
+// 1600x1200 and POSTs it as a JPEG (~300 KB; raw RGB565 was 3.8 MB and
+// stalled over the soft-AP). The chip decodes it to RGB565, high byte first,
+// as the OV3660 delivers it. Built only with PCB_PHONE=1 (OV3660 off).
 //
 // The upload is handed to the main loop as a Job; the main loop runs the same
 // t / c pipeline as for the onboard camera and calls finish() with a short
@@ -18,6 +19,7 @@ constexpr const char *kSsid = "PCB-S3";
 constexpr const char *kPassword = "pcbdemo123";
 constexpr int kMaxW = 1600;
 constexpr int kMaxH = 1600;
+constexpr size_t kMaxJpegBytes = 3u << 20;
 
 struct Job {
     uint8_t *rgb565 = nullptr;   // PSRAM, w*h*2 bytes; owned by the phone module
