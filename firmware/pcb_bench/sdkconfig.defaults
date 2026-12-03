@@ -25,3 +25,6 @@ CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
 # The XIAO's USB-C port is the chip's USB-Serial/JTAG peripheral, not UART0,
 # so the log must go there or nothing shows up on the PC.
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Wi-Fi / LWIP buffers in PSRAM (phone camera hotspot)
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y

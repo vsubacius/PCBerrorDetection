@@ -32,6 +32,8 @@
 #include "boards.hpp"
 #include "camera.hpp"
 #include "live.hpp"
+#include "phone.hpp"
+#include <stdarg.h>
 #include "driver/usb_serial_jtag.h"
 #include "driver/usb_serial_jtag_vfs.h"
 #include "dl_model_base.hpp"
@@ -824,6 +826,10 @@ void print_help()
         }
     }
     printf("   e    energy test: 30 s running, 30 s idle (read a USB power meter)\n");
+    if (g.color) {
+        printf("   phone camera: join Wi-Fi \"%s\" (password %s), open http://192.168.4.1\n",
+               pcb::phone::kSsid, pcb::phone::kPassword);
+    }
     printf("   h    this help\n");
     printf("==============================================================================\n");
     fflush(stdout);
@@ -831,11 +837,37 @@ void print_help()
 
 double g_last_capture_ms = 0;
 
+// Phone camera (phone.cpp): while a phone photo is being processed, capture
+// takes the uploaded RGB565 frame instead of the OV3660, and a short summary
+// is collected for the phone.
+bool g_from_phone = false;
+bool g_force_stored = false;     // phone "skip the template": compare with the stored one
+pcb::phone::Job g_phone_job;
+char g_phone_reply[1536];
+int g_phone_reply_n = 0;
+
+void phone_note(const char *fmt, ...)
+{
+    if (!g_from_phone || g_phone_reply_n >= static_cast<int>(sizeof(g_phone_reply)) - 2) {
+        return;
+    }
+    va_list ap;
+    va_start(ap, fmt);
+    const int n = vsnprintf(g_phone_reply + g_phone_reply_n,
+                            sizeof(g_phone_reply) - g_phone_reply_n, fmt, ap);
+    va_end(ap);
+    if (n > 0) {
+        g_phone_reply_n = std::min(g_phone_reply_n + n, static_cast<int>(sizeof(g_phone_reply)) - 1);
+    }
+}
+
 // Color mode: the frame stays in the camera driver until release_color().
 void release_color()
 {
     if (g.rgb != nullptr) {
-        pcb::camera::capture_color_end();
+        if (!g_from_phone) {
+            pcb::camera::capture_color_end();
+        }
         g.rgb = nullptr;
     }
 }
@@ -845,7 +877,11 @@ bool capture_frame(bool keep_color = false)
     const int64_t t0 = esp_timer_get_time();
     if (g.color) {
         release_color();
-        if (!pcb::camera::capture_color_begin(&g.rgb, &g.rgb_w, &g.rgb_h)) {
+        if (g_from_phone) {
+            g.rgb = g_phone_job.rgb565;
+            g.rgb_w = g_phone_job.w;
+            g.rgb_h = g_phone_job.h;
+        } else if (!pcb::camera::capture_color_begin(&g.rgb, &g.rgb_w, &g.rgb_h)) {
             g.rgb = nullptr;
             return false;
         }
@@ -858,7 +894,8 @@ bool capture_frame(bool keep_color = false)
             release_color();
         }
         g_last_capture_ms = (esp_timer_get_time() - t0) / 1000.0;
-        ESP_LOGI(TAG, "captured %dx%d color in %.0f ms", g.rgb_w, g.rgb_h, g_last_capture_ms);
+        ESP_LOGI(TAG, "captured %dx%d color in %.0f ms (%s)", g.rgb_w, g.rgb_h, g_last_capture_ms,
+                 g_from_phone ? "phone photo" : "OV3660");
         return true;
     }
     if (!pcb::camera::capture(g.frame, &g.frame_w, &g.frame_h)) {
@@ -1019,7 +1056,7 @@ void command_view()
 
 void command_capture()
 {
-    if (!g.camera_ok) {
+    if (!g.camera_ok && !g_from_phone) {
         ESP_LOGE(TAG, "no camera");
         return;
     }
@@ -1036,7 +1073,7 @@ void command_capture()
     int64_t t = esp_timer_get_time();
     normalize_frame();
     const double normalize_ms = (esp_timer_get_time() - t) / 1000.0;
-    const bool cam_template = g.color && g.live_temp_board == index;
+    const bool cam_template = g.color && g.live_temp_board == index && !g_force_stored;
     if (g.color && !cam_template) {
         ESP_LOGW(TAG, "no camera template for board %d yet: comparing with the stored PC "
                       "template. For the demo, put the TEMPLATE sheet under the camera and "
@@ -1076,6 +1113,7 @@ void command_capture()
     ESP_LOGI(TAG, "frame threshold %u, %d dark blobs, %d square-ish", a.frame_threshold,
              a.n_blobs, a.n_candidates);
     if (!a.ok) {
+        phone_note("ALIGNMENT FAILED: %s\n", a.message);
         ESP_LOGE(TAG, "ALIGNMENT FAILED: %s", a.message);
         ESP_LOGE(TAG, "type p to save a preview frame and check the view");
         return;
@@ -1197,6 +1235,18 @@ void command_capture()
 
     ESP_LOGI(TAG, "%-9s | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on",
              "model");
+    phone_note("Board %d (%s), %s template, %.1f%% pixels differ after alignment\n"
+               "model      found  false alarms  (stored image: found, false)\n",
+               index, meta.is_clean ? "clean" : "defective", cam_template ? "camera" : "stored",
+               lr.after_pct);
+    for (int v = 0; v < kNumVariants; ++v) {
+        const VariantRun &r = runs[v];
+        const bool use_gate = variant(v, g.set).system_gate;
+        const pcb::Score &sc = use_gate ? r.on : r.off;
+        phone_note("%-10s %d/%d    %3d           (%d/%d, %d)\n", variant(v, g.set).key,
+                   sc.n_found, sc.n_defects, sc.false_positives, r.ref.n_found, r.ref.n_defects,
+                   r.ref.false_positives);
+    }
     for (int v = 0; v < kNumVariants; ++v) {
         const VariantRun &r = runs[v];
         ESP_LOGI(TAG, "%-9s |        %2d/%-2d %3d |               %2d  %2d/%-2d %3d |        %2d/%-2d %3d | %.0f/%.0f",
@@ -1224,6 +1274,7 @@ void command_capture()
         const VariantRun &r = runs[v];
         Record rec("live_capture");
         rec.add_str("variant", var.key);
+        rec.add_str("source", g_from_phone ? "phone" : "ov3660");
         rec.add_int("system_gate", var.system_gate);
         rec.add_int("board_index", index);
         rec.add_str("board", meta.name);
@@ -1284,7 +1335,7 @@ void command_capture()
 // (data/pku.py thresholds each test photo at its template's levels).
 void command_template()
 {
-    if (!g.camera_ok || !g.color) {
+    if ((!g.camera_ok && !g_from_phone) || !g.color) {
         ESP_LOGE(TAG, "t is for color (PKU) boards with a camera");
         return;
     }
@@ -1311,6 +1362,7 @@ void command_template()
     release_color();
     const double align_ms = (esp_timer_get_time() - t) / 1000.0;
     if (!a.ok) {
+        phone_note("TEMPLATE FAILED: %s\n", a.message);
         ESP_LOGE(TAG, "TEMPLATE CAPTURE FAILED: %s", a.message);
         ESP_LOGE(TAG, "is the TEMPLATE sheet of board %d under the camera? (p saves a preview)", index);
         return;
@@ -1339,10 +1391,15 @@ void command_template()
                       "the camera closer");
     }
     ESP_LOGI(TAG, "now put the TEST sheet of board %d under the camera and type c", index);
+    phone_note("Template of board %d stored. %.2f camera px per board px, %.1f%% of pixels "
+               "differ from the dataset template.\n", index,
+               a.board_side_px * g.gray_scale / pcb::live::kBoardPx,
+               100.0 * diff / (pcb::kBoardSize * pcb::kBoardSize));
     char name[32];
     snprintf(name, sizeof(name), "board%d_camtemplate", index);
     dump_board(name, g.live_temp);
     Record rec("template_capture");
+    rec.add_str("source", g_from_phone ? "phone" : "ov3660");
     rec.add_int("board_index", index);
     rec.add_str("board", meta.name);
     rec.add_int("frame_w", g.rgb_w);
@@ -1470,6 +1527,9 @@ bool live_setup()
     if (g.camera_ok) {
         ESP_LOGI(TAG, "camera: %s", pcb::camera::sensor_name());
     }
+    if (g.color) {
+        pcb::phone::start();   // optional: a phone as a better camera
+    }
     Record rec("session");
     rec.add_str("camera", g.camera_ok ? pcb::camera::sensor_name() : "none");
     rec.add_str("variant", variant(g_variant, g.set).key);
@@ -1517,6 +1577,33 @@ extern "C" void app_main(void)
     for (;;) {
         uint8_t ch = 0;
         const int n = usb_serial_jtag_read_bytes(&ch, 1, pdMS_TO_TICKS(200));
+        if (pcb::phone::take(&g_phone_job)) {
+            g_from_phone = true;
+            g_phone_reply_n = 0;
+            g_phone_reply[0] = 0;
+            if (g_phone_job.board >= 0 && g_phone_job.board < static_cast<int>(g.set.header->n_boards)) {
+                g.selected = g_phone_job.board;
+                ESP_LOGI(TAG, "phone photo: board %d, %s", g.selected,
+                         g_phone_job.action == 't' ? "TEMPLATE" : "TEST");
+                if (g_phone_job.action == 't') {
+                    command_template();
+                } else {
+                    g_force_stored = g_phone_job.action == 's';
+                    command_capture();
+                    g_force_stored = false;
+                }
+            } else {
+                phone_note("no board %d in this build\n", g_phone_job.board);
+            }
+            release_color();
+            g_from_phone = false;
+            if (g_phone_reply_n == 0) {
+                phone_note("done (see the PC log)\n");
+            }
+            pcb::phone::finish(g_phone_reply);
+            g_from_phone = false;
+            last_input = esp_timer_get_time();
+        }
         if (n <= 0) {
             // Remind every 60 s of silence, in case the monitor connected late.
             if (esp_timer_get_time() - last_input > 60LL * 1000 * 1000) {

@@ -41,9 +41,10 @@ set(model_file ${models_dir}/student_c2.espdl)
 set(boards_file ${models_dir}/boards.bin)
 
 idf_component_register(
-    SRCS "main.cpp" "gate.cpp" "board.cpp" "boards.cpp" "live.cpp" "camera.cpp" "pcb_binarize.cpp"
+    SRCS "main.cpp" "gate.cpp" "board.cpp" "boards.cpp" "live.cpp" "camera.cpp" "pcb_binarize.cpp" "phone.cpp"
     INCLUDE_DIRS "."
-    REQUIRES esp-dl esp_timer esp32-camera esp_driver_usb_serial_jtag
+    REQUIRES esp-dl esp_timer esp32-camera esp_driver_usb_serial_jtag esp_wifi esp_http_server
+             nvs_flash esp_netif esp_event
 )
 
 if(PCB_DATASET STREQUAL "pku_ablation")

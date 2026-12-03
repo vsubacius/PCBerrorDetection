@@ -81,6 +81,20 @@ def fmt(v, spec="{:.3f}"):
     return "-" if v is None else spec.format(v)
 
 
+def cam_stats(caps: list[dict], g: str, use_gate: bool) -> dict | None:
+    if not caps:
+        return None
+    return {
+        "boards": len(caps),
+        "defects": sum(r["defects"] for r in caps),
+        "found": sum(r[f"{g}_found"] for r in caps),
+        "fp": sum(r[f"{g}_fp"] for r in caps),
+        "clean_alarm": sum(1 for r in caps if r["clean"] and r[f"{g}_fp"] > 0),
+        "clean": sum(1 for r in caps if r["clean"]),
+        "px_err": sum(r["pixel_error_pct"] for r in caps) / len(caps),
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -90,7 +104,8 @@ def main() -> None:
     args = ap.parse_args()
 
     recs = load_records(Path(args.results), args.since)
-    live: dict[tuple[str, int], dict] = {}
+    live: dict[tuple[str, int], dict] = {}     # OV3660 photos
+    phone: dict[tuple[str, int], dict] = {}    # iPhone photos over Wi-Fi ("better camera")
     bench: dict[str, dict] = {}
     energy: dict[str, dict] = {}
     for r in recs:                       # file order = time order; later wins
@@ -98,7 +113,8 @@ def main() -> None:
         if v is None:
             continue
         if r.get("kind") == "live_capture":
-            live[(v, int(r["board_index"]))] = r
+            src = phone if r.get("source") == "phone" else live
+            src[(v, int(r["board_index"]))] = r
         elif r.get("kind") == "bench_summary":
             bench[v] = r
         elif r.get("kind") == "energy_run":
@@ -111,8 +127,9 @@ def main() -> None:
         use_gate = (key != "baseline") if gate is None else gate
         if key == "full" and gate is False:
             label = "Ours with the gate OFF (gate ablation)"
-        caps = [r for (v, _), r in sorted(live.items()) if v == key]
         g = "gate_on" if use_gate else "live"
+        ph = cam_stats([r for (v, _), r in sorted(phone.items()) if v == key], g, use_gate)
+        caps = [r for (v, _), r in sorted(live.items()) if v == key]
         cam = {
             "boards": len(caps),
             "defects": sum(r["defects"] for r in caps),
@@ -154,6 +171,11 @@ def main() -> None:
             "camera_fp": cam["fp"] if caps else "-",
             "camera_clean_alarms": f"{cam['clean_alarm']}/{cam['clean']}" if caps else "-",
             "camera_boards": cam["boards"],
+            "phone_found": f"{ph['found']}/{ph['defects']}" if ph else "-",
+            "phone_fp": ph["fp"] if ph else "-",
+            "phone_clean_alarms": f"{ph['clean_alarm']}/{ph['clean']}" if ph else "-",
+            "phone_boards": ph["boards"] if ph else 0,
+            "phone_px_err_pct": fmt(ph["px_err"], "{:.1f}") if ph else "-",
             "camera_px_err_pct": fmt(cam["px_err"], "{:.1f}"),
             "tiles_run_per_board": fmt(st.get("tiles", cam["tiles"]), "{:.1f}"),
             "ms_per_board": fmt(st.get("ms", cam["ms"]), "{:.0f}"),
@@ -177,6 +199,8 @@ def main() -> None:
             ("chip_stored_clean_alarms", "clean alarms"),
             ("camera_found", "Chip, camera: found"), ("camera_fp", "FP"),
             ("camera_clean_alarms", "clean alarms"),
+            ("phone_found", "Chip, phone: found"), ("phone_fp", "FP"),
+            ("phone_clean_alarms", "clean alarms"),
             ("tiles_run_per_board", "Tiles run/board"), ("ms_per_board", "ms/board"),
             ("infer_ms_per_tile", "ms/tile"), ("model_flash_kb", "Flash KB"),
             ("sram_peak_kb", "SRAM KB"), ("psram_peak_kb", "PSRAM KB")]
@@ -185,10 +209,13 @@ def main() -> None:
     for r in rows:
         lines.append("| " + " | ".join(str(r[c[0]]) for c in cols) + " |")
     n_photos = len({b for (_, b) in live})
+    n_phone = len({b for (_, b) in phone})
     notes = [
         "",
         f"Camera: {n_photos} boards photographed (latest photo per board); every model ran on "
         "the same photo. Stored: the same boards from flash, no camera ('a').",
+        f"Phone: {n_phone} boards photographed with an iPhone and sent over Wi-Fi to the same "
+        "pipeline on the chip (a better-camera ablation; the OV3660 stays the main result).",
         "found = defects found / defects present; FP = (tile, class) false alarms; clean alarms "
         "= clean boards with any alarm. ms/board and tiles from the stored-image benchmark "
         "when it ran, else from the photos.",
