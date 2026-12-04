@@ -17,7 +17,7 @@ The results it produces land in the repo root (`results/`, `captures/`, `pcb_log
 
     powershell -ExecutionPolicy Bypass -File firmware\pcb_bench\setup_windows.ps1
 
-It installs Git and Python 3.12 if missing (winget), ESP-IDF v5.4.2 for the ESP32-S3
+It needs Git and Python already. It installs ESP-IDF v5.4.2 for the ESP32-S3
 in `C:\esp`, a `.venv` with pyserial/numpy/pillow, and writes the paths to
 `local_paths.ps1` (not committed). Flags such as `-IdfPath` still override them.
 A normal flash rewrites the partition table (6 MB app); no erase is needed.
