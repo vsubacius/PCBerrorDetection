@@ -55,3 +55,4 @@ firmware/pcb_bench/models/*.json
 
 # Machine-specific paths written by firmware/pcb_bench/setup_windows.ps1
 firmware/pcb_bench/local_paths.ps1
+firmware/pcb_bench/my_commands.txt

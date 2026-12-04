@@ -49,7 +49,16 @@ if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 `$MonitorPython = "$MonitorPython"
 "@ | Set-Content -Encoding utf8 "$fw\local_paths.ps1"
 
-Write-Host "`nDone. Plug in the XIAO, then from $fw :"
-Write-Host "  .\flash_pku.ps1 -Dataset pku_ablation -Phone    (phone build)"
-Write-Host "  .\flash_pku.ps1 -Dataset pku_ablation           (OV3660 camera build)"
-Write-Host "  .\monitor_pku.ps1                               (monitor only)"
+$flags = "-IdfPath `"$IdfPath`" -IdfTools `"$IdfTools`" -IdfPython `"$IdfPython`" -MonitorPython `"$MonitorPython`""
+$cmds = @"
+cd "$fw"
+# phone build:
+.\flash_pku.ps1 -Dataset pku_ablation -Phone $flags
+# OV3660 camera build:
+.\flash_pku.ps1 -Dataset pku_ablation $flags
+# monitor only:
+.\monitor_pku.ps1 -MonitorPython "$MonitorPython"
+"@
+$cmds | Set-Content -Encoding utf8 "$fw\my_commands.txt"
+Write-Host "`nDone. Plug in the XIAO, then run (also saved in $fw\my_commands.txt):`n"
+Write-Host $cmds
