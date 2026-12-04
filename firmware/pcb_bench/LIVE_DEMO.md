@@ -13,8 +13,13 @@ The results it produces land in the repo root (`results/`, `captures/`, `pcb_log
 | `.\flash_pku.ps1 -BuildOnly ...` | Compile only |
 | `.\monitor_pku.ps1` | Serial monitor only (opening it resets the board) |
 
-ESP-IDF 5.4 is needed. The paths to ESP-IDF and to the Python used by the monitor
-are parameters at the top of `flash_pku.ps1` (defaults are the lab PC's).
+**New Windows PC:** run once, then the commands above need no extra flags:
+
+    powershell -ExecutionPolicy Bypass -File firmware\pcb_bench\setup_windows.ps1
+
+It installs Git and Python 3.12 if missing (winget), ESP-IDF v5.4.2 for the ESP32-S3
+in `C:\esp`, a `.venv` with pyserial/numpy/pillow, and writes the paths to
+`local_paths.ps1` (not committed). Flags such as `-IdfPath` still override them.
 A normal flash rewrites the partition table (6 MB app); no erase is needed.
 
 The 5 models (`models/pku_ablation/m_*.espdl`, with their thresholds in `variants.inc`):

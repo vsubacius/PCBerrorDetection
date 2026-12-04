@@ -5,6 +5,10 @@
 #                            .\monitor_pku.ps1 -Port COM5
 param([string]$Port = "",
       [string]$MonitorPython = "I:\ECE590D\.venv-export\Scripts\python.exe")
+$localPaths = Join-Path $PSScriptRoot "local_paths.ps1"   # from setup_windows.ps1
+if ((Test-Path $localPaths) -and -not $PSBoundParameters.ContainsKey("MonitorPython")) {
+    . $localPaths
+}
 Push-Location (Resolve-Path "$PSScriptRoot\..\..").Path
 $mon = @("firmware\tools\monitor.py"); if ($Port) { $mon += $Port }
 & $MonitorPython @mon

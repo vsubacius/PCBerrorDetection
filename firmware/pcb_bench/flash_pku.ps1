@@ -18,6 +18,16 @@ param([string]$Port = "",
       [string]$IdfPython = "I:\esp-tools\python_env\idf5.4_py3.12_env\Scripts\python.exe",
       [string]$MonitorPython = "I:\ECE590D\.venv-export\Scripts\python.exe")
 
+# Paths saved by setup_windows.ps1 on this machine (flags given on the command line win).
+$localPaths = Join-Path $PSScriptRoot "local_paths.ps1"
+if (Test-Path $localPaths) {
+    $given = @{} + $PSBoundParameters
+    . $localPaths
+    foreach ($k in "IdfPath", "IdfTools", "IdfPython", "MonitorPython") {
+        if ($given.ContainsKey($k)) { Set-Variable -Name $k -Value $given[$k] }
+    }
+}
+
 # Drop any active virtualenv from PATH so ESP-IDF finds its own Python.
 if ($env:VIRTUAL_ENV) {
     $venvBin = Join-Path $env:VIRTUAL_ENV "Scripts"
