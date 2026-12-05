@@ -1273,5 +1273,71 @@ AlignResult align_frame_color(const Frame &gray_small, const ColorFrame &color,
     return r;
 }
 
+// Full-board mode: the phone has already mapped the photo to board pixels, so
+// there are no corner squares to find. The region is read straight from the
+// RGB565 image (kWarpSize x kWarpSize at x_off, y_off: the 640 board plus a
+// kShiftRadius margin), then the same copper rule, level fit and shift search
+// as align_frame_color run on it.
+AlignResult align_rectified_color(const uint8_t *rgb565, int w, int h, int x_off, int y_off,
+                                  const uint8_t *template_board, int t_red, int t_green,
+                                  uint8_t *out_test, uint8_t *warp_r, uint8_t *warp_g)
+{
+    AlignResult r;
+    if (x_off < 0 || y_off < 0 || x_off + kWarpSize > w || y_off + kWarpSize > h) {
+        snprintf(r.message, sizeof(r.message), "region %dx%d at (%d,%d) is outside the %dx%d image",
+                 kWarpSize, kWarpSize, x_off, y_off, w, h);
+        return r;
+    }
+    for (int wy = 0; wy < kWarpSize; ++wy) {
+        const uint8_t *p = rgb565 + (static_cast<size_t>(y_off + wy) * w + x_off) * 2;
+        for (int wx = 0; wx < kWarpSize; ++wx, p += 2) {
+            int cr, cg, cb;
+            unpack565(p, &cr, &cg, &cb);
+            warp_r[static_cast<size_t>(wy) * kWarpSize + wx] = static_cast<uint8_t>(cr);
+            warp_g[static_cast<size_t>(wy) * kWarpSize + wx] = static_cast<uint8_t>(cg);
+        }
+    }
+    int tr = t_red;
+    int tg = t_green;
+    if (tr < 0 || tg < 0) {
+        ThresholdFit fit;
+        for (int y = 0; y < kBoardPx; ++y) {
+            const uint8_t *rr = warp_r + static_cast<size_t>(y + kShiftRadius) * kWarpSize + kShiftRadius;
+            const uint8_t *gg = warp_g + static_cast<size_t>(y + kShiftRadius) * kWarpSize + kShiftRadius;
+            const uint8_t *tt = template_board + static_cast<size_t>(y) * kBoardPx;
+            for (int x = 0; x < kBoardPx; ++x) {
+                fit.add(rr[x], gg[x], tt[x]);
+            }
+            if ((y & 63) == 63) {
+                yield_now();
+            }
+        }
+        const Fit f = fit.solve();
+        tr = f.t_red;
+        tg = f.t_green;
+    }
+    r.t_red = tr;
+    r.t_green = tg;
+    r.board_threshold = static_cast<uint8_t>(std::max(0, tr));
+    double lap = 0;
+    for (int y = kShiftRadius; y < kShiftRadius + kBoardPx; ++y) {
+        const uint8_t *row = warp_g + static_cast<size_t>(y) * kWarpSize;
+        for (int x = kShiftRadius; x < kShiftRadius + kBoardPx; ++x) {
+            lap += abs(4 * row[x] - row[x - 1] - row[x + 1] - row[x - kWarpSize] - row[x + kWarpSize]);
+        }
+    }
+    r.sharpness = static_cast<float>(lap / (static_cast<double>(kBoardPx) * kBoardPx));
+    for (size_t i = 0, n = static_cast<size_t>(kWarpSize) * kWarpSize; i < n; ++i) {
+        warp_r[i] = no_copper(warp_r[i], warp_g[i], tr, tg);
+    }
+    yield_now();
+    shift_search(warp_r, template_board, r, out_test);
+    r.board_side_px = static_cast<float>(kBoardPx);
+    r.orientation = 0;
+    r.ok = true;
+    snprintf(r.message, sizeof(r.message), "region aligned (color, rectified by the phone)");
+    return r;
+}
+
 }  // namespace live
 }  // namespace pcb

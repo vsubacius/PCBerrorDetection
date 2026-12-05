@@ -26,10 +26,18 @@ struct Job {
     int w = 0;
     int h = 0;
     int board = 0;
-    char action = 'c';           // 't' = template sheet, 'c' = test sheet
+    char action = 'c';           // 't' = template sheet, 'c' = test sheet,
+                                 // 'f' = one region of a full board (template | test side by side)
+    int full_board = -1;         // action 'f': which full board, test photo and region
+    int full_test = -1;
+    int full_region = -1;
     uint8_t *jpeg = nullptr;     // the uploaded photo (PSRAM), freed with the job
     size_t jpeg_len = 0;
 };
+
+// Full-board build: the board list the /full page reads (JSON, kept by the
+// caller). Call before start(). Without it /full and /fullboard.json are 404.
+void set_full_json(const char *json);
 
 // Start the hotspot and the web server. Returns false if Wi-Fi failed.
 bool start();
