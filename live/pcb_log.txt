@@ -1,0 +1,884 @@
+I (356) esp_image: segment 1: paddr=001d4388 vaddr=3fc9e000 sizeI (1151) pcb_bench: starting in 3 s
+I (2151) pcb_bench: starting in 2 s
+I (3151) pcb_bench: starting in 1 s
+I (4191) pp: pp rom version: e7ae62f
+I (4192) net80211: net80211 rom version: e7ae62f
+I (4194) wifi:wifi driver task: 3fcd1a3c, prio:23, stack:6656, core=0
+I (4200) wifi:wifi firmware version: bea31f3
+I (4201) wifi:wifi certification version: v7.0
+I (4201) wifi:config NVS flash: enabled
+I (4202) wifi:config nano formatting: disabled
+I (4202) wifi:Init data frame dynamic rx buffer num: 32
+I (4203) wifi:Init static rx mgmt buffer num: 5
+I (4203) wifi:Init management short buffer num: 32
+I (4204) wifi:Init static tx buffer num: 16
+I (4205) wifi:Init tx cache buffer num: 32
+I (4205) wifi:Init static tx FG buffer num: 2
+I (4206) wifi:Init static rx buffer size: 1600
+I (4206) wifi:Init static rx buffer num: 10
+I (4206) wifi:Init dynamic rx buffer num: 32
+I (4207) wifi_init: rx ba win: 6
+I (4208) wifi_init: accept mbox: 6
+I (4208) wifi_init: tcpip mbox: 32
+I (4209) wifi_init: udp mbox: 6
+I (4209) wifi_init: tcp mbox: 32
+I (4209) wifi_init: tcp tx win: 5760
+I (4209) wifi_init: tcp rx win: 32768
+I (4210) wifi_init: tcp mss: 1440
+I (4210) wifi_init: WiFi/LWIP prefer SPIRAM
+I (4210) wifi_init: WiFi IRAM OP enabled
+I (4211) wifi_init: WiFi RX IRAM OP enabled
+I (4214) phy_init: phy_version 701,f4f1da3a,Mar  3 2025,15:50:10
+I (4249) wifi:mode : softAP (e0:72:a1:fb:6e:05)
+I (4252) wifi:Total power save buffer number: 8
+I (4253) wifi:Init max length of beacon: 752/752
+I (4253) wifi:Init max length of beacon: 752/752
+I (4255) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (4258) phone: phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+[monitor] result saved: live\results\session.csv
+
+=============================== PCB live test ===============================
+ COLOR mode (PKU): real PCB photos; camera template not captured yet (t)
+ PHONE build: the OV3660 is off. Join Wi-Fi "PCB-S3" (password pcbdemo123) and open
+ http://192.168.4.1 on the phone. Results print here and on the phone.
+ camera: NOT FOUND, -, automatic light correction
+ boards on the printed sheets (type the number):
+   0  06_open_circuit defective   <-- selected
+   1  06_short_10_064 defective
+   2  06_mouse_bite_0 defective
+   3  06_spur_07_1280 defective
+   4  06_spurious_cop defective
+   5  06_missing_hole defective
+   6  06_short_05_085 defective
+   7  06_open_circuit defective
+   8  06_open_circuit clean (template printed)
+   9  06_short_10_064 clean (template printed)
+ commands (type, then Enter):
+   0-9  select the board that is under the camera
+   t    capture the TEMPLATE sheet of the selected board (do this first)
+   c    capture the TEST sheet and test it against the captured template
+   v    live view on the PC screen; in the view: t = template, c = capture, 0-9 = board, Enter = stop
+   p    save a full-quality preview frame
+   w    record a blank white sheet as the flat field;  x  forget it
+   r    next camera resolution
+   b    run the stored-image benchmark (no camera), current model
+   a    run the stored-image benchmark for ALL 5 models (no camera)
+   m    next model (energy test e uses it; c always runs all of them)
+        > full      gate + defect-aware KD student, input C (our system)
+          hinton_kd gate + Hinton KD student, input C (prior KD)
+          no_kd     gate + student without KD, input C
+          input_b   gate + student without KD, input B (test+template)
+          baseline  naive baseline: test image only (input A), no gate, no KD
+   e    energy test: 30 s running, 30 s idle (read a USB power meter)
+   phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+   h    this help
+===========================I (238914) wifi:new:<6,0>, old:<6,1>, ap:<6,1>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (238916) wifi:station: ae:bf:94:06:dd:7d join, AID=1, bgn, 20
+I (239147) wifi:<ba-add>idx:2 (ifx:1, ae:bf:94:06:dd:7d), tid:0, ssn:0, winSize:64
+I (242142) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+(type h and Enter for help)
+W (299137) httpd_txrx: httpd_sock_err: error in recv : 104
+W (299140) httpd_txrx: httpd_sock_err: error in recv : 104
+(type h and Enter for help)
+I (321736) phone: photo for board 3 (t): 222 KB JPEG received in 1400 ms, 1600x1200 decoded in 1535 ms
+I (321927) pcb_bench: phone photo: board 3, TEMPLATE
+I (324509) pcb_bench: 
+I (324510) pcb_bench: ######## template capture: board 3 (06_spur_07_1280) ########
+I (324891) pcb_bench: captured 1600x1200 color in 380 ms (phone photo)
+I (328859) pcb_bench: local refinement: 5.54% -> 5.23% of pixels differ, largest tile shift 3 px
+I (328884) pcb_bench: template captured in 2531 ms: board 812 camera px wide (1.27 camera px per board px), orientation 0, copper thresholds red 83 green 83, paper RGB 226/220/214, sharpness 12.3
+I (328886) pcb_bench: camera template vs the PC-binarized photo: 5.23% of pixels differ
+I (328886) pcb_bench: now put the TEST sheet of board 3 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (337218) httpd_txrx: httpd_sock_err: error in recv : 104
+I (343089) phone: photo for board 3 (c): 223 KB JPEG received in 1073 ms, 1200x1600 decoded in 1545 ms
+I (343285) pcb_bench: phone photo: board 3, TEST
+I (345879) pcb_bench: 
+I (345879) pcb_bench: ######## live test: board 3 (06_spur_07_1280, defective) ########
+I (346264) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+I (348816) pcb_bench: light correction 111 ms (automatic), alignment 2409 ms
+I (348817) pcb_bench: frame threshold 146, 5 dark blobs, 4 square-ish
+I (348817) pcb_bench: corner squares at (1054,327) (1092,1220) (196,1296) (128,359); board is 770 camera px wide (1.20 camera px per board px)
+I (348819) pcb_bench: orientation 3: 561 of 4096 coarse samples differ from template (next best orientation 913)
+I (348820) pcb_bench: copper thresholds red 83 green 83 (from the camera template), paper RGB 219/215/211, sharpness 9.0, shift (4,2), 11.26% of pixels differ from the camera template
+I (350117) pcb_bench: local refinement 1295 ms: 11.30% -> 9.89% of pixels differ from the template, largest tile shift 4 px
+W (350118) pcb_bench: still 9.9% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (350696) pcb_bench: ---- result (full) ----
+I (350697) pcb_bench:     tile  1  short     logit -11.25  FP       (stored image did NOT fire)
+I (350698) pcb_bench:     tile  1  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (350699) pcb_bench:     tile  2  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (350700) pcb_bench:     tile  3  short     logit -11.00  FP       (stored image did NOT fire)
+I (350701) pcb_bench:     tile  3  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (350702) pcb_bench:     tile  4  short     logit  -9.25  FP       (stored image did NOT fire)
+I (350703) pcb_bench:     tile  4  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (350703) pcb_bench:     tile  4  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (350704) pcb_bench:     tile  7  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (350705) pcb_bench:     tile  8  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (350706) pcb_bench:     tile 10  open      logit -10.00  FP       (stored image did NOT fire)
+I (350707) pcb_bench:     tile 11  open      logit  -9.00  FP       (stored image did NOT fire)
+I (350708) pcb_bench:     tile 11  short     logit -11.25  FP       (stored image did NOT fire)
+I (350709) pcb_bench:     tile 11  mousebite logit  -8.25  FP       (stored image did NOT fire)
+I (350710) pcb_bench:     tile 11  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (350711) pcb_bench:     tile 12  short     logit  -8.75  FP       (stored image did NOT fire)
+I (350712) pcb_bench:     tile 12  spur      logit  -3.00  FP       (stored image did NOT fire)
+I (350713) pcb_bench:     tile 12  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (350713) pcb_bench:     tile 13  short     logit -11.25  FP       (stored image did NOT fire)
+I (350714) pcb_bench:     tile 13  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (350715) pcb_bench:     tile 13  copper    logit  -5.50  FP       (stored image did NOT fire)
+I (350716) pcb_bench:     tile 15  open      logit  -9.00  FP       (stored image did NOT fire)
+I (350717) pcb_bench:     tile 15  mousebite logit  -7.75  FP       (stored image did NOT fire)
+I (350718) pcb_bench:     tile 15  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (350719) pcb_bench:     tile 16  open      logit  -9.25  FP       (stored image did NOT fire)
+I (350720) pcb_bench:     tile 16  short     logit  -8.75  FP     
+I (350720) pcb_bench:     tile 16  mousebite logit  -8.00  FP       (stored image did NOT fire)
+I (350721) pcb_bench:     tile 16  copper    logit  -6.25  FP     
+I (350722) pcb_bench:     tile 16  missing_hole logit -10.00  FP       (stored image did NOT fire)
+W (350723) pcb_bench:     tile 16  spur      logit  -6.50  stored image fired, live did not
+I (350724) pcb_bench:     tile 18  open      logit  -5.75  FP       (stored image did NOT fire)
+I (350724) pcb_bench:     tile 18  mousebite logit  -2.75  FP       (stored image did NOT fire)
+I (350725) pcb_bench:     tile 18  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (350726) pcb_bench:     tile 18  missing_hole logit  -5.25  FP       (stored image did NOT fire)
+I (350727) pcb_bench:     tile 19  open      logit  -9.00  FP       (stored image did NOT fire)
+I (350728) pcb_bench:     tile 19  short     logit -11.25  FP       (stored image did NOT fire)
+I (350729) pcb_bench:     tile 19  mousebite logit  -8.00  FP       (stored image did NOT fire)
+I (350730) pcb_bench:     tile 19  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (350731) pcb_bench:     tile 19  missing_hole logit  -9.75  FP       (stored image did NOT fire)
+I (350732) pcb_bench:     tile 21  open      logit  -7.00  FP       (stored image did NOT fire)
+I (350732) pcb_bench:     tile 21  short     logit -10.25  FP       (stored image did NOT fire)
+I (350733) pcb_bench:     tile 21  mousebite logit  -4.50  FP       (stored image did NOT fire)
+I (350734) pcb_bench:     tile 21  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (350735) pcb_bench:     tile 21  missing_hole logit  -7.25  FP       (stored image did NOT fire)
+I (350736) pcb_bench:     MISSED  spur      (qualifying tile mask 0x0010000)
+I (356201) pcb_bench: pixels different from the stored image: 38191 (9.32%)
+I (360709) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (360711) pcb_bench: full      |         0/1   43 |               25   0/1   43 |         1/1    2 | 542/695
+I (360713) pcb_bench: hinton_kd |         1/1   25 |               25   1/1   25 |         1/1    1 | 537/689
+I (360714) pcb_bench: no_kd     |         0/1   18 |               25   0/1   18 |         1/1    2 | 539/685
+I (360715) pcb_bench: input_b   |         1/1   46 |               25   1/1   46 |         1/1    2 | 532/679
+I (360716) pcb_bench: baseline  |         0/1    0 |               25   0/1    0 |         0/1    0 | 412/568
+I (360717) pcb_bench: LIVE   gate OFF: found 0/1 defects, TP 0 FP 43 ign 0, 542 ms
+I (360718) pcb_bench: LIVE   gate ON : ran 25/25 tiles, found 0/1 (0 lost to gate), FP 43, 695 ms
+I (360719) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 2 ign 0
+I (360719) pcb_bench: (tile,class) decisions that changed, live vs stored: 42 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 0/1, stored 1/1, pixel error 9.32%)
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 1/1, stored 1/1, pixel error 9.32%)
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 0/1, stored 1/1, pixel error 9.32%)
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 1/1, stored 1/1, pixel error 9.32%)
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 0/1, stored 0/1, pixel error 9.32%)
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+I (751344) phone: photo for board 0 (t): 261 KB JPEG received in 703 ms, 1200x1600 decoded in 1610 ms
+I (751372) pcb_bench: phone photo: board 0, TEMPLATE
+I (754402) pcb_bench: 
+I (754403) pcb_bench: ######## template capture: board 0 (06_open_circuit) ########
+I (754796) pcb_bench: captured 1200x1600 color in 392 ms (phone photo)
+I (758981) pcb_bench: local refinement: 12.24% -> 11.96% of pixels differ, largest tile shift 3 px
+I (759005) pcb_bench: template captured in 2564 ms: board 775 camera px wide (1.21 camera px per board px), orientation 3, copper thresholds red 63 green 63, paper RGB 218/214/210, sharpness 12.3
+I (759006) pcb_bench: camera template vs the PC-binarized photo: 11.96% of pixels differ
+I (759007) pcb_bench: now put the TEST sheet of board 0 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (772719) httpd_txrx: httpd_sock_err: error in recv : 104
+I (777237) phone: photo for board 0 (t): 240 KB JPEG received in 212 ms, 1200x1600 decoded in 1580 ms
+I (777405) pcb_bench: phone photo: board 0, TEMPLATE
+I (780239) pcb_bench: 
+I (780239) pcb_bench: ######## template capture: board 0 (06_open_circuit) ########
+I (780627) pcb_bench: captured 1200x1600 color in 386 ms (phone photo)
+I (784574) pcb_bench: local refinement: 5.41% -> 4.97% of pixels differ, largest tile shift 2 px
+I (784598) pcb_bench: template captured in 2586 ms: board 822 camera px wide (1.28 camera px per board px), orientation 3, copper thresholds red 75 green 79, paper RGB 225/219/214, sharpness 12.1
+I (784600) pcb_bench: camera template vs the PC-binarized photo: 4.97% of pixels differ
+I (784601) pcb_bench: now put the TEST sheet of board 0 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (793284) httpd_txrx: httpd_sock_err: error in recv : 104
+I (798446) phone: photo for board 0 (c): 224 KB JPEG received in 261 ms, 1200x1600 decoded in 1539 ms
+I (798645) pcb_bench: phone photo: board 0, TEST
+I (801255) pcb_bench: 
+I (801255) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (801641) pcb_bench: captured 1200x1600 color in 385 ms (phone photo)
+I (804177) pcb_bench: light correction 109 ms (automatic), alignment 2394 ms
+I (804178) pcb_bench: frame threshold 150, 5 dark blobs, 4 square-ish
+I (804178) pcb_bench: corner squares at (1047,338) (1052,1286) (91,1318) (76,330); board is 814 camera px wide (1.27 camera px per board px)
+I (804180) pcb_bench: orientation 3: 267 of 4096 coarse samples differ from template (next best orientation 1035)
+I (804181) pcb_bench: copper thresholds red 75 green 79 (from the camera template), paper RGB 221/215/210, sharpness 9.3, shift (1,1), 7.06% of pixels differ from the camera template
+I (805418) pcb_bench: local refinement 1234 ms: 7.19% -> 6.69% of pixels differ from the template, largest tile shift 4 px
+W (805419) pcb_bench: still 6.7% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (805996) pcb_bench: ---- result (full) ----
+I (805996) pcb_bench:     tile  0  short     logit  -9.75  FP       (stored image did NOT fire)
+I (805998) pcb_bench:     tile  0  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (805998) pcb_bench:     tile  1  copper    logit  -3.25  FP       (stored image did NOT fire)
+I (806000) pcb_bench:     tile  2  short     logit -11.00  FP       (stored image did NOT fire)
+I (806000) pcb_bench:     tile  2  spur      logit  -4.75  FP       (stored image did NOT fire)
+I (806001) pcb_bench:     tile  2  copper    logit  -7.75  FP       (stored image did NOT fire)
+I (806002) pcb_bench:     tile  3  short     logit -10.00  FP       (stored image did NOT fire)
+I (806003) pcb_bench:     tile  3  spur      logit  -4.25  FP       (stored image did NOT fire)
+I (806004) pcb_bench:     tile  3  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (806005) pcb_bench:     tile  4  open      logit  -9.50  FP       (stored image did NOT fire)
+I (806006) pcb_bench:     tile  4  short     logit -11.00  FP       (stored image did NOT fire)
+I (806007) pcb_bench:     tile  4  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (806008) pcb_bench:     tile  8  copper    logit  -7.75  FP       (stored image did NOT fire)
+I (806008) pcb_bench:     tile  9  short     logit -11.00  FP       (stored image did NOT fire)
+I (806009) pcb_bench:     tile  9  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (806010) pcb_bench:     tile  9  copper    logit  -7.00  FP       (stored image did NOT fire)
+I (806011) pcb_bench:     tile 13  copper    logit  -9.50  FP     
+W (806012) pcb_bench:     tile 13  open      logit -12.75  stored image fired, live did not
+W (806013) pcb_bench:     tile 13  mousebite logit -12.50  stored image fired, live did not
+W (806013) pcb_bench:     tile 13  missing_hole logit -14.00  stored image fired, live did not
+I (806014) pcb_bench:     tile 14  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (806015) pcb_bench:     tile 18  short     logit -10.75  FP       (stored image did NOT fire)
+I (806016) pcb_bench:     tile 18  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (806017) pcb_bench:     tile 18  copper    logit  -9.25  FP       (stored image did NOT fire)
+I (806018) pcb_bench:     tile 20  open      logit -10.00  FP       (stored image did NOT fire)
+I (806019) pcb_bench:     tile 20  mousebite logit  -8.50  FP       (stored image did NOT fire)
+I (806020) pcb_bench:     tile 20  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (806021) pcb_bench:     tile 22  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (806021) pcb_bench:     tile 23  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (806022) pcb_bench:     MISSED  open      (qualifying tile mask 0x0002000)
+I (810940) pcb_bench: pixels different from the stored image: 31780 (7.76%)
+I (815421) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (815422) pcb_bench: full      |         0/1   26 |               20   0/1   26 |         1/1    3 | 540/576
+I (815424) pcb_bench: hinton_kd |         0/1    8 |               20   0/1    8 |         1/1    2 | 538/583
+I (815425) pcb_bench: no_kd     |         0/1    7 |               20   0/1    7 |         1/1    2 | 541/572
+I (815426) pcb_bench: input_b   |         1/1   54 |               20   1/1   52 |         1/1    4 | 530/566
+I (815427) pcb_bench: baseline  |         0/1    0 |               20   0/1    0 |         0/1    0 | 413/470
+I (815428) pcb_bench: LIVE   gate OFF: found 0/1 defects, TP 0 FP 26 ign 0, 540 ms
+I (815429) pcb_bench: LIVE   gate ON : ran 20/25 tiles, found 0/1 (0 lost to gate), FP 26, 576 ms
+I (815430) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 3 ign 0
+I (815430) pcb_bench: (tile,class) decisions that changed, live vs stored: 28 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 0: live found 0/1, stored 1/1, pixel error 7.76%)
+[monitor] result saved: live\results\live_capture.csv  (board 0: live found 0/1, stored 1/1, pixel error 7.76%)
+[monitor] result saved: live\results\live_capture.csv  (board 0: live found 0/1, stored 1/1, pixel error 7.76%)
+[monitor] result saved: live\results\live_capture.csv  (board 0: live found 1/1, stored 1/1, pixel error 7.76%)
+[monitor] result saved: live\results\live_capture.csv  (board 0: live found 0/1, stored 0/1, pixel error 7.76%)
+(type h and Enter for help)
+W (887019) httpd_txrx: httpd_sock_err: error in recv : 104
+I (891246) phone: photo for board 1 (t): 212 KB JPEG received in 203 ms, 1200x1600 decoded in 1519 ms
+I (891285) pcb_bench: phone photo: board 1, TEMPLATE
+I (893773) pcb_bench: 
+I (893773) pcb_bench: ######## template capture: board 1 (06_short_10_064) ########
+I (894158) pcb_bench: captured 1200x1600 color in 384 ms (phone photo)
+I (898013) pcb_bench: local refinement: 7.19% -> 6.66% of pixels differ, largest tile shift 2 px
+I (898037) pcb_bench: template captured in 2559 ms: board 776 camera px wide (1.21 camera px per board px), orientation 3, copper thresholds red 79 green 83, paper RGB 223/217/212, sharpness 9.3
+I (898039) pcb_bench: camera template vs the PC-binarized photo: 6.66% of pixels differ
+I (898040) pcb_bench: now put the TEST sheet of board 1 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (905798) httpd_txrx: httpd_sock_err: error in recv : 104
+I (908741) phone: photo for board 1 (c): 237 KB JPEG received in 203 ms, 1200x1600 decoded in 1559 ms
+I (908838) pcb_bench: phone photo: board 1, TEST
+I (911596) pcb_bench: 
+I (911596) pcb_bench: ######## live test: board 1 (06_short_10_064, defective) ########
+I (911984) pcb_bench: captured 1200x1600 color in 387 ms (phone photo)
+I (914537) pcb_bench: light correction 116 ms (automatic), alignment 2404 ms
+I (914538) pcb_bench: frame threshold 150, 7 dark blobs, 4 square-ish
+I (914538) pcb_bench: corner squares at (1086,293) (1110,1244) (145,1291) (118,300); board is 816 camera px wide (1.28 camera px per board px)
+I (914540) pcb_bench: orientation 3: 378 of 4096 coarse samples differ from template (next best orientation 1672)
+I (914541) pcb_bench: copper thresholds red 79 green 83 (from the camera template), paper RGB 224/218/214, sharpness 11.8, shift (1,1), 8.29% of pixels differ from the camera template
+I (915782) pcb_bench: local refinement 1239 ms: 8.27% -> 7.51% of pixels differ from the template, largest tile shift 2 px
+W (915783) pcb_bench: still 7.5% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (916357) pcb_bench: ---- result (full) ----
+I (916358) pcb_bench:     tile  0  short     logit  -8.50  FP       (stored image did NOT fire)
+I (916359) pcb_bench:     tile  0  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (916360) pcb_bench:     tile  0  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (916361) pcb_bench:     tile  1  short     logit -11.25  FP       (stored image did NOT fire)
+I (916362) pcb_bench:     tile  1  copper    logit  -4.00  FP       (stored image did NOT fire)
+I (916363) pcb_bench:     tile  2  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (916364) pcb_bench:     tile  3  copper    logit  -4.00  FP       (stored image did NOT fire)
+I (916365) pcb_bench:     tile  4  copper    logit  -3.75  FP       (stored image did NOT fire)
+I (916365) pcb_bench:     tile  5  short     logit  -8.00  FP       (stored image did NOT fire)
+I (916366) pcb_bench:     tile  5  spur      logit  -3.50  FP       (stored image did NOT fire)
+I (916367) pcb_bench:     tile  5  copper    logit  -4.25  FP       (stored image did NOT fire)
+I (916368) pcb_bench:     tile  6  copper    logit  -5.25  FP       (stored image did NOT fire)
+I (916369) pcb_bench:     tile 12  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (916370) pcb_bench:     tile 18  short     logit  -5.75  TP     
+I (916370) pcb_bench:     tile 18  spur      logit  +4.25  FP     
+I (916371) pcb_bench:     tile 18  copper    logit  -6.25  FP     
+I (920868) pcb_bench: pixels different from the stored image: 35942 (8.77%)
+I (925358) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (925359) pcb_bench: full      |         1/1   15 |               16   1/1   15 |         1/1    2 | 538/487
+I (925361) pcb_bench: hinton_kd |         1/1   15 |               16   1/1   15 |         1/1    1 | 538/487
+I (925362) pcb_bench: no_kd     |         1/1   12 |               16   1/1   12 |         1/1    1 | 539/490
+I (925363) pcb_bench: input_b   |         1/1   80 |               16   1/1   61 |         1/1    5 | 529/480
+I (925364) pcb_bench: baseline  |         0/1    0 |               16   0/1    0 |         0/1    1 | 415/405
+I (925365) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 15 ign 0, 538 ms
+I (925366) pcb_bench: LIVE   gate ON : ran 16/25 tiles, found 1/1 (0 lost to gate), FP 15, 487 ms
+I (925367) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 2 ign 0
+I (925367) pcb_bench: (tile,class) decisions that changed, live vs stored: 13 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 1: live found 1/1, stored 1/1, pixel error 8.77%)
+[monitor] result saved: live\results\live_capture.csv  (board 1: live found 1/1, stored 1/1, pixel error 8.77%)
+[monitor] result saved: live\results\live_capture.csv  (board 1: live found 1/1, stored 1/1, pixel error 8.77%)
+[monitor] result saved: live\results\live_capture.csv  (board 1: live found 1/1, stored 1/1, pixel error 8.77%)
+[monitor] result saved: live\results\live_capture.csv  (board 1: live found 0/1, stored 0/1, pixel error 8.77%)
+(type h and Enter for help)
+(type h and Enter for help)
+W (1050119) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1063215) phone: photo for board 2 (t): 240 KB JPEG received in 443 ms, 1200x1600 decoded in 1573 ms
+I (1063223) pcb_bench: phone photo: board 2, TEMPLATE
+I (1066015) pcb_bench: 
+I (1066016) pcb_bench: ######## template capture: board 2 (06_mouse_bite_0) ########
+I (1066404) pcb_bench: captured 1200x1600 color in 387 ms (phone photo)
+I (1070255) pcb_bench: local refinement: 3.36% -> 3.28% of pixels differ, largest tile shift 4 px
+I (1070279) pcb_bench: template captured in 2567 ms: board 868 camera px wide (1.36 camera px per board px), orientation 3, copper thresholds red 75 green 75, paper RGB 225/219/214, sharpness 12.1
+I (1070280) pcb_bench: camera template vs the PC-binarized photo: 3.28% of pixels differ
+I (1070281) pcb_bench: now put the TEST sheet of board 2 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (1080569) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1084279) phone: photo for board 2 (c): 232 KB JPEG received in 281 ms, 1200x1600 decoded in 1552 ms
+I (1084477) pcb_bench: phone photo: board 2, TEST
+I (1087168) pcb_bench: 
+I (1087168) pcb_bench: ######## live test: board 2 (06_mouse_bite_0, defective) ########
+I (1087552) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+I (1090103) pcb_bench: light correction 109 ms (automatic), alignment 2409 ms
+I (1090104) pcb_bench: frame threshold 148, 7 dark blobs, 4 square-ish
+I (1090104) pcb_bench: corner squares at (1089,322) (1092,1352) (61,1367) (47,326); board is 872 camera px wide (1.36 camera px per board px)
+I (1090106) pcb_bench: orientation 3: 155 of 4096 coarse samples differ from template (next best orientation 899)
+I (1090107) pcb_bench: copper thresholds red 75 green 75 (from the camera template), paper RGB 220/213/208, sharpness 10.0, shift (1,1), 3.76% of pixels differ from the camera template
+I (1091298) pcb_bench: local refinement 1188 ms: 3.86% -> 3.55% of pixels differ from the template, largest tile shift 1 px
+I (1091871) pcb_bench: ---- result (full) ----
+I (1091872) pcb_bench:     tile  0  open      logit  -8.75  FP       (stored image did NOT fire)
+I (1091873) pcb_bench:     tile  0  mousebite logit  -7.00  FP       (stored image did NOT fire)
+I (1091874) pcb_bench:     tile  0  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (1091875) pcb_bench:     tile  0  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1091876) pcb_bench:     tile  1  open      logit  -9.50  FP       (stored image did NOT fire)
+I (1091876) pcb_bench:     tile  1  mousebite logit  -7.75  FP       (stored image did NOT fire)
+I (1091877) pcb_bench:     tile  1  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1091878) pcb_bench:     tile  9  open      logit  -9.75  FP       (stored image did NOT fire)
+I (1091879) pcb_bench:     tile  9  mousebite logit  -8.50  FP       (stored image did NOT fire)
+I (1091880) pcb_bench:     tile  9  missing_hole logit -10.25  FP       (stored image did NOT fire)
+I (1091881) pcb_bench:     tile 12  open      logit  -8.50  FP     
+I (1091882) pcb_bench:     tile 12  short     logit -10.75  FP     
+I (1091882) pcb_bench:     tile 12  copper    logit  -9.75  FP     
+I (1091883) pcb_bench:     tile 14  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1091884) pcb_bench:     tile 19  missing_hole logit  -8.50  FP       (stored image did NOT fire)
+I (1091885) pcb_bench:     tile 20  open      logit -10.00  FP       (stored image did NOT fire)
+I (1091886) pcb_bench:     tile 24  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (1091887) pcb_bench:     MISSED  mousebite (qualifying tile mask 0x0001000)
+I (1095856) pcb_bench: pixels different from the stored image: 12280 (3.00%)
+I (1100345) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1100347) pcb_bench: full      |         0/1   17 |               11   0/1   17 |         0/1    3 | 537/378
+I (1100348) pcb_bench: hinton_kd |         1/1    5 |               11   1/1    5 |         1/1    2 | 537/380
+I (1100349) pcb_bench: no_kd     |         1/1    3 |               11   1/1    3 |         1/1    1 | 537/376
+I (1100350) pcb_bench: input_b   |         1/1   28 |               11   1/1   21 |         1/1    2 | 531/372
+I (1100351) pcb_bench: baseline  |         0/1    1 |               11   0/1    0 |         0/1    1 | 413/320
+I (1100352) pcb_bench: LIVE   gate OFF: found 0/1 defects, TP 0 FP 17 ign 0, 537 ms
+I (1100353) pcb_bench: LIVE   gate ON : ran 11/25 tiles, found 0/1 (0 lost to gate), FP 17, 378 ms
+I (1100354) pcb_bench: STORED gate OFF: found 0/1 defects, TP 0 FP 3 ign 0
+I (1100355) pcb_bench: (tile,class) decisions that changed, live vs stored: 14 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 2: live found 0/1, stored 0/1, pixel error 3.00%)
+[monitor] result saved: live\results\live_capture.csv  (board 2: live found 1/1, stored 1/1, pixel error 3.00%)
+[monitor] result saved: live\results\live_capture.csv  (board 2: live found 1/1, stored 1/1, pixel error 3.00%)
+[monitor] result saved: live\results\live_capture.csv  (board 2: live found 1/1, stored 1/1, pixel error 3.00%)
+[monitor] result saved: live\results\live_capture.csv  (board 2: live found 0/1, stored 0/1, pixel error 3.00%)
+W (1115528) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1119380) phone: photo for board 3 (t): 228 KB JPEG received in 598 ms, 1200x1600 decoded in 1546 ms
+I (1119406) pcb_bench: phone photo: board 3, TEMPLATE
+I (1122066) pcb_bench: 
+I (1122066) pcb_bench: ######## template capture: board 3 (06_spur_07_1280) ########
+I (1122451) pcb_bench: captured 1200x1600 color in 384 ms (phone photo)
+I (1126481) pcb_bench: local refinement: 4.93% -> 4.61% of pixels differ, largest tile shift 1 px
+I (1126505) pcb_bench: template captured in 2555 ms: board 793 camera px wide (1.24 camera px per board px), orientation 3, copper thresholds red 79 green 79, paper RGB 224/217/213, sharpness 12.1
+I (1126507) pcb_bench: camera template vs the PC-binarized photo: 4.61% of pixels differ
+I (1126508) pcb_bench: now put the TEST sheet of board 3 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+I (1137006) phone: photo for board 3 (c): 277 KB JPEG received in 230 ms, 1200x1600 decoded in 1636 ms
+I (1137105) pcb_bench: phone photo: board 3, TEST
+I (1140317) pcb_bench: 
+I (1140318) pcb_bench: ######## live test: board 3 (06_spur_07_1280, defective) ########
+I (1140702) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+I (1143251) pcb_bench: light correction 109 ms (automatic), alignment 2407 ms
+I (1143252) pcb_bench: frame threshold 142, 167 dark blobs, 4 square-ish
+I (1143253) pcb_bench: corner squares at (1079,309) (1109,1270) (149,1286) (132,341); board is 803 camera px wide (1.25 camera px per board px)
+I (1143254) pcb_bench: orientation 3: 502 of 4096 coarse samples differ from template (next best orientation 826)
+I (1143255) pcb_bench: copper thresholds red 79 green 79 (from the camera template), paper RGB 220/214/210, sharpness 14.5, shift (3,2), 8.74% of pixels differ from the camera template
+I (1144571) pcb_bench: local refinement 1313 ms: 8.78% -> 8.42% of pixels differ from the template, largest tile shift 4 px
+W (1144572) pcb_bench: still 8.4% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (1145146) pcb_bench: ---- result (full) ----
+I (1145146) pcb_bench:     tile  0  short     logit -11.00  FP       (stored image did NOT fire)
+I (1145148) pcb_bench:     tile  0  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (1145148) pcb_bench:     tile  0  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (1145149) pcb_bench:     tile  1  short     logit  -9.25  FP       (stored image did NOT fire)
+I (1145150) pcb_bench:     tile  1  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (1145151) pcb_bench:     tile  1  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (1145152) pcb_bench:     tile  2  short     logit -10.50  FP       (stored image did NOT fire)
+I (1145153) pcb_bench:     tile  2  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (1145154) pcb_bench:     tile  2  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (1145155) pcb_bench:     tile  3  copper    logit  -7.75  FP       (stored image did NOT fire)
+I (1145155) pcb_bench:     tile  4  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (1145156) pcb_bench:     tile 15  open      logit  -9.00  FP       (stored image did NOT fire)
+I (1145157) pcb_bench:     tile 15  mousebite logit  -8.00  FP       (stored image did NOT fire)
+I (1145158) pcb_bench:     tile 15  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (1145159) pcb_bench:     tile 16  open      logit  -9.75  FP       (stored image did NOT fire)
+I (1145160) pcb_bench:     tile 16  mousebite logit  -8.75  FP       (stored image did NOT fire)
+W (1145161) pcb_bench:     tile 16  short     logit -12.25  stored image fired, live did not
+W (1145162) pcb_bench:     tile 16  spur      logit  -7.00  stored image fired, live did not
+W (1145162) pcb_bench:     tile 16  copper    logit -10.50  stored image fired, live did not
+I (1145163) pcb_bench:     tile 17  short     logit -11.25  FP       (stored image did NOT fire)
+I (1145164) pcb_bench:     tile 17  mousebite logit  -8.50  FP       (stored image did NOT fire)
+I (1145165) pcb_bench:     tile 17  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (1145166) pcb_bench:     tile 17  missing_hole logit  -9.50  FP       (stored image did NOT fire)
+I (1145167) pcb_bench:     tile 19  open      logit  -5.75  FP       (stored image did NOT fire)
+I (1145168) pcb_bench:     tile 19  short     logit -11.00  FP       (stored image did NOT fire)
+I (1145169) pcb_bench:     tile 19  mousebite logit  -4.75  FP       (stored image did NOT fire)
+I (1145170) pcb_bench:     tile 19  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (1145170) pcb_bench:     tile 19  missing_hole logit  -6.50  FP       (stored image did NOT fire)
+I (1145171) pcb_bench:     tile 20  open      logit -10.00  FP       (stored image did NOT fire)
+I (1145172) pcb_bench:     tile 20  mousebite logit  -8.25  FP       (stored image did NOT fire)
+I (1145173) pcb_bench:     tile 20  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (1145174) pcb_bench:     tile 21  open      logit  -9.50  FP       (stored image did NOT fire)
+I (1145175) pcb_bench:     tile 21  mousebite logit  -7.75  FP       (stored image did NOT fire)
+I (1145176) pcb_bench:     tile 21  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (1145177) pcb_bench:     tile 22  mousebite logit  -8.25  FP       (stored image did NOT fire)
+I (1145178) pcb_bench:     tile 22  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (1145178) pcb_bench:     tile 24  open      logit  -9.75  FP       (stored image did NOT fire)
+I (1145179) pcb_bench:     tile 24  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (1145180) pcb_bench:     MISSED  spur      (qualifying tile mask 0x0010000)
+I (1150523) pcb_bench: pixels different from the stored image: 27279 (6.66%)
+I (1155001) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1155002) pcb_bench: full      |         0/1   35 |               24   0/1   35 |         1/1    2 | 537/664
+I (1155004) pcb_bench: hinton_kd |         0/1   21 |               24   0/1   21 |         1/1    1 | 538/665
+I (1155005) pcb_bench: no_kd     |         0/1    7 |               24   0/1    7 |         1/1    2 | 537/663
+I (1155006) pcb_bench: input_b   |         0/1   39 |               24   0/1   39 |         1/1    2 | 532/659
+I (1155007) pcb_bench: baseline  |         0/1    0 |               24   0/1    0 |         0/1    0 | 412/540
+I (1155008) pcb_bench: LIVE   gate OFF: found 0/1 defects, TP 0 FP 35 ign 0, 537 ms
+I (1155009) pcb_bench: LIVE   gate ON : ran 24/25 tiles, found 0/1 (0 lost to gate), FP 35, 664 ms
+I (1155010) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 2 ign 0
+I (1155010) pcb_bench: (tile,class) decisions that changed, live vs stored: 38 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 0/1, stored 1/1, pixel error 6.66%)
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 0/1, stored 1/1, pixel error 6.66%)
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 0/1, stored 1/1, pixel error 6.66%)
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 0/1, stored 1/1, pixel error 6.66%)
+[monitor] result saved: live\results\live_capture.csv  (board 3: live found 0/1, stored 0/1, pixel error 6.66%)
+W (1174025) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1177556) phone: photo for board 4 (t): 253 KB JPEG received in 440 ms, 1200x1600 decoded in 1596 ms
+I (1177663) pcb_bench: phone photo: board 4, TEMPLATE
+I (1180605) pcb_bench: 
+I (1180605) pcb_bench: ######## template capture: board 4 (06_spurious_cop) ########
+I (1180991) pcb_bench: captured 1200x1600 color in 385 ms (phone photo)
+I (1185098) pcb_bench: local refinement: 9.93% -> 9.51% of pixels differ, largest tile shift 6 px
+I (1185122) pcb_bench: template captured in 2562 ms: board 799 camera px wide (1.25 camera px per board px), orientation 3, copper thresholds red 67 green 67, paper RGB 218/215/210, sharpness 11.1
+I (1185123) pcb_bench: camera template vs the PC-binarized photo: 9.51% of pixels differ
+I (1185124) pcb_bench: now put the TEST sheet of board 4 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (1198098) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1203195) phone: photo for board 4 (c): 187 KB JPEG received in 567 ms, 1200x1600 decoded in 1476 ms
+I (1203320) pcb_bench: phone photo: board 4, TEST
+I (1205490) pcb_bench: 
+I (1205491) pcb_bench: ######## live test: board 4 (06_spurious_cop, defective) ########
+I (1205876) pcb_bench: captured 1200x1600 color in 384 ms (phone photo)
+I (1208425) pcb_bench: light correction 109 ms (automatic), alignment 2408 ms
+I (1208426) pcb_bench: frame threshold 152, 16 dark blobs, 4 square-ish
+I (1208426) pcb_bench: corner squares at (1078,280) (1082,1272) (85,1291) (74,280); board is 843 camera px wide (1.32 camera px per board px)
+I (1208428) pcb_bench: orientation 3: 403 of 4096 coarse samples differ from template (next best orientation 769)
+I (1208429) pcb_bench: copper thresholds red 67 green 67 (from the camera template), paper RGB 222/216/210, sharpness 6.3, shift (0,1), 9.80% of pixels differ from the camera template
+I (1209899) pcb_bench: local refinement 1468 ms: 9.81% -> 9.52% of pixels differ from the template, largest tile shift 5 px
+W (1209900) pcb_bench: still 9.5% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (1210476) pcb_bench: ---- result (full) ----
+I (1210477) pcb_bench:     tile  1  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (1210478) pcb_bench:     tile  1  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (1210479) pcb_bench:     tile  2  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (1210480) pcb_bench:     tile  5  open      logit  -9.50  FP       (stored image did NOT fire)
+I (1210481) pcb_bench:     tile  5  short     logit  -8.00  FP       (stored image did NOT fire)
+I (1210482) pcb_bench:     tile  5  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (1210483) pcb_bench:     tile  5  copper    logit  -5.00  FP       (stored image did NOT fire)
+I (1210483) pcb_bench:     tile  5  missing_hole logit  -9.50  FP       (stored image did NOT fire)
+I (1210484) pcb_bench:     tile  6  short     logit  -8.50  FP       (stored image did NOT fire)
+I (1210485) pcb_bench:     tile  6  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (1210486) pcb_bench:     tile  6  copper    logit  -6.00  TP     
+I (1210487) pcb_bench:     tile  7  short     logit  -8.25  FP       (stored image did NOT fire)
+I (1210488) pcb_bench:     tile  7  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (1210489) pcb_bench:     tile  7  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1210489) pcb_bench:     tile  8  short     logit -10.75  FP       (stored image did NOT fire)
+I (1210490) pcb_bench:     tile  8  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (1210491) pcb_bench:     tile  8  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1210492) pcb_bench:     tile  9  short     logit  -9.75  FP       (stored image did NOT fire)
+I (1210493) pcb_bench:     tile  9  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (1210494) pcb_bench:     tile  9  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (1210495) pcb_bench:     tile 10  short     logit -11.25  FP       (stored image did NOT fire)
+I (1210496) pcb_bench:     tile 10  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (1210497) pcb_bench:     tile 10  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (1210497) pcb_bench:     tile 11  open      logit -10.00  FP       (stored image did NOT fire)
+I (1210498) pcb_bench:     tile 11  short     logit  -9.50  FP       (stored image did NOT fire)
+I (1210499) pcb_bench:     tile 11  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (1210500) pcb_bench:     tile 11  copper    logit  -6.25  ignored
+I (1210501) pcb_bench:     tile 12  short     logit  -9.75  FP       (stored image did NOT fire)
+I (1210502) pcb_bench:     tile 12  copper    logit  -7.75  FP       (stored image did NOT fire)
+I (1210503) pcb_bench:     tile 13  short     logit  -7.75  FP       (stored image did NOT fire)
+I (1210503) pcb_bench:     tile 13  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (1210504) pcb_bench:     tile 13  copper    logit  -7.25  FP       (stored image did NOT fire)
+I (1210505) pcb_bench:     tile 14  short     logit  -8.50  FP       (stored image did NOT fire)
+I (1210506) pcb_bench:     tile 14  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (1210507) pcb_bench:     tile 15  short     logit -10.00  FP       (stored image did NOT fire)
+I (1210508) pcb_bench:     tile 15  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (1210509) pcb_bench:     tile 15  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (1210510) pcb_bench:     tile 17  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (1210510) pcb_bench:     tile 17  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (1210511) pcb_bench:     tile 19  short     logit  -6.50  FP       (stored image did NOT fire)
+I (1210512) pcb_bench:     tile 19  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (1210513) pcb_bench:     tile 20  short     logit  -9.75  FP       (stored image did NOT fire)
+I (1210514) pcb_bench:     tile 20  copper    logit  -4.00  FP       (stored image did NOT fire)
+I (1210515) pcb_bench:     tile 20  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (1210516) pcb_bench:     tile 21  short     logit -10.50  FP       (stored image did NOT fire)
+I (1210517) pcb_bench:     tile 21  copper    logit  -5.75  FP       (stored image did NOT fire)
+I (1210518) pcb_bench:     tile 22  short     logit -10.75  FP       (stored image did NOT fire)
+I (1210518) pcb_bench:     tile 22  copper    logit  -5.50  FP       (stored image did NOT fire)
+I (1210519) pcb_bench:     tile 23  short     logit -10.00  FP       (stored image did NOT fire)
+I (1210520) pcb_bench:     tile 23  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (1210521) pcb_bench:     tile 24  short     logit  -8.75  FP       (stored image did NOT fire)
+I (1210522) pcb_bench:     tile 24  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (1215759) pcb_bench: pixels different from the stored image: 38203 (9.33%)
+I (1220238) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1220239) pcb_bench: full      |         1/1   50 |               23   1/1   50 |         1/1    0 | 538/644
+I (1220241) pcb_bench: hinton_kd |         0/1   26 |               23   0/1   26 |         1/1    0 | 538/644
+I (1220242) pcb_bench: no_kd     |         0/1   13 |               23   0/1   13 |         1/1    0 | 538/643
+I (1220243) pcb_bench: input_b   |         1/1   60 |               23   1/1   60 |         1/1    4 | 529/635
+I (1220244) pcb_bench: baseline  |         0/1    0 |               23   0/1    0 |         0/1    0 | 413/526
+I (1220245) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 50 ign 1, 538 ms
+I (1220246) pcb_bench: LIVE   gate ON : ran 23/25 tiles, found 1/1 (0 lost to gate), FP 50, 644 ms
+I (1220247) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 0 ign 1
+I (1220247) pcb_bench: (tile,class) decisions that changed, live vs stored: 50 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 4: live found 1/1, stored 1/1, pixel error 9.33%)
+[monitor] result saved: live\results\live_capture.csv  (board 4: live found 0/1, stored 1/1, pixel error 9.33%)
+[monitor] result saved: live\results\live_capture.csv  (board 4: live found 0/1, stored 1/1, pixel error 9.33%)
+[monitor] result saved: live\results\live_capture.csv  (board 4: live found 1/1, stored 1/1, pixel error 9.33%)
+[monitor] result saved: live\results\live_capture.csv  (board 4: live found 0/1, stored 0/1, pixel error 9.33%)
+W (1239364) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1248981) phone: photo for board 5 (t): 234 KB JPEG received in 1113 ms, 1200x1600 decoded in 1563 ms
+I (1249147) pcb_bench: phone photo: board 5, TEMPLATE
+I (1251898) pcb_bench: 
+I (1251899) pcb_bench: ######## template capture: board 5 (06_missing_hole) ########
+I (1252288) pcb_bench: captured 1200x1600 color in 388 ms (phone photo)
+I (1256062) pcb_bench: local refinement: 5.20% -> 4.86% of pixels differ, largest tile shift 6 px
+I (1256086) pcb_bench: template captured in 2572 ms: board 820 camera px wide (1.28 camera px per board px), orientation 3, copper thresholds red 79 green 79, paper RGB 223/217/212, sharpness 11.9
+I (1256087) pcb_bench: camera template vs the PC-binarized photo: 4.86% of pixels differ
+I (1256088) pcb_bench: now put the TEST sheet of board 5 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (1264710) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1268496) phone: photo for board 5 (c): 241 KB JPEG received in 307 ms, 1200x1600 decoded in 1566 ms
+I (1268512) pcb_bench: phone photo: board 5, TEST
+I (1271314) pcb_bench: 
+I (1271314) pcb_bench: ######## live test: board 5 (06_missing_hole, defective) ########
+I (1271706) pcb_bench: captured 1200x1600 color in 391 ms (phone photo)
+I (1274266) pcb_bench: light correction 109 ms (automatic), alignment 2418 ms
+I (1274267) pcb_bench: frame threshold 148, 5 dark blobs, 4 square-ish
+I (1274267) pcb_bench: corner squares at (1097,306) (1106,1268) (139,1295) (120,313); board is 819 camera px wide (1.28 camera px per board px)
+I (1274269) pcb_bench: orientation 3: 313 of 4096 coarse samples differ from template (next best orientation 1521)
+I (1274270) pcb_bench: copper thresholds red 79 green 79 (from the camera template), paper RGB 219/213/208, sharpness 10.6, shift (1,1), 6.80% of pixels differ from the camera template
+I (1275424) pcb_bench: local refinement 1152 ms: 6.73% -> 6.07% of pixels differ from the template, largest tile shift 5 px
+W (1275425) pcb_bench: still 6.1% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (1276000) pcb_bench: ---- result (full) ----
+I (1276001) pcb_bench:     tile  0  open      logit -10.00  FP       (stored image did NOT fire)
+I (1276002) pcb_bench:     tile  0  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (1276003) pcb_bench:     tile  0  missing_hole logit  -8.75  FP       (stored image did NOT fire)
+I (1276003) pcb_bench:     tile  1  open      logit  -9.75  FP       (stored image did NOT fire)
+I (1276004) pcb_bench:     tile  5  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (1276005) pcb_bench:     tile  6  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (1276006) pcb_bench:     tile  7  open      logit  -6.75  FP     
+I (1276007) pcb_bench:     tile  7  short     logit  -8.00  FP       (stored image did NOT fire)
+I (1276008) pcb_bench:     tile  7  mousebite logit  -4.75  FP     
+I (1276008) pcb_bench:     tile  7  copper    logit  -2.00  FP     
+I (1276009) pcb_bench:     tile  7  missing_hole logit  -4.25  TP     
+I (1276010) pcb_bench:     tile 10  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (1276010) pcb_bench:     tile 12  open      logit  -6.75  FP     
+I (1276011) pcb_bench:     tile 12  short     logit  -8.25  FP     
+I (1276012) pcb_bench:     tile 12  mousebite logit  -5.75  FP     
+I (1276012) pcb_bench:     tile 12  copper    logit  -8.00  FP     
+I (1276013) pcb_bench:     tile 12  missing_hole logit  -0.25  ignored
+I (1276014) pcb_bench:     tile 13  short     logit  -8.50  FP       (stored image did NOT fire)
+I (1276015) pcb_bench:     tile 13  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (1276015) pcb_bench:     tile 13  copper    logit  -2.50  FP       (stored image did NOT fire)
+I (1276016) pcb_bench:     tile 14  open      logit  -9.25  FP       (stored image did NOT fire)
+I (1276017) pcb_bench:     tile 14  short     logit  -7.00  FP       (stored image did NOT fire)
+I (1276018) pcb_bench:     tile 14  spur      logit  +1.75  FP       (stored image did NOT fire)
+I (1276019) pcb_bench:     tile 14  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (1276020) pcb_bench:     tile 15  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (1280319) pcb_bench: pixels different from the stored image: 30096 (7.35%)
+I (1284808) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1284809) pcb_bench: full      |         1/1   23 |               14   1/1   23 |         1/1    7 | 538/445
+I (1284811) pcb_bench: hinton_kd |         1/1   20 |               14   1/1   20 |         1/1    3 | 542/443
+I (1284812) pcb_bench: no_kd     |         0/1   17 |               14   0/1   17 |         1/1    4 | 539/443
+I (1284813) pcb_bench: input_b   |         1/1   60 |               14   1/1   44 |         0/1    3 | 531/438
+I (1284814) pcb_bench: baseline  |         0/1    0 |               14   0/1    0 |         1/1    0 | 414/372
+I (1284815) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 23 ign 1, 538 ms
+I (1284816) pcb_bench: LIVE   gate ON : ran 14/25 tiles, found 1/1 (0 lost to gate), FP 23, 445 ms
+I (1284817) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 7 ign 1
+I (1284817) pcb_bench: (tile,class) decisions that changed, live vs stored: 16 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 5: live found 1/1, stored 1/1, pixel error 7.35%)
+[monitor] result saved: live\results\live_capture.csv  (board 5: live found 1/1, stored 1/1, pixel error 7.35%)
+[monitor] result saved: live\results\live_capture.csv  (board 5: live found 0/1, stored 1/1, pixel error 7.35%)
+[monitor] result saved: live\results\live_capture.csv  (board 5: live found 1/1, stored 0/1, pixel error 7.35%)
+[monitor] result saved: live\results\live_capture.csv  (board 5: live found 0/1, stored 1/1, pixel error 7.35%)
+W (1297199) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1302763) phone: photo for board 6 (t): 218 KB JPEG received in 348 ms, 1200x1600 decoded in 1525 ms
+I (1302871) pcb_bench: phone photo: board 6, TEMPLATE
+I (1305414) pcb_bench: 
+I (1305414) pcb_bench: ######## template capture: board 6 (06_short_05_085) ########
+I (1305800) pcb_bench: captured 1200x1600 color in 385 ms (phone photo)
+I (1309813) pcb_bench: local refinement: 5.86% -> 4.93% of pixels differ, largest tile shift 1 px
+I (1309837) pcb_bench: template captured in 2572 ms: board 802 camera px wide (1.25 camera px per board px), orientation 3, copper thresholds red 79 green 87, paper RGB 221/215/211, sharpness 7.9
+I (1309839) pcb_bench: camera template vs the PC-binarized photo: 4.93% of pixels differ
+I (1309840) pcb_bench: now put the TEST sheet of board 6 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+I (1326953) phone: photo for board 6 (c): 246 KB JPEG received in 764 ms, 1200x1600 decoded in 1570 ms
+I (1327037) pcb_bench: phone photo: board 6, TEST
+I (1329900) pcb_bench: 
+I (1329900) pcb_bench: ######## live test: board 6 (06_short_05_085, defective) ########
+I (1330293) pcb_bench: captured 1200x1600 color in 392 ms (phone photo)
+I (1332850) pcb_bench: light correction 109 ms (automatic), alignment 2415 ms
+I (1332851) pcb_bench: frame threshold 151, 27 dark blobs, 4 square-ish
+I (1332851) pcb_bench: corner squares at (1067,198) (1082,1191) (78,1224) (58,200); board is 848 camera px wide (1.33 camera px per board px)
+I (1332853) pcb_bench: orientation 3: 375 of 4096 coarse samples differ from template (next best orientation 1393)
+I (1332854) pcb_bench: copper thresholds red 79 green 87 (from the camera template), paper RGB 222/215/211, sharpness 10.6, shift (1,1), 8.07% of pixels differ from the camera template
+I (1334180) pcb_bench: local refinement 1323 ms: 8.06% -> 7.15% of pixels differ from the template, largest tile shift 4 px
+W (1334182) pcb_bench: still 7.2% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (1334757) pcb_bench: ---- result (full) ----
+I (1334758) pcb_bench:     tile  0  short     logit  -9.75  TP     
+I (1334759) pcb_bench:     tile  0  copper    logit  -5.00  FP     
+W (1334759) pcb_bench:     tile  0  spur      logit  -6.50  stored image fired, live did not
+W (1334760) pcb_bench:     tile  0  missing_hole logit -11.50  stored image fired, live did not
+I (1334761) pcb_bench:     tile  1  copper    logit  -3.75  FP     
+W (1334762) pcb_bench:     tile  1  open      logit -11.75  stored image fired, live did not
+W (1334762) pcb_bench:     tile  1  short     logit -12.50  stored image fired, live did not
+W (1334763) pcb_bench:     tile  1  spur      logit  -8.25  stored image fired, live did not
+W (1334764) pcb_bench:     tile  1  missing_hole logit -11.75  stored image fired, live did not
+I (1334765) pcb_bench:     tile  4  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (1334766) pcb_bench:     tile  5  short     logit  -7.00  FP       (stored image did NOT fire)
+I (1334767) pcb_bench:     tile  5  spur      logit  -4.00  FP       (stored image did NOT fire)
+I (1334768) pcb_bench:     tile  5  copper    logit  -7.75  FP       (stored image did NOT fire)
+I (1334769) pcb_bench:     tile  6  short     logit  -9.00  FP       (stored image did NOT fire)
+I (1334769) pcb_bench:     tile  6  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (1334770) pcb_bench:     tile  6  copper    logit  -2.25  FP       (stored image did NOT fire)
+I (1334771) pcb_bench:     tile  6  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (1334772) pcb_bench:     tile  7  open      logit  -9.75  FP       (stored image did NOT fire)
+I (1334773) pcb_bench:     tile  7  short     logit  -6.50  FP       (stored image did NOT fire)
+I (1334774) pcb_bench:     tile  7  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (1334775) pcb_bench:     tile  7  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (1334776) pcb_bench:     tile  7  missing_hole logit  -9.50  FP       (stored image did NOT fire)
+I (1334777) pcb_bench:     tile  8  open      logit  -8.25  FP       (stored image did NOT fire)
+I (1334777) pcb_bench:     tile  8  short     logit  -8.75  FP       (stored image did NOT fire)
+I (1334778) pcb_bench:     tile  8  mousebite logit  -8.50  FP       (stored image did NOT fire)
+I (1334779) pcb_bench:     tile  8  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (1334780) pcb_bench:     tile  8  missing_hole logit  -9.50  FP       (stored image did NOT fire)
+I (1334781) pcb_bench:     tile  9  open      logit -10.00  FP       (stored image did NOT fire)
+I (1334782) pcb_bench:     tile  9  short     logit  -3.00  TP     
+I (1334782) pcb_bench:     tile  9  spur      logit  -0.25  FP     
+I (1334783) pcb_bench:     tile  9  copper    logit  -5.25  FP     
+I (1334784) pcb_bench:     tile  9  missing_hole logit -10.75  FP     
+I (1334784) pcb_bench:     tile 10  open      logit  -9.75  FP       (stored image did NOT fire)
+I (1334785) pcb_bench:     tile 10  short     logit  -8.75  FP       (stored image did NOT fire)
+I (1334786) pcb_bench:     tile 10  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (1334787) pcb_bench:     tile 10  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (1334788) pcb_bench:     tile 10  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1334789) pcb_bench:     tile 12  open      logit  -8.75  FP       (stored image did NOT fire)
+I (1334790) pcb_bench:     tile 12  short     logit  -3.50  TP     
+I (1334790) pcb_bench:     tile 12  mousebite logit  -8.75  FP       (stored image did NOT fire)
+I (1334791) pcb_bench:     tile 12  spur      logit  -3.00  FP     
+I (1334792) pcb_bench:     tile 12  copper    logit  -5.00  FP     
+I (1334793) pcb_bench:     tile 12  missing_hole logit  -9.25  FP     
+I (1334793) pcb_bench:     tile 15  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (1334794) pcb_bench:     tile 15  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (1334795) pcb_bench:     tile 16  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (1339234) pcb_bench: pixels different from the stored image: 35149 (8.58%)
+I (1343734) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1343735) pcb_bench: full      |         3/3   37 |               15   3/3   37 |         3/3   13 | 539/467
+I (1343737) pcb_bench: hinton_kd |         3/3   18 |               15   3/3   18 |         3/3    6 | 537/467
+I (1343738) pcb_bench: no_kd     |         2/3   16 |               15   2/3   16 |         3/3    5 | 546/474
+I (1343739) pcb_bench: input_b   |         1/3   73 |               15   1/3   60 |         3/3   11 | 528/479
+I (1343740) pcb_bench: baseline  |         0/3    2 |               15   0/3    0 |         0/3    3 | 422/389
+I (1343741) pcb_bench: LIVE   gate OFF: found 3/3 defects, TP 3 FP 37 ign 0, 539 ms
+I (1343742) pcb_bench: LIVE   gate ON : ran 15/25 tiles, found 3/3 (0 lost to gate), FP 37, 467 ms
+I (1343743) pcb_bench: STORED gate OFF: found 3/3 defects, TP 3 FP 13 ign 1
+I (1343743) pcb_bench: (tile,class) decisions that changed, live vs stored: 35 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 6: live found 3/3, stored 3/3, pixel error 8.58%)
+[monitor] result saved: live\results\live_capture.csv  (board 6: live found 3/3, stored 3/3, pixel error 8.58%)
+[monitor] result saved: live\results\live_capture.csv  (board 6: live found 2/3, stored 3/3, pixel error 8.58%)
+[monitor] result saved: live\results\live_capture.csv  (board 6: live found 1/3, stored 3/3, pixel error 8.58%)
+[monitor] result saved: live\results\live_capture.csv  (board 6: live found 0/3, stored 0/3, pixel error 8.58%)
+W (1373659) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1377378) phone: photo for board 7 (t): 197 KB JPEG received in 551 ms, 1200x1600 decoded in 1494 ms
+I (1377396) pcb_bench: phone photo: board 7, TEMPLATE
+I (1379698) pcb_bench: 
+I (1379699) pcb_bench: ######## template capture: board 7 (06_open_circuit) ########
+I (1380085) pcb_bench: captured 1200x1600 color in 385 ms (phone photo)
+I (1384036) pcb_bench: local refinement: 5.44% -> 4.55% of pixels differ, largest tile shift 2 px
+I (1384060) pcb_bench: template captured in 2579 ms: board 810 camera px wide (1.27 camera px per board px), orientation 3, copper thresholds red 83 green 83, paper RGB 224/218/214, sharpness 8.5
+I (1384061) pcb_bench: camera template vs the PC-binarized photo: 4.55% of pixels differ
+I (1384062) pcb_bench: now put the TEST sheet of board 7 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (1391263) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1396383) phone: photo for board 7 (c): 218 KB JPEG received in 2042 ms, 1200x1600 decoded in 1530 ms
+I (1396465) pcb_bench: phone photo: board 7, TEST
+I (1398987) pcb_bench: 
+I (1398988) pcb_bench: ######## live test: board 7 (06_open_circuit, defective) ########
+I (1399374) pcb_bench: captured 1200x1600 color in 385 ms (phone photo)
+I (1401930) pcb_bench: light correction 109 ms (automatic), alignment 2415 ms
+I (1401931) pcb_bench: frame threshold 152, 44 dark blobs, 4 square-ish
+I (1401931) pcb_bench: corner squares at (1099,265) (1120,1267) (114,1299) (90,285); board is 849 camera px wide (1.33 camera px per board px)
+I (1401933) pcb_bench: orientation 3: 314 of 4096 coarse samples differ from template (next best orientation 1132)
+I (1401934) pcb_bench: copper thresholds red 83 green 83 (from the camera template), paper RGB 226/218/215, sharpness 11.6, shift (1,1), 8.44% of pixels differ from the camera template
+I (1403249) pcb_bench: local refinement 1312 ms: 8.39% -> 8.39% of pixels differ from the template, largest tile shift 0 px
+W (1403250) pcb_bench: still 8.4% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (1403823) pcb_bench: ---- result (full) ----
+I (1403824) pcb_bench:     tile  0  copper    logit  -3.50  FP       (stored image did NOT fire)
+I (1403825) pcb_bench:     tile  1  open      logit  -5.25  TP     
+I (1403825) pcb_bench:     tile  1  short     logit  -8.75  FP       (stored image did NOT fire)
+I (1403826) pcb_bench:     tile  1  mousebite logit  -3.75  FP     
+I (1403827) pcb_bench:     tile  1  copper    logit  -5.00  FP     
+I (1403828) pcb_bench:     tile  1  missing_hole logit  -5.75  FP     
+I (1403828) pcb_bench:     tile  2  short     logit -11.00  FP       (stored image did NOT fire)
+I (1403829) pcb_bench:     tile  2  spur      logit  -4.75  FP       (stored image did NOT fire)
+I (1403830) pcb_bench:     tile  2  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (1403831) pcb_bench:     tile  3  short     logit -10.50  FP       (stored image did NOT fire)
+I (1403832) pcb_bench:     tile  3  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (1403833) pcb_bench:     tile  5  copper    logit  -3.00  FP       (stored image did NOT fire)
+I (1403834) pcb_bench:     tile  6  short     logit -10.00  FP       (stored image did NOT fire)
+I (1403834) pcb_bench:     tile  6  copper    logit  -4.25  FP       (stored image did NOT fire)
+I (1403835) pcb_bench:     tile  6  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1403836) pcb_bench:     tile  7  short     logit  -9.25  FP       (stored image did NOT fire)
+I (1403837) pcb_bench:     tile  7  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (1403838) pcb_bench:     tile  7  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (1403839) pcb_bench:     tile  8  open      logit  -9.75  FP       (stored image did NOT fire)
+I (1403840) pcb_bench:     tile  8  copper    logit  -7.75  FP       (stored image did NOT fire)
+I (1403841) pcb_bench:     tile  9  short     logit -11.00  FP       (stored image did NOT fire)
+I (1403842) pcb_bench:     tile  9  spur      logit  -3.75  FP       (stored image did NOT fire)
+I (1403842) pcb_bench:     tile  9  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (1403843) pcb_bench:     tile 10  short     logit -11.00  FP       (stored image did NOT fire)
+I (1403844) pcb_bench:     tile 10  copper    logit  +3.00  FP       (stored image did NOT fire)
+I (1403845) pcb_bench:     tile 10  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (1403846) pcb_bench:     tile 12  open      logit -10.00  TP     
+I (1403847) pcb_bench:     tile 12  short     logit  -7.00  FP     
+I (1403847) pcb_bench:     tile 12  spur      logit  +2.25  FP       (stored image did NOT fire)
+I (1403848) pcb_bench:     tile 12  copper    logit  -5.50  FP     
+W (1403849) pcb_bench:     tile 12  mousebite logit -11.25  stored image fired, live did not
+W (1403850) pcb_bench:     tile 12  missing_hole logit -12.25  stored image fired, live did not
+I (1403851) pcb_bench:     tile 14  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (1403851) pcb_bench:     tile 19  short     logit -11.00  FP       (stored image did NOT fire)
+I (1403852) pcb_bench:     tile 19  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (1403853) pcb_bench:     tile 19  copper    logit  -9.25  FP       (stored image did NOT fire)
+I (1403854) pcb_bench:     tile 20  open      logit  -8.75  FP       (stored image did NOT fire)
+I (1403855) pcb_bench:     tile 20  mousebite logit  -8.75  FP       (stored image did NOT fire)
+I (1403856) pcb_bench:     tile 21  open      logit -10.00  FP       (stored image did NOT fire)
+I (1408675) pcb_bench: pixels different from the stored image: 32711 (7.99%)
+I (1413160) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1413161) pcb_bench: full      |         2/2   35 |               19   2/2   34 |         2/2    7 | 536/556
+I (1413163) pcb_bench: hinton_kd |         1/2   18 |               19   1/2   18 |         2/2    4 | 537/555
+I (1413164) pcb_bench: no_kd     |         0/2   16 |               19   0/2   16 |         2/2    3 | 540/556
+I (1413165) pcb_bench: input_b   |         2/2   45 |               19   2/2   45 |         2/2    6 | 529/548
+I (1413166) pcb_bench: baseline  |         0/2    0 |               19   0/2    0 |         0/2    0 | 412/459
+I (1413167) pcb_bench: LIVE   gate OFF: found 2/2 defects, TP 2 FP 35 ign 0, 536 ms
+I (1413168) pcb_bench: LIVE   gate ON : ran 19/25 tiles, found 2/2 (0 lost to gate), FP 34, 556 ms
+I (1413169) pcb_bench: STORED gate OFF: found 2/2 defects, TP 2 FP 7 ign 0
+I (1413169) pcb_bench: (tile,class) decisions that changed, live vs stored: 32 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 7: live found 2/2, stored 2/2, pixel error 7.99%)
+[monitor] result saved: live\results\live_capture.csv  (board 7: live found 1/2, stored 2/2, pixel error 7.99%)
+[monitor] result saved: live\results\live_capture.csv  (board 7: live found 0/2, stored 2/2, pixel error 7.99%)
+[monitor] result saved: live\results\live_capture.csv  (board 7: live found 2/2, stored 2/2, pixel error 7.99%)
+[monitor] result saved: live\results\live_capture.csv  (board 7: live found 0/2, stored 0/2, pixel error 7.99%)
+(type h and Enter for help)
+W (1495960) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1501209) phone: photo for board 8 (t): 254 KB JPEG received in 2529 ms, 1200x1600 decoded in 1595 ms
+I (1501223) pcb_bench: phone photo: board 8, TEMPLATE
+I (1504173) pcb_bench: 
+I (1504173) pcb_bench: ######## template capture: board 8 (06_open_circuit) ########
+I (1504562) pcb_bench: captured 1200x1600 color in 388 ms (phone photo)
+I (1508396) pcb_bench: local refinement: 4.59% -> 4.37% of pixels differ, largest tile shift 1 px
+I (1508420) pcb_bench: template captured in 2583 ms: board 862 camera px wide (1.35 camera px per board px), orientation 3, copper thresholds red 79 green 83, paper RGB 225/219/214, sharpness 14.1
+I (1508422) pcb_bench: camera template vs the PC-binarized photo: 4.37% of pixels differ
+I (1508423) pcb_bench: now put the TEST sheet of board 8 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+W (1515302) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1517886) phone: photo for board 8 (c): 233 KB JPEG received in 291 ms, 1200x1600 decoded in 1555 ms
+I (1518019) pcb_bench: phone photo: board 8, TEST
+I (1520729) pcb_bench: 
+I (1520729) pcb_bench: ######## live test: board 8 (06_open_circuit, clean) ########
+I (1521113) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+I (1523661) pcb_bench: light correction 109 ms (automatic), alignment 2406 ms
+I (1523662) pcb_bench: frame threshold 153, 5 dark blobs, 4 square-ish
+I (1523662) pcb_bench: corner squares at (1139,259) (1144,1269) (128,1301) (111,256); board is 863 camera px wide (1.35 camera px per board px)
+I (1523664) pcb_bench: orientation 3: 166 of 4096 coarse samples differ from template (next best orientation 1046)
+I (1523665) pcb_bench: copper thresholds red 79 green 83 (from the camera template), paper RGB 224/219/214, sharpness 12.0, shift (1,1), 3.90% of pixels differ from the camera template
+I (1524729) pcb_bench: local refinement 1061 ms: 3.81% -> 3.34% of pixels differ from the template, largest tile shift 1 px
+I (1525303) pcb_bench: ---- result (full) ----
+I (1525303) pcb_bench:     tile  0  short     logit -10.25  FP       (stored image did NOT fire)
+I (1525305) pcb_bench:     tile  0  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (1525306) pcb_bench:     tile  0  missing_hole logit -10.25  FP       (stored image did NOT fire)
+I (1525307) pcb_bench:     tile  1  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (1525308) pcb_bench:     tile  1  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (1525309) pcb_bench:     tile  5  short     logit  -8.75  FP       (stored image did NOT fire)
+I (1525310) pcb_bench:     tile  5  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (1525311) pcb_bench:     tile  5  copper    logit  -3.75  FP       (stored image did NOT fire)
+I (1525312) pcb_bench:     tile  5  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1525313) pcb_bench:     tile  6  open      logit  -9.75  FP       (stored image did NOT fire)
+I (1525314) pcb_bench:     tile  6  short     logit -10.50  FP       (stored image did NOT fire)
+I (1525314) pcb_bench:     tile  6  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (1525315) pcb_bench:     tile  6  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (1525316) pcb_bench:     tile 10  short     logit  -7.00  FP       (stored image did NOT fire)
+I (1525317) pcb_bench:     tile 10  spur      logit  +1.50  FP       (stored image did NOT fire)
+I (1525318) pcb_bench:     tile 10  copper    logit  -3.25  FP       (stored image did NOT fire)
+I (1529006) pcb_bench: pixels different from the stored image: 20253 (4.94%)
+I (1533498) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1533500) pcb_bench: full      |         0/0   16 |                8   0/0   16 |         0/0    0 | 537/315
+I (1533501) pcb_bench: hinton_kd |         0/0    4 |                8   0/0    4 |         0/0    0 | 548/312
+I (1533502) pcb_bench: no_kd     |         0/0    1 |                8   0/0    1 |         0/0    0 | 538/318
+I (1533503) pcb_bench: input_b   |         0/0   20 |                8   0/0   11 |         0/0    0 | 529/314
+I (1533504) pcb_bench: baseline  |         0/0    0 |                8   0/0    0 |         0/0    0 | 414/271
+I (1533505) pcb_bench: LIVE   gate OFF: found 0/0 defects, TP 0 FP 16 ign 0, 537 ms
+I (1533506) pcb_bench: LIVE   gate ON : ran 8/25 tiles, found 0/0 (0 lost to gate), FP 16, 315 ms
+I (1533507) pcb_bench: STORED gate OFF: found 0/0 defects, TP 0 FP 0 ign 0
+I (1533508) pcb_bench: (tile,class) decisions that changed, live vs stored: 16 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 8: live found 0/0, stored 0/0, pixel error 4.94%)
+[monitor] result saved: live\results\live_capture.csv  (board 8: live found 0/0, stored 0/0, pixel error 4.94%)
+[monitor] result saved: live\results\live_capture.csv  (board 8: live found 0/0, stored 0/0, pixel error 4.94%)
+[monitor] result saved: live\results\live_capture.csv  (board 8: live found 0/0, stored 0/0, pixel error 4.94%)
+[monitor] result saved: live\results\live_capture.csv  (board 8: live found 0/0, stored 0/0, pixel error 4.94%)
+W (1543397) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1547881) phone: photo for board 9 (t): 232 KB JPEG received in 540 ms, 1200x1600 decoded in 1549 ms
+I (1547961) pcb_bench: phone photo: board 9, TEMPLATE
+I (1550652) pcb_bench: 
+I (1550652) pcb_bench: ######## template capture: board 9 (06_short_10_064) ########
+I (1551040) pcb_bench: captured 1200x1600 color in 387 ms (phone photo)
+I (1554927) pcb_bench: local refinement: 7.87% -> 6.26% of pixels differ, largest tile shift 2 px
+I (1554950) pcb_bench: template captured in 2554 ms: board 791 camera px wide (1.24 camera px per board px), orientation 3, copper thresholds red 91 green 91, paper RGB 224/218/213, sharpness 12.4
+I (1554952) pcb_bench: camera template vs the PC-binarized photo: 6.26% of pixels differ
+I (1554953) pcb_bench: now put the TEST sheet of board 9 under the camera and type c
+[monitor] result saved: live\results\template_capture.csv
+I (1565116) phone: photo for board 9 (c): 206 KB JPEG received in 1052 ms, 1200x1600 decoded in 1508 ms
+I (1565250) pcb_bench: phone photo: board 9, TEST
+I (1567642) pcb_bench: 
+I (1567643) pcb_bench: ######## live test: board 9 (06_short_10_064, clean) ########
+I (1568028) pcb_bench: captured 1200x1600 color in 384 ms (phone photo)
+I (1570591) pcb_bench: light correction 109 ms (automatic), alignment 2421 ms
+I (1570592) pcb_bench: frame threshold 151, 6 dark blobs, 4 square-ish
+I (1570592) pcb_bench: corner squares at (1089,257) (1109,1240) (111,1284) (86,257); board is 845 camera px wide (1.32 camera px per board px)
+I (1570594) pcb_bench: orientation 3: 306 of 4096 coarse samples differ from template (next best orientation 1638)
+I (1570595) pcb_bench: copper thresholds red 91 green 91 (from the camera template), paper RGB 222/216/211, sharpness 8.1, shift (1,1), 6.86% of pixels differ from the camera template
+I (1571722) pcb_bench: local refinement 1124 ms: 6.66% -> 4.46% of pixels differ from the template, largest tile shift 2 px
+I (1572295) pcb_bench: ---- result (full) ----
+I (1572296) pcb_bench:     tile 18  open      logit  -4.50  FP       (stored image did NOT fire)
+I (1572297) pcb_bench:     tile 18  mousebite logit  -4.50  FP       (stored image did NOT fire)
+I (1572298) pcb_bench:     tile 18  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (1572299) pcb_bench:     tile 18  missing_hole logit  -8.75  FP       (stored image did NOT fire)
+I (1572300) pcb_bench:     tile 19  open      logit  -5.25  FP       (stored image did NOT fire)
+I (1572301) pcb_bench:     tile 19  short     logit  -9.25  FP       (stored image did NOT fire)
+I (1572302) pcb_bench:     tile 19  mousebite logit  -3.00  FP       (stored image did NOT fire)
+I (1572303) pcb_bench:     tile 19  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (1572304) pcb_bench:     tile 19  missing_hole logit  -6.75  FP       (stored image did NOT fire)
+I (1572305) pcb_bench:     tile 24  mousebite logit  -7.75  FP       (stored image did NOT fire)
+I (1572306) pcb_bench:     tile 24  missing_hole logit  -9.25  FP       (stored image did NOT fire)
+I (1575873) pcb_bench: pixels different from the stored image: 23973 (5.85%)
+I (1580375) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1580376) pcb_bench: full      |         0/0   11 |                7   0/0    7 |         0/0    0 | 537/292
+I (1580378) pcb_bench: hinton_kd |         0/0    4 |                7   0/0    3 |         0/0    0 | 541/293
+I (1580379) pcb_bench: no_kd     |         0/0    3 |                7   0/0    3 |         0/0    0 | 537/291
+I (1580380) pcb_bench: input_b   |         0/0   10 |                7   0/0    4 |         0/0    0 | 530/288
+I (1580381) pcb_bench: baseline  |         0/0    0 |                7   0/0    0 |         0/0    1 | 414/254
+I (1580382) pcb_bench: LIVE   gate OFF: found 0/0 defects, TP 0 FP 11 ign 0, 537 ms
+I (1580383) pcb_bench: LIVE   gate ON : ran 7/25 tiles, found 0/0 (0 lost to gate), FP 7, 292 ms
+I (1580384) pcb_bench: STORED gate OFF: found 0/0 defects, TP 0 FP 0 ign 0
+I (1580385) pcb_bench: (tile,class) decisions that changed, live vs stored: 11 of 150
+[monitor] result saved: live\results\live_capture.csv  (board 9: live found 0/0, stored 0/0, pixel error 5.85%)
+[monitor] result saved: live\results\live_capture.csv  (board 9: live found 0/0, stored 0/0, pixel error 5.85%)
+[monitor] result saved: live\results\live_capture.csv  (board 9: live found 0/0, stored 0/0, pixel error 5.85%)
+[monitor] result saved: live\results\live_capture.csv  (board 9: live found 0/0, stored 0/0, pixel error 5.85%)
+[monitor] result saved: live\results\live_capture.csv  (board 9: live found 0/0, stored 0/0, pixel error 5.85%)
+(type h and Enter for help)
