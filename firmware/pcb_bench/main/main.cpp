@@ -1615,12 +1615,18 @@ void command_full_region(const pcb::phone::Job &job)
         const pcb::Score sc = pcb::score_board(mv, out);
         char fired_hex[2 * pcb::kTilesPerBoard + 1];
         char fp_hex[2 * pcb::kTilesPerBoard + 1];
+        static const char kHex[] = "0123456789abcdef";
         for (int tile = 0; tile < pcb::kTilesPerBoard; ++tile) {
-            const uint8_t fp = out.fired[tile] & static_cast<uint8_t>(~meta.y_mask[tile]) &
+            const uint8_t fired = out.fired[tile];
+            const uint8_t fp = fired & static_cast<uint8_t>(~meta.y_mask[tile]) &
                                static_cast<uint8_t>(~meta.ignore_mask[tile]);
-            snprintf(fired_hex + 2 * tile, 3, "%02x", out.fired[tile]);
-            snprintf(fp_hex + 2 * tile, 3, "%02x", fp);
+            fired_hex[2 * tile] = kHex[fired >> 4];
+            fired_hex[2 * tile + 1] = kHex[fired & 15];
+            fp_hex[2 * tile] = kHex[fp >> 4];
+            fp_hex[2 * tile + 1] = kHex[fp & 15];
         }
+        fired_hex[2 * pcb::kTilesPerBoard] = 0;
+        fp_hex[2 * pcb::kTilesPerBoard] = 0;
         char found[160] = "-";
         int nf = 0;
         for (uint32_t d = 0; d < meta.n_defects && d < pcb::kMaxDefects; ++d) {
