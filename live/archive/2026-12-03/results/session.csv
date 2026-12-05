@@ -1,0 +1,3 @@
+pc_time,kind,uptime_s,camera,model_flash_bytes,input_mode,dataset,boards,cpu_mhz,gate_threshold,sram_free_min_bytes,psram_free_min_bytes,sram_peak_used_bytes,psram_peak_used_bytes
+2026-12-01 17:16:34,session,3.4,OV3660 (PID 0x3660),131888,C,pku,10,240,5,234531,4578972,110036,3809636
+2026-12-02 12:48:00,session,3.4,OV3660 (PID 0x3660),131888,C,pku,8,240,5,234467,5193364,110036,3195244

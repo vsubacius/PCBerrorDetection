@@ -1,0 +1,2 @@
+pc_time,kind,uptime_s,source,board_index,board,frame_w,frame_h,camera_px_per_board_px,t_red,t_green,vs_pc_template_pct,align_ms,sram_free_min_bytes,psram_free_min_bytes,sram_peak_used_bytes,psram_peak_used_bytes
+2026-12-03 18:13:51,template_capture,984.6,phone,4,06_spurious_cop,1200,1600,2.56157,43,55,3.82031,2556.5,89967,378740,198480,8009868

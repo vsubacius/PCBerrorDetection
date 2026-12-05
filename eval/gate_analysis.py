@@ -37,7 +37,7 @@ Reported per (feature, shift):
    quantile of the defect-tile scores without ever checking the recall that
    threshold achieves. When the 2% quantile lands on a tie mass at zero -- which
    is exactly what happens for a 5x5 erosion -- the reported pair is not an
-   operating point the gate can reach. That is why ``Findings.md`` claimed a
+   operating point the gate can reach. That is why ``docs/Findings.md`` claimed a
    5x5 erosion skips 98% of clean tiles at 98% defect recall: in reality
    ``skip@98 = 98.4%`` and ``recall = 86.9%`` described the *same* threshold of
    zero. The ``ceiling`` and ``recall@thr`` columns exist so that cannot recur.

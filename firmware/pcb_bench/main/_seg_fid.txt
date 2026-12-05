@@ -1,0 +1,94 @@
+    // 1. Frame threshold.
+    uint32_t hist[256] = {};
+    for (size_t i = 0, n = static_cast<size_t>(frame.w) * frame.h; i < n; ++i) {
+        hist[frame.gray[i]]++;
+    }
+    r.frame_threshold = otsu_threshold(hist);
+
+    // 2. Dark blobs, and the ones that look like a filled square.
+    yield_now();
+    const std::vector<Blob> blobs = dark_blobs(frame, r.frame_threshold);
+    yield_now();
+    r.n_blobs = static_cast<int>(blobs.size());
+    const float frame_area = static_cast<float>(frame.w) * frame.h;
+    std::vector<int> cand;
+    for (size_t i = 0; i < blobs.size(); ++i) {
+        const Blob &b = blobs[i];
+        if (b.touches_border) {
+            continue;
+        }
+        const float bw = static_cast<float>(b.max_x - b.min_x + 1);
+        const float bh = static_cast<float>(b.max_y - b.min_y + 1);
+        const float fill = b.area / (bw * bh);
+        const float aspect = bw / bh;
+        if (b.area < 0.00015f * frame_area || b.area > 0.03f * frame_area) {
+            continue;
+        }
+        if (fill < 0.5f || aspect < 0.5f || aspect > 2.0f) {
+            continue;
+        }
+        cand.push_back(static_cast<int>(i));
+    }
+    r.n_candidates = static_cast<int>(cand.size());
+    if (cand.size() < 4) {
+        snprintf(r.message, sizeof(r.message),
+                 "only %d square-ish dark blobs found (need the 4 corner squares); "
+                 "check that the whole sheet pattern is in view", r.n_candidates);
+        return r;
+    }
+
+    // 3. Extreme candidates in the four diagonal directions (image TL, TR, BR, BL).
+    const int dir_x[4] = {-1, 1, 1, -1};
+    const int dir_y[4] = {-1, -1, 1, 1};
+    int pick[4];
+    for (int d = 0; d < 4; ++d) {
+        double best = -1e30;
+        pick[d] = -1;
+        for (int i : cand) {
+            const Blob &b = blobs[i];
+            const double s = dir_x[d] * b.sum_x / b.area + dir_y[d] * b.sum_y / b.area;
+            if (s > best) {
+                best = s;
+                pick[d] = i;
+            }
+        }
+    }
+    Point img_pt[4];
+    float img_area[4];
+    for (int d = 0; d < 4; ++d) {
+        for (int e = 0; e < d; ++e) {
+            if (pick[d] == pick[e]) {
+                snprintf(r.message, sizeof(r.message),
+                         "corner squares not found: one blob is extreme in two directions "
+                         "(sheet rotated more than ~30 degrees?)");
+                return r;
+            }
+        }
+        const Blob &b = blobs[pick[d]];
+        img_pt[d] = {static_cast<float>(b.sum_x / b.area), static_cast<float>(b.sum_y / b.area)};
+        img_area[d] = static_cast<float>(b.area);
+    }
+
+    // Geometry check: a near-square quadrilateral with similar blobs.
+    float side[4];
+    for (int d = 0; d < 4; ++d) {
+        side[d] = distance(img_pt[d], img_pt[(d + 1) % 4]);
+    }
+    const float side_min = *std::min_element(side, side + 4);
+    const float side_max = *std::max_element(side, side + 4);
+    const float diag_ratio = distance(img_pt[0], img_pt[2]) / std::max(1.0f, distance(img_pt[1], img_pt[3]));
+    const float area_min = *std::min_element(img_area, img_area + 4);
+    const float area_max = *std::max_element(img_area, img_area + 4);
+    const float mean_side = (side[0] + side[1] + side[2] + side[3]) / 4;
+    const float size_ratio = sqrtf((area_min + area_max) / 2) / mean_side;
+    const float expected_ratio = kFidSize / (kBoardPx + 2 * kFidOffset);
+    if (side_max > 1.5f * side_min || diag_ratio > 1.3f || diag_ratio < 1 / 1.3f ||
+        area_max > 2.5f * area_min || size_ratio < 0.5f * expected_ratio ||
+        size_ratio > 2.0f * expected_ratio) {
+        snprintf(r.message, sizeof(r.message),
+                 "corner squares failed the shape check (sides %.0f..%.0f px, diagonal ratio "
+                 "%.2f, blob areas %.0f..%.0f, size ratio %.3f vs %.3f)",
+                 side_min, side_max, diag_ratio, area_min, area_max, size_ratio, expected_ratio);
+        return r;
+    }
+

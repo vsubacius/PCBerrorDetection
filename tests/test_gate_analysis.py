@@ -1,6 +1,6 @@
 """Tests for the Stage-1 gate threshold reporting.
 
-Regression tests for the bug that produced a wrong claim in Findings.md: the
+Regression tests for the bug that produced a wrong claim in docs/Findings.md: the
 script reported a threshold derived from a quantile of the defect-tile scores
 without ever checking the recall that threshold achieves. When the quantile
 lands on a tie mass at zero -- exactly what a 5x5 erosion produces -- the

@@ -1,0 +1,101 @@
+{
+  "float32": {
+    "run_id": "defect_kd_s0",
+    "fold": "val",
+    "precision_mode": "float32 (PC)",
+    "target_board_false_alarm_rate": 0.05,
+    "thresholds_logit": [
+      -10.864927291870117,
+      -12.107434272766113,
+      -8.45273208618164,
+      -7.518035888671875,
+      -10.086004257202148,
+      -11.096135139465332
+    ],
+    "macro_ap": 0.9209733642173351,
+    "per_class_ap": {
+      "open": 0.8731150349495628,
+      "short": 0.9243345079756962,
+      "mousebite": 0.8508995519247531,
+      "spur": 0.8982871319739877,
+      "copper": 0.9793621863281129,
+      "pin-hole": 0.9998417721518987
+    },
+    "reachability_ceiling": 1.0,
+    "defects_unreachable": 0,
+    "defect_recall": 0.9973958333333334,
+    "defect_precision": 0.1846590909090909,
+    "per_class_recall": {
+      "open": 1.0,
+      "short": 1.0,
+      "mousebite": 1.0,
+      "spur": 0.9838709677419355,
+      "copper": 1.0,
+      "pin-hole": 1.0
+    },
+    "n_defects": 384,
+    "n_found": 383,
+    "true_positives": 520,
+    "false_positives": 2296,
+    "ignored_firings": 267,
+    "clean_board_false_alarm_rate": 0.010327022375215147,
+    "clean_tile_false_alarm_rate": 0.0007573149741824441,
+    "imbalance": {
+      "threshold_logit": 0.0,
+      "entries_scored": 86612,
+      "true_positive_rate": 0.006015332748348958,
+      "predicted_positive_rate": 0.006188518911929063,
+      "n_predicted_positive": 536,
+      "n_actually_positive": 521,
+      "recall_at_threshold": 0.8848368522072937,
+      "max_probability": 0.9999983310699463,
+      "mean_probability": 0.006341141182929277,
+      "p99_probability": 0.037108249962329865,
+      "share_of_positives_scoring_above_half": 0.8848368522072937
+    }
+  },
+  "int8": {
+    "run_id": "defect_kd_s0",
+    "fold": "val",
+    "precision_mode": "int8 (PC, ESP-PPQ w8a8 percentile)",
+    "target_board_false_alarm_rate": 0.05,
+    "thresholds_logit": [
+      -10.25,
+      -11.5,
+      -9.0,
+      -6.5,
+      -10.0,
+      -11.0
+    ],
+    "macro_ap": 0.7995828652487279,
+    "per_class_ap": {
+      "open": 0.5585067491223995,
+      "short": 0.9394323625833996,
+      "mousebite": 0.6737065712765262,
+      "spur": 0.7485182221286859,
+      "copper": 0.9588933480782418,
+      "pin-hole": 0.9184399383031144
+    },
+    "reachability_ceiling": 1.0,
+    "defects_unreachable": 0,
+    "defect_recall": 0.9973958333333334,
+    "defect_precision": 0.175809199318569,
+    "n_defects": 384,
+    "n_found": 383,
+    "clean_board_false_alarm_rate": 0.010327022375215147,
+    "clean_tile_false_alarm_rate": 0.0007573149741824441,
+    "imbalance": {
+      "threshold_logit": 0.0,
+      "entries_scored": 86612,
+      "true_positive_rate": 0.006015332748348958,
+      "predicted_positive_rate": 0.004387382810695978,
+      "n_predicted_positive": 380,
+      "n_actually_positive": 521,
+      "recall_at_threshold": 0.5796545105566219,
+      "max_probability": 0.9988304972648621,
+      "mean_probability": 0.0049609593115746975,
+      "p99_probability": 0.022977370768785477,
+      "share_of_positives_scoring_above_half": 0.5796545105566219
+    }
+  }
+}

@@ -1,0 +1,2494 @@
+I (2964) pcb_bench: starting in 1 s
+I (3992) s3 ll_cam: DMA Channel=0
+I (3992) cam_hal: cam init ok
+I (3993) sccb-ng: pin_sda 40 pin_scl 39
+I (3993) sccb-ng: sccb_i2c_port=1
+I (4005) ov3640: Mismatch PID=0x3660
+I (4007) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (4008) camera: Detected OV3660 camera
+I (4008) camera: Detected camera at address=0x3c
+I (4314) cam_hal: PSRAM DMA mode disabled
+I (4314) s3 ll_cam: node_size: 4000, nodes_per_line: 1, lines_per_node: 5
+I (4315) s3 ll_cam: dma_half_buffer_min:  4000, dma_half_buffer: 16000, lines_per_half_buffer: 20, dma_buffer_size: 32000
+I (4316) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 4000, node_cnt: 8, total_cnt: 30
+I (4317) cam_hal: Allocating 480000 Byte frame buffer in PSRAM
+I (4318) cam_hal: cam config ok
+I (4330) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (4348) pcb_bench: camera: OV3660 (PID 0x3660)
+[monitor] result saved: results\session.csv
+
+=============================== PCB live test ===============================
+ camera: OV3660 (PID 0x3660), SVGA 800x600, automatic light correction
+ boards on the printed sheets (type the number):
+   0  08_spur_10_1280 defective   <-- selected
+   1  08_missing_hole defective
+   2  08_missing_hole defective
+   3  08_open_circuit defective
+   4  08_mouse_bite_0 defective
+   5  08_mouse_bite_0 defective
+   6  08_missing_hole defective
+   7  08_short_06_163 defective
+   8  08_spur_10_1280 clean (template printed)
+   9  08_missing_hole clean (template printed)
+ commands (type, then Enter):
+   0-9  select the board that is under the camera
+   c    capture and test the selected board
+   v    live view on the PC screen; in the view: c = capture, 0-9 = board, Enter = stop
+   p    save a full-quality preview frame
+   w    record a blank white sheet as the flat field;  x  forget it
+   r    next camera resolution
+   b    run the stored-image benchmark (no camera)
+   e    energy test: 30 s running, 30 s idle (read a USB power meter)
+   h    this help
+==============================================================================
+I (15690) pcb_bench: live view at SVGA 800x600. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (15741) s3 ll_cam: DMA Channel=0
+I (15741) cam_hal: cam init ok
+I (15742) sccb-ng: pin_sda 40 pin_scl 39
+I (15742) sccb-ng: sccb_i2c_port=1
+I (15754) ov3640: Mismatch PID=0x3660
+I (15756) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (15757) camera: Detected OV3660 camera
+I (15757) camera: Detected camera at address=0x3c
+I (16063) cam_hal: PSRAM DMA mode disabled
+I (16063) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 93
+I (16064) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (16065) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (16065) cam_hal: cam config ok
+I (16078) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+I (195837) pcb_bench: live view: 1010 frames in 180 s (5.6 per second)
+I (195838) pcb_bench: live view stopped
+(type h and Enter for help)
+(type h and Enter for help)
+I (264333) pcb_bench: live view at SVGA 800x600. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (264384) cam_hal: cam init ok
+I (264384) s3 ll_cam: DMA Channel=0
+I (264385) sccb-ng: pin_sda 40 pin_scl 39
+I (264385) sccb-ng: sccb_i2c_port=1
+I (264397) ov3640: Mismatch PID=0x3660
+I (264399) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (264400) camera: Detected OV3660 camera
+I (264400) camera: Detected camera at address=0x3c
+I (264706) cam_hal: PSRAM DMA mode disabled
+I (264706) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 93
+I (264707) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (264708) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (264708) cam_hal: cam config ok
+I (264721) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+cam_hal: NO-SOI - JPEG start marker missing
+cam_hal: NO-SOI - JPEG start marker missing
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+I (428912) cam_hal: cam init ok
+I (428909) pcb_bench: live view: 431 frames in 165 s (2.6 per second)
+I (428910) pcb_bench: 
+I (428910) pcb_bench: ######## live test: board 0 (08_spur_10_1280, defective) ########
+I (428911) s3 ll_cam: DMA Channel=0
+I (428912) sccb-ng: pin_sda 40 pin_scl 39
+I (428913) sccb-ng: sccb_i2c_port=1
+I (428924) ov3640: Mismatch PID=0x3660
+I (428926) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (428927) camera: Detected OV3660 camera
+I (428927) camera: Detected camera at address=0x3c
+I (429233) cam_hal: PSRAM DMA mode disabled
+I (429235) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 4000, node_cnt: 8, total_cnt: 30
+I (429236) cam_hal: Allocating 480000 Byte frame buffer in PSRAM
+I (429237) cam_hal: cam config ok
+I (429233) s3 ll_cam: node_size: 4000, nodes_per_line: 1, lines_per_node: 5
+I (429234) s3 ll_cam: dma_half_buffer_min:  4000, dma_half_buffer: 16000, lines_per_half_buffer: 20, dma_buffer_size: 32000
+I (429249) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (432991) pcb_bench: captured 800x600 in 4080 ms
+I (435227) pcb_bench: light correction 101 ms (automatic), alignment 1568 ms
+I (435228) pcb_bench: frame threshold 118, 36 dark blobs, 19 square-ish
+I (435228) pcb_bench: corner squares at (701,78) (243,74) (225,569) (748,563); board is 414 camera px wide (0.65 camera px per board px)
+I (435230) pcb_bench: orientation 1 mirrored: 433 of 4096 coarse samples differ from template (next best orientation 959)
+I (435231) pcb_bench: board threshold 116, sharpness 4.9, shift (0,2), 10.50% of pixels differ from template after shift
+I (436483) pcb_bench: ---- result ----
+I (436483) pcb_bench:     tile  0  open      logit  -9.00  FP       (stored image did NOT fire)
+I (436485) pcb_bench:     tile  0  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (436485) pcb_bench:     tile  0  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (436486) pcb_bench:     tile  1  open      logit -10.00  FP       (stored image did NOT fire)
+I (436487) pcb_bench:     tile  1  short     logit -11.25  FP       (stored image did NOT fire)
+I (436488) pcb_bench:     tile  1  copper    logit  -9.25  FP       (stored image did NOT fire)
+I (436489) pcb_bench:     tile  1  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (436490) pcb_bench:     tile  2  open      logit  -9.50  FP       (stored image did NOT fire)
+I (436491) pcb_bench:     tile  2  short     logit -10.75  FP       (stored image did NOT fire)
+I (436492) pcb_bench:     tile  2  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (436492) pcb_bench:     tile  3  open      logit  -9.25  FP       (stored image did NOT fire)
+I (436493) pcb_bench:     tile  3  short     logit -10.75  FP       (stored image did NOT fire)
+I (436494) pcb_bench:     tile  3  mousebite logit  -8.75  FP       (stored image did NOT fire)
+I (436495) pcb_bench:     tile  3  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (436496) pcb_bench:     tile  3  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (436497) pcb_bench:     tile  3  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (436498) pcb_bench:     tile  4  open      logit  -9.75  FP       (stored image did NOT fire)
+I (436498) pcb_bench:     tile  4  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (436499) pcb_bench:     tile  4  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (436500) pcb_bench:     tile  6  open      logit  -9.50  FP       (stored image did NOT fire)
+I (436501) pcb_bench:     tile  6  short     logit -11.00  FP       (stored image did NOT fire)
+I (436502) pcb_bench:     tile  7  open      logit  -8.75  FP       (stored image did NOT fire)
+I (436503) pcb_bench:     tile  7  short     logit -10.25  FP       (stored image did NOT fire)
+I (436504) pcb_bench:     tile  7  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (436505) pcb_bench:     tile  8  open      logit  -7.75  FP       (stored image did NOT fire)
+I (436505) pcb_bench:     tile  8  short     logit -11.00  FP       (stored image did NOT fire)
+I (436506) pcb_bench:     tile  8  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (436507) pcb_bench:     tile  9  open      logit -10.00  FP       (stored image did NOT fire)
+I (436508) pcb_bench:     tile 11  open      logit  -9.25  FP       (stored image did NOT fire)
+I (436509) pcb_bench:     tile 11  mousebite logit  -7.75  FP       (stored image did NOT fire)
+I (436510) pcb_bench:     tile 11  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (436511) pcb_bench:     tile 11  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (436511) pcb_bench:     tile 12  missing_hole logit -10.25  FP       (stored image did NOT fire)
+I (436512) pcb_bench:     tile 14  open      logit  -9.00  FP       (stored image did NOT fire)
+I (436513) pcb_bench:     tile 14  mousebite logit  -8.75  FP       (stored image did NOT fire)
+I (436514) pcb_bench:     tile 15  open      logit  -9.25  FP       (stored image did NOT fire)
+I (436515) pcb_bench:     tile 15  mousebite logit  -8.75  FP       (stored image did NOT fire)
+I (436516) pcb_bench:     tile 15  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (436517) pcb_bench:     tile 16  open      logit  -8.75  FP       (stored image did NOT fire)
+I (436518) pcb_bench:     tile 16  mousebite logit  -7.00  FP       (stored image did NOT fire)
+I (436518) pcb_bench:     tile 16  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (436519) pcb_bench:     tile 17  open      logit  -8.25  FP       (stored image did NOT fire)
+I (436520) pcb_bench:     tile 17  mousebite logit  -7.50  FP       (stored image did NOT fire)
+I (436521) pcb_bench:     tile 17  missing_hole logit  -9.25  FP       (stored image did NOT fire)
+I (436522) pcb_bench:     tile 18  open      logit  -9.50  FP       (stored image did NOT fire)
+I (436523) pcb_bench:     tile 18  mousebite logit  -7.50  FP       (stored image did NOT fire)
+I (436524) pcb_bench:     tile 19  open      logit  -9.75  FP       (stored image did NOT fire)
+I (436524) pcb_bench:     tile 19  mousebite logit  -8.00  FP       (stored image did NOT fire)
+I (436525) pcb_bench:     tile 20  open      logit  -7.25  FP       (stored image did NOT fire)
+I (436526) pcb_bench:     tile 20  short     logit  -9.75  FP       (stored image did NOT fire)
+I (436527) pcb_bench:     tile 20  mousebite logit  -4.75  FP       (stored image did NOT fire)
+I (436528) pcb_bench:     tile 20  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (436529) pcb_bench:     tile 20  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (436530) pcb_bench:     tile 20  missing_hole logit  -8.25  FP       (stored image did NOT fire)
+I (436530) pcb_bench:     tile 21  open      logit  -7.00  FP       (stored image did NOT fire)
+I (436531) pcb_bench:     tile 21  short     logit -10.25  FP       (stored image did NOT fire)
+I (436532) pcb_bench:     tile 21  mousebite logit  -4.25  FP       (stored image did NOT fire)
+I (436533) pcb_bench:     tile 21  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (436534) pcb_bench:     tile 21  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (436535) pcb_bench:     tile 21  missing_hole logit  -8.00  FP       (stored image did NOT fire)
+I (436536) pcb_bench:     tile 22  open      logit  -7.50  FP       (stored image did NOT fire)
+I (436536) pcb_bench:     tile 22  short     logit -10.50  FP       (stored image did NOT fire)
+I (436537) pcb_bench:     tile 22  mousebite logit  -5.50  FP       (stored image did NOT fire)
+I (436538) pcb_bench:     tile 22  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (436539) pcb_bench:     tile 22  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (436540) pcb_bench:     tile 22  missing_hole logit  -8.25  FP       (stored image did NOT fire)
+I (436541) pcb_bench:     tile 23  open      logit  -9.25  FP       (stored image did NOT fire)
+I (436542) pcb_bench:     tile 23  short     logit -10.50  FP     
+I (436542) pcb_bench:     tile 23  mousebite logit  -7.25  FP       (stored image did NOT fire)
+I (436543) pcb_bench:     tile 23  spur      logit  -4.75  TP     
+I (436544) pcb_bench:     tile 23  copper    logit  -7.75  FP     
+I (436544) pcb_bench:     tile 23  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (436545) pcb_bench:     tile 24  open      logit  -8.50  FP       (stored image did NOT fire)
+I (436546) pcb_bench:     tile 24  short     logit -11.25  FP       (stored image did NOT fire)
+I (436547) pcb_bench:     tile 24  mousebite logit  -6.50  FP       (stored image did NOT fire)
+I (436548) pcb_bench:     tile 24  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (436549) pcb_bench:     tile 24  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (436550) pcb_bench:     tile 24  missing_hole logit  -9.25  FP       (stored image did NOT fire)
+I (436550) pcb_bench: pixels different from the stored image: 43244 (10.56%)
+I (436551) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 77 ign 0, 532 ms
+I (436552) pcb_bench: LIVE   gate ON : ran 25/25 tiles, found 1/1 (0 lost to gate), FP 77, 683 ms
+I (436553) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 2 ign 0
+I (436554) pcb_bench: (tile,class) decisions that changed, live vs stored: 75 of 150
+I (437835) cam_hal: cam init ok
+[monitor] result saved: results\live_capture.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.56%)
+I (437784) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (437835) s3 ll_cam: DMA Channel=0
+I (437836) sccb-ng: pin_sda 40 pin_scl 39
+I (437836) sccb-ng: sccb_i2c_port=1
+I (437848) ov3640: Mismatch PID=0x3660
+I (437850) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (437851) camera: Detected OV3660 camera
+I (437851) camera: Detected camera at address=0x3c
+I (438157) cam_hal: PSRAM DMA mode disabled
+I (438157) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 93
+I (438158) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (438159) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (438159) cam_hal: cam config ok
+I (438172) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (458) esp_psram: Found 8MB PSRAM device
+I (458) esp_psram: Speed: 80MHz
+I (459) cpu_start: Multicore app
+I (872) esp_psram: SPI SRAM memory test OK
+I (881) cpu_start: Pro cpu start user code
+I (881) cpu_start: cpu freq: 240000000 Hz
+I (882) app_init: Application information:
+I (882) app_init: Project name:     pcb_bench
+I (883) app_init: App version:      deeppcb-v1-16-g946cc25
+I (883) app_init: Compile time:     Dec  2 2026 12:46:44
+I (883) app_init: ELF file SHA256:  ac67be754...
+I (884) app_init: ESP-IDF:          v5.4.2
+I (884) efuse_init: Min chip rev:     v0.0
+I (884) efuse_init: Max chip rev:     v0.99 
+I (884) efuse_init: Chip rev:         v0.2
+I (885) heap_init: Initializing. RAM available for dynamic allocation:
+I (886) heap_init: At 3FCACC48 len 0003CAC8 (242 KiB): RAM
+I (886) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (887) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (887) heap_init: At 600FE01C len 00001FCC (7 KiB): RTCRAM
+I (888) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (889) spi_flash: detected chip: gd
+I (889) spi_flash: flash io: dio
+I (889) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (890) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (891) main_task: Started on CPU0
+I (892) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (893) main_task: Calling app_main()
+I (893) pcb_bench: starting in 3 s
+I (1893) pcb_bench: starting in 2 s
+I (2893) pcb_bench: starting in 1 s
+I (3921) s3 ll_cam: DMA Channel=0
+I (3922) cam_hal: cam init ok
+I (3922) sccb-ng: pin_sda 40 pin_scl 39
+I (3922) sccb-ng: sccb_i2c_port=1
+I (3934) ov3640: Mismatch PID=0x3660
+I (3936) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (3937) camera: Detected OV3660 camera
+I (3937) camera: Detected camera at address=0x3c
+I (4243) cam_hal: PSRAM DMA mode disabled
+I (4243) s3 ll_cam: node_size: 4000, nodes_per_line: 1, lines_per_node: 5
+I (4244) s3 ll_cam: dma_half_buffer_min:  4000, dma_half_buffer: 16000, lines_per_half_buffer: 20, dma_buffer_size: 32000
+I (4245) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 4000, node_cnt: 8, total_cnt: 30
+I (4246) cam_hal: Allocating 480000 Byte frame buffer in PSRAM
+I (4247) cam_hal: cam config ok
+I (4259) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (4277) pcb_bench: camera: OV3660 (PID 0x3660)
+[monitor] result saved: results\session.csv
+
+=============================== PCB live test ===============================
+ COLOR mode (PKU): real PCB photos; camera template not captured yet (t)
+ camera: OV3660 (PID 0x3660), SVGA 800x600, automatic light correction
+ boards on the printed sheets (type the number):
+   0  06_open_circuit defective   <-- selected
+   1  06_short_10_064 defective
+   2  06_mouse_bite_0 defective
+   3  06_spur_07_1280 defective
+   4  06_spurious_cop defective
+   5  06_missing_hole defective
+   6  06_open_circuit clean (template printed)
+   7  06_short_10_064 clean (template printed)
+ commands (type, then Enter):
+   0-9  select the board that is under the camera
+   t    capture the TEMPLATE sheet of the selected board (do this first)
+   c    capture the TEST sheet and test it against the captured template
+   v    live view on the PC screen; in the view: t = template, c = capture, 0-9 = board, Enter = stop
+   p    save a full-quality preview frame
+   w    record a blank white sheet as the flat field;  x  forget it
+   r    next camera resolution
+   b    run the stored-image benchmark (no camera)
+   e    energy test: 30 s running, 30 s idle (read a USB power meter)
+   h    this help
+==============================================================================
+I (10909) pcb_bench: live view at SVGA 800x600. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (10961) s3 ll_cam: DMA Channel=0
+I (10961) cam_hal: cam init ok
+I (10962) sccb-ng: pin_sda 40 pin_scl 39
+I (10962) sccb-ng: sccb_i2c_port=1
+I (10974) ov3640: Mismatch PID=0x3660
+I (10976) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (10977) camera: Detected OV3660 camera
+I (10977) camera: Detected camera at address=0x3c
+I (11283) cam_hal: PSRAM DMA mode disabled
+I (11283) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 93
+I (11284) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (11285) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (11285) cam_hal: cam config ok
+I (11298) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+cam_hal: NO-SOI - JPEG start marker missing
+cam_hal: NO-SOI - JPEG start marker missing
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+I (178157) pcb_bench: live view: 890 frames in 167 s (5.3 per second)
+I (178158) pcb_bench: 
+I (178158) pcb_bench: ######## template capture: board 0 (06_open_circuit) ########
+I (178159) s3 ll_cam: DMA Channel=0
+I (178160) cam_hal: cam init ok
+I (178160) sccb-ng: pin_sda 40 pin_scl 39
+I (178161) sccb-ng: sccb_i2c_port=1
+I (178172) ov3640: Mismatch PID=0x3660
+I (178174) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (178175) camera: Detected OV3660 camera
+I (178175) camera: Detected camera at address=0x3c
+I (178481) cam_hal: PSRAM DMA mode disabled
+I (178483) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 3200, node_cnt: 10, total_cnt: 60
+I (178484) cam_hal: Allocating 960000 Byte frame buffer in PSRAM
+I (178485) cam_hal: cam config ok
+I (178481) s3 ll_cam: node_size: 3200, nodes_per_line: 1, lines_per_node: 2
+I (178482) s3 ll_cam: dma_half_buffer_min:  3200, dma_half_buffer: 16000, lines_per_half_buffer: 10, dma_buffer_size: 32000
+I (178497) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (182357) pcb_bench: captured 800x600 color in 4198 ms
+E (182543) pcb_bench: TEMPLATE CAPTURE FAILED: only 3 square-ish dark blobs found (need the 4 corner squares); check that the whole sheet pattern is in view
+E (182545) pcb_bench: is the TEMPLATE sheet of board 0 under the camera? (p saves a preview)
+I (182545) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (182596) cam_hal: cam init ok
+I (182596) s3 ll_cam: DMA Channel=0
+I (182597) sccb-ng: pin_sda 40 pin_scl 39
+I (182597) sccb-ng: sccb_i2c_port=1
+I (182609) ov3640: Mismatch PID=0x3660
+I (182611) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (182612) camera: Detected OV3660 camera
+I (182612) camera: Detected camera at address=0x3c
+I (182918) cam_hal: PSRAM DMA mode disabled
+I (182918) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 93
+I (182919) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (182920) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (182920) cam_hal: cam config ok
+I (182933) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+I (239224) pcb_bench: live view: 313 frames in 57 s (5.5 per second)
+I (239225) pcb_bench: live view stopped
+(type h and Enter for help)
+I (241788) cam_hal: cam init ok
+I (241787) s3 ll_cam: DMA Channel=0
+I (241788) sccb-ng: pin_sda 40 pin_scl 39
+I (241789) sccb-ng: sccb_i2c_port=1
+I (241800) ov3640: Mismatch PID=0x3660
+I (241802) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (241803) camera: Detected OV3660 camera
+I (241803) camera: Detected camera at address=0x3c
+I (242109) cam_hal: PSRAM DMA mode disabled
+I (242111) cam_hal: buffer_size: 24576, half_buffer_size: 12288, node_buffer_size: 3072, node_cnt: 8, total_cnt: 64
+I (242112) cam_hal: Allocating 786432 Byte frame buffer in PSRAM
+I (242113) cam_hal: cam config ok
+I (242109) s3 ll_cam: node_size: 3072, nodes_per_line: 1, lines_per_node: 3
+I (242110) s3 ll_cam: dma_half_buffer_min:  3072, dma_half_buffer: 12288, lines_per_half_buffer: 12, dma_buffer_size: 24576
+I (242125) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (242143) pcb_bench: camera resolution now XGA 1024x768
+I (246152) pcb_bench: live view at XGA 1024x768. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (246203) cam_hal: cam init ok
+I (246203) s3 ll_cam: DMA Channel=0
+I (246204) sccb-ng: pin_sda 40 pin_scl 39
+I (246204) sccb-ng: sccb_i2c_port=1
+I (246216) ov3640: Mismatch PID=0x3660
+I (246218) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (246219) camera: Detected OV3660 camera
+I (246219) camera: Detected camera at address=0x3c
+I (246525) cam_hal: PSRAM DMA mode disabled
+I (246525) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 153
+I (246526) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (246527) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (246527) cam_hal: cam config ok
+I (246540) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (312147) cam_hal: cam init ok
+I (312144) pcb_bench: live view: 281 frames in 66 s (4.3 per second)
+I (312145) pcb_bench: 
+I (312145) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (312146) s3 ll_cam: DMA Channel=0
+I (312147) sccb-ng: pin_sda 40 pin_scl 39
+I (312148) sccb-ng: sccb_i2c_port=1
+I (312159) ov3640: Mismatch PID=0x3660
+I (312161) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (312162) camera: Detected OV3660 camera
+I (312162) camera: Detected camera at address=0x3c
+I (312468) cam_hal: PSRAM DMA mode disabled
+I (312470) cam_hal: buffer_size: 32768, half_buffer_size: 16384, node_buffer_size: 2048, node_cnt: 16, total_cnt: 96
+I (312471) cam_hal: Allocating 1572864 Byte frame buffer in PSRAM
+I (312472) cam_hal: cam config ok
+I (312468) s3 ll_cam: node_size: 2048, nodes_per_line: 1, lines_per_node: 1
+I (312469) s3 ll_cam: dma_half_buffer_min:  2048, dma_half_buffer: 16384, lines_per_half_buffer:  8, dma_buffer_size: 32768
+I (312484) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (316360) pcb_bench: captured 1024x768 color in 4213 ms
+W (316405) pcb_bench: no camera template for board 0 yet: comparing with the stored PC template. For the demo, put the TEMPLATE sheet under the camera and type t first.
+I (319430) pcb_bench: light correction 44 ms (automatic), alignment 2457 ms
+I (319431) pcb_bench: frame threshold 153, 20 dark blobs, 4 square-ish
+I (319431) pcb_bench: corner squares at (783,127) (372,157) (377,550) (798,556); board is 348 camera px wide (0.54 camera px per board px)
+I (319433) pcb_bench: orientation 1 mirrored: 336 of 4096 coarse samples differ from template (next best orientation 1068)
+I (319434) pcb_bench: copper thresholds red 111 green 111 (Otsu on this frame), paper RGB 218/217/212, sharpness 1.3, shift (-1,0), 8.45% of pixels differ from the stored template
+I (320687) pcb_bench: ---- result ----
+I (320687) pcb_bench:     tile  0  short     logit  -9.25  FP       (stored image did NOT fire)
+I (320688) pcb_bench:     tile  0  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (320689) pcb_bench:     tile  0  copper    logit  -7.00  FP       (stored image did NOT fire)
+I (320690) pcb_bench:     tile  1  short     logit  -8.25  FP       (stored image did NOT fire)
+I (320691) pcb_bench:     tile  1  spur      logit  -4.25  FP       (stored image did NOT fire)
+I (320692) pcb_bench:     tile  1  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (320693) pcb_bench:     tile  2  short     logit  -9.50  FP       (stored image did NOT fire)
+I (320693) pcb_bench:     tile  2  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (320694) pcb_bench:     tile  2  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (320695) pcb_bench:     tile  3  open      logit  -9.75  FP       (stored image did NOT fire)
+I (320696) pcb_bench:     tile  3  short     logit -10.50  FP       (stored image did NOT fire)
+I (320697) pcb_bench:     tile  3  spur      logit  -4.00  FP       (stored image did NOT fire)
+I (320698) pcb_bench:     tile  3  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (320699) pcb_bench:     tile  4  open      logit  -8.50  FP       (stored image did NOT fire)
+I (320700) pcb_bench:     tile  4  short     logit  -7.50  FP       (stored image did NOT fire)
+I (320700) pcb_bench:     tile  4  spur      logit  -2.00  FP       (stored image did NOT fire)
+I (320701) pcb_bench:     tile  4  copper    logit  -7.25  FP       (stored image did NOT fire)
+I (320702) pcb_bench:     tile  5  short     logit -10.00  FP       (stored image did NOT fire)
+I (320703) pcb_bench:     tile  5  spur      logit  -4.75  FP       (stored image did NOT fire)
+I (320704) pcb_bench:     tile  5  copper    logit  -5.75  FP       (stored image did NOT fire)
+I (320705) pcb_bench:     tile  6  short     logit -10.25  FP       (stored image did NOT fire)
+I (320706) pcb_bench:     tile  6  spur      logit  -4.25  FP       (stored image did NOT fire)
+I (320706) pcb_bench:     tile  6  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (320707) pcb_bench:     tile  7  short     logit -11.00  FP       (stored image did NOT fire)
+I (320708) pcb_bench:     tile  7  spur      logit  -3.75  FP       (stored image did NOT fire)
+I (320709) pcb_bench:     tile  7  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (320710) pcb_bench:     tile  8  open      logit  -7.75  FP       (stored image did NOT fire)
+I (320711) pcb_bench:     tile  8  short     logit -11.00  FP       (stored image did NOT fire)
+I (320712) pcb_bench:     tile  8  mousebite logit  -7.50  FP       (stored image did NOT fire)
+I (320712) pcb_bench:     tile  8  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (320713) pcb_bench:     tile  8  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (320714) pcb_bench:     tile  8  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (320715) pcb_bench:     tile  9  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (320716) pcb_bench:     tile 10  short     logit  -9.25  FP       (stored image did NOT fire)
+I (320717) pcb_bench:     tile 10  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (320718) pcb_bench:     tile 10  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (320719) pcb_bench:     tile 11  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (320719) pcb_bench:     tile 11  copper    logit  -4.00  FP       (stored image did NOT fire)
+I (320720) pcb_bench:     tile 12  open      logit  -5.25  FP       (stored image did NOT fire)
+I (320721) pcb_bench:     tile 12  short     logit  -6.75  FP       (stored image did NOT fire)
+I (320722) pcb_bench:     tile 12  mousebite logit  -8.25  FP       (stored image did NOT fire)
+I (320723) pcb_bench:     tile 12  spur      logit  +0.25  FP       (stored image did NOT fire)
+I (320724) pcb_bench:     tile 12  copper    logit  -7.00  FP       (stored image did NOT fire)
+I (320725) pcb_bench:     tile 12  missing_hole logit -10.25  FP       (stored image did NOT fire)
+I (320725) pcb_bench:     tile 13  open      logit  -2.00  TP     
+I (320726) pcb_bench:     tile 13  short     logit -11.00  FP       (stored image did NOT fire)
+I (320727) pcb_bench:     tile 13  mousebite logit  -2.00  FP     
+I (320728) pcb_bench:     tile 13  copper    logit  -8.25  FP     
+I (320728) pcb_bench:     tile 13  missing_hole logit  -6.00  FP     
+I (320729) pcb_bench:     tile 14  short     logit  -8.75  FP       (stored image did NOT fire)
+I (320730) pcb_bench:     tile 14  spur      logit  -0.25  FP       (stored image did NOT fire)
+I (320731) pcb_bench:     tile 14  copper    logit  -5.00  FP       (stored image did NOT fire)
+I (320731) pcb_bench:     tile 15  short     logit -10.50  FP       (stored image did NOT fire)
+I (320732) pcb_bench:     tile 15  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (320733) pcb_bench:     tile 15  copper    logit  -7.25  FP       (stored image did NOT fire)
+I (320734) pcb_bench:     tile 16  open      logit -10.00  FP       (stored image did NOT fire)
+I (320735) pcb_bench:     tile 16  short     logit -10.75  FP       (stored image did NOT fire)
+I (320736) pcb_bench:     tile 16  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (320737) pcb_bench:     tile 16  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (320737) pcb_bench:     tile 17  open      logit  -7.50  FP       (stored image did NOT fire)
+I (320738) pcb_bench:     tile 17  mousebite logit  -7.00  FP       (stored image did NOT fire)
+I (320739) pcb_bench:     tile 17  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (320740) pcb_bench:     tile 18  open      logit  -8.50  FP       (stored image did NOT fire)
+I (320741) pcb_bench:     tile 18  mousebite logit  -6.75  FP       (stored image did NOT fire)
+I (320742) pcb_bench:     tile 18  missing_hole logit -10.25  FP       (stored image did NOT fire)
+I (320743) pcb_bench:     tile 19  open      logit  -9.25  FP       (stored image did NOT fire)
+I (320744) pcb_bench:     tile 19  short     logit  -6.00  FP       (stored image did NOT fire)
+I (320744) pcb_bench:     tile 19  spur      logit  +1.00  FP       (stored image did NOT fire)
+I (320745) pcb_bench:     tile 19  copper    logit  -4.25  FP       (stored image did NOT fire)
+I (320746) pcb_bench:     tile 20  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (320747) pcb_bench:     tile 20  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (320748) pcb_bench:     tile 21  open      logit  -8.50  FP       (stored image did NOT fire)
+I (320749) pcb_bench:     tile 21  mousebite logit  -8.50  FP       (stored image did NOT fire)
+I (320750) pcb_bench:     tile 21  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (320750) pcb_bench:     tile 21  missing_hole logit  -8.00  FP       (stored image did NOT fire)
+I (320751) pcb_bench:     tile 22  open      logit  -8.50  FP       (stored image did NOT fire)
+I (320752) pcb_bench:     tile 22  mousebite logit  -6.75  FP       (stored image did NOT fire)
+I (320753) pcb_bench:     tile 22  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (320754) pcb_bench:     tile 22  missing_hole logit  -9.50  FP       (stored image did NOT fire)
+I (320755) pcb_bench:     tile 23  open      logit  -9.75  FP       (stored image did NOT fire)
+I (320756) pcb_bench:     tile 23  short     logit -11.25  FP       (stored image did NOT fire)
+I (320757) pcb_bench:     tile 23  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (320757) pcb_bench:     tile 23  missing_hole logit  -7.25  FP       (stored image did NOT fire)
+I (320758) pcb_bench:     tile 24  open      logit  -7.25  FP       (stored image did NOT fire)
+I (320759) pcb_bench:     tile 24  short     logit -10.50  FP       (stored image did NOT fire)
+I (320760) pcb_bench:     tile 24  mousebite logit  -6.25  FP       (stored image did NOT fire)
+I (320761) pcb_bench:     tile 24  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (320762) pcb_bench:     tile 24  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (320763) pcb_bench:     tile 24  missing_hole logit  -9.75  FP       (stored image did NOT fire)
+I (320763) pcb_bench: pixels different from the stored image: 34538 (8.43%)
+I (320764) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 88 ign 0, 533 ms
+I (320765) pcb_bench: LIVE   gate ON : ran 25/25 tiles, found 1/1 (0 lost to gate), FP 88, 681 ms
+I (320766) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 3 ign 0
+I (320767) pcb_bench: (tile,class) decisions that changed, live vs stored: 85 of 150
+[monitor] result saved: results\live_capture_20261202_125318.csv  (board 0: live found 1/1, stored 1/1, pixel error 8.43%)
+I (321998) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (322048) cam_hal: cam init ok
+I (322048) s3 ll_cam: DMA Channel=0
+I (322049) sccb-ng: pin_sda 40 pin_scl 39
+I (322049) sccb-ng: sccb_i2c_port=1
+I (322061) ov3640: Mismatch PID=0x3660
+I (322063) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (322064) camera: Detected OV3660 camera
+I (322064) camera: Detected camera at address=0x3c
+I (322370) cam_hal: PSRAM DMA mode disabled
+I (322370) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 153
+I (322371) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (322372) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (322373) cam_hal: cam config ok
+I (322385) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (440017) cam_hal: cam init ok
+I (440014) pcb_bench: live view: 429 frames in 118 s (3.6 per second)
+I (440015) pcb_bench: 
+I (440015) pcb_bench: ######## template capture: board 0 (06_open_circuit) ########
+I (440016) s3 ll_cam: DMA Channel=0
+I (440017) sccb-ng: pin_sda 40 pin_scl 39
+I (440018) sccb-ng: sccb_i2c_port=1
+I (440029) ov3640: Mismatch PID=0x3660
+I (440031) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (440032) camera: Detected OV3660 camera
+I (440032) camera: Detected camera at address=0x3c
+I (440338) cam_hal: PSRAM DMA mode disabled
+I (440340) cam_hal: buffer_size: 32768, half_buffer_size: 16384, node_buffer_size: 2048, node_cnt: 16, total_cnt: 96
+I (440341) cam_hal: Allocating 1572864 Byte frame buffer in PSRAM
+I (440342) cam_hal: cam config ok
+I (440338) s3 ll_cam: node_size: 2048, nodes_per_line: 1, lines_per_node: 1
+I (440339) s3 ll_cam: dma_half_buffer_min:  2048, dma_half_buffer: 16384, lines_per_half_buffer:  8, dma_buffer_size: 32768
+I (440354) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (444230) pcb_bench: captured 1024x768 color in 4213 ms
+I (446739) pcb_bench: template captured in 2410 ms: board 365 camera px wide (0.57 camera px per board px), orientation 1 mirrored, copper thresholds red 107 green 111, paper RGB 214/215/213, sharpness 1.2
+I (446741) pcb_bench: camera template vs the PC-binarized photo: 16.35% of pixels differ
+W (446742) pcb_bench: under 0.9 camera px per board px: use a higher resolution (r) or move the camera closer
+I (446743) pcb_bench: now put the TEST sheet of board 0 under the camera and type c
+[monitor] result saved: results\template_capture.csv
+I (447342) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (447393) cam_hal: cam init ok
+I (447393) s3 ll_cam: DMA Channel=0
+I (447394) sccb-ng: pin_sda 40 pin_scl 39
+I (447394) sccb-ng: sccb_i2c_port=1
+I (447406) ov3640: Mismatch PID=0x3660
+I (447408) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (447409) camera: Detected OV3660 camera
+I (447409) camera: Detected camera at address=0x3c
+I (447715) cam_hal: PSRAM DMA mode disabled
+I (447715) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 153
+I (447716) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (447717) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (447718) cam_hal: cam config ok
+I (447730) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (506139) cam_hal: cam init ok
+I (506136) pcb_bench: live view: 250 frames in 59 s (4.3 per second)
+I (506137) pcb_bench: 
+I (506137) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (506138) s3 ll_cam: DMA Channel=0
+I (506139) sccb-ng: pin_sda 40 pin_scl 39
+I (506140) sccb-ng: sccb_i2c_port=1
+I (506151) ov3640: Mismatch PID=0x3660
+I (506153) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (506154) camera: Detected OV3660 camera
+I (506154) camera: Detected camera at address=0x3c
+I (506460) cam_hal: PSRAM DMA mode disabled
+I (506462) cam_hal: buffer_size: 32768, half_buffer_size: 16384, node_buffer_size: 2048, node_cnt: 16, total_cnt: 96
+I (506463) cam_hal: Allocating 1572864 Byte frame buffer in PSRAM
+I (506464) cam_hal: cam config ok
+I (506460) s3 ll_cam: node_size: 2048, nodes_per_line: 1, lines_per_node: 1
+I (506461) s3 ll_cam: dma_half_buffer_min:  2048, dma_half_buffer: 16384, lines_per_half_buffer:  8, dma_buffer_size: 32768
+I (506476) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (510352) pcb_bench: captured 1024x768 color in 4213 ms
+I (511114) pcb_bench: light correction 44 ms (automatic), alignment 150 ms
+I (511115) pcb_bench: frame threshold 153, 16 dark blobs, 4 square-ish
+E (511115) pcb_bench: ALIGNMENT FAILED: the printed board does not match the stored template (best 1130 of 4096 samples differ, need < 25%): wrong board number selected, or a corner square not in view
+E (511117) pcb_bench: type p to save a preview frame and check the view
+I (511118) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (511168) cam_hal: cam init ok
+I (511168) s3 ll_cam: DMA Channel=0
+I (511169) sccb-ng: pin_sda 40 pin_scl 39
+I (511169) sccb-ng: sccb_i2c_port=1
+I (511181) ov3640: Mismatch PID=0x3660
+I (511183) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (511184) camera: Detected OV3660 camera
+I (511184) camera: Detected camera at address=0x3c
+I (511490) cam_hal: PSRAM DMA mode disabled
+I (511490) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 153
+I (511491) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (511492) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (511493) cam_hal: cam config ok
+I (511505) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (227368) pcb_bench: live view at SVGA 800x600. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (227419) s3 ll_cam: DMA Channel=0
+I (227419) cam_hal: cam init ok
+I (227420) sccb-ng: pin_sda 40 pin_scl 39
+I (227420) sccb-ng: sccb_i2c_port=1
+I (227432) ov3640: Mismatch PID=0x3660
+I (227434) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (227435) camera: Detected OV3660 camera
+I (227435) camera: Detected camera at address=0x3c
+I (227741) cam_hal: PSRAM DMA mode disabled
+I (227741) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 93
+I (227742) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (227743) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (227743) cam_hal: cam config ok
+I (227756) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (236935) pcb_bench: live view: 61 frames in 10 s (6.4 per second)
+I (236936) pcb_bench: live view stopped
+I (240246) cam_hal: cam init ok
+I (240245) s3 ll_cam: DMA Channel=0
+I (240246) sccb-ng: pin_sda 40 pin_scl 39
+I (240247) sccb-ng: sccb_i2c_port=1
+I (240258) ov3640: Mismatch PID=0x3660
+I (240260) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (240261) camera: Detected OV3660 camera
+I (240261) camera: Detected camera at address=0x3c
+I (240567) cam_hal: PSRAM DMA mode disabled
+I (240569) cam_hal: buffer_size: 24576, half_buffer_size: 12288, node_buffer_size: 3072, node_cnt: 8, total_cnt: 64
+I (240570) cam_hal: Allocating 786432 Byte frame buffer in PSRAM
+I (240571) cam_hal: cam config ok
+I (240567) s3 ll_cam: node_size: 3072, nodes_per_line: 1, lines_per_node: 3
+I (240568) s3 ll_cam: dma_half_buffer_min:  3072, dma_half_buffer: 12288, lines_per_half_buffer: 12, dma_buffer_size: 24576
+I (240583) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (240601) pcb_bench: camera resolution now XGA 1024x768
+I (258305) pcb_bench: live view at XGA 1024x768. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (258356) cam_hal: cam init ok
+I (258356) s3 ll_cam: DMA Channel=0
+I (258357) sccb-ng: pin_sda 40 pin_scl 39
+I (258357) sccb-ng: sccb_i2c_port=1
+I (258369) ov3640: Mismatch PID=0x3660
+I (258371) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (258372) camera: Detected OV3660 camera
+I (258372) camera: Detected camera at address=0x3c
+I (258678) cam_hal: PSRAM DMA mode disabled
+I (258678) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 153
+I (258679) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (258680) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (258681) cam_hal: cam config ok
+I (258693) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (291977) pcb_bench: live view: 144 frames in 34 s (4.3 per second)
+I (291978) pcb_bench: 
+I (291980) cam_hal: cam init ok
+I (291978) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (291979) s3 ll_cam: DMA Channel=0
+I (291980) sccb-ng: pin_sda 40 pin_scl 39
+I (291981) sccb-ng: sccb_i2c_port=1
+I (291992) ov3640: Mismatch PID=0x3660
+I (291994) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (291995) camera: Detected OV3660 camera
+I (291995) camera: Detected camera at address=0x3c
+I (292301) cam_hal: PSRAM DMA mode disabled
+I (292303) cam_hal: buffer_size: 32768, half_buffer_size: 16384, node_buffer_size: 2048, node_cnt: 16, total_cnt: 96
+I (292304) cam_hal: Allocating 1572864 Byte frame buffer in PSRAM
+I (292305) cam_hal: cam config ok
+I (292301) s3 ll_cam: node_size: 2048, nodes_per_line: 1, lines_per_node: 1
+I (292302) s3 ll_cam: dma_half_buffer_min:  2048, dma_half_buffer: 16384, lines_per_half_buffer:  8, dma_buffer_size: 32768
+I (292317) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (296193) pcb_bench: captured 1024x768 color in 4213 ms
+W (296238) pcb_bench: no camera template for board 0 yet: comparing with the stored PC template. For the demo, put the TEMPLATE sheet under the camera and type t first.
+I (299261) pcb_bench: light correction 44 ms (automatic), alignment 2455 ms
+I (299262) pcb_bench: frame threshold 154, 5 dark blobs, 4 square-ish
+I (299262) pcb_bench: corner squares at (300,674) (709,694) (695,288) (324,290); board is 331 camera px wide (0.52 camera px per board px)
+I (299264) pcb_bench: orientation 3 mirrored: 362 of 4096 coarse samples differ from template (next best orientation 1050)
+I (299265) pcb_bench: copper thresholds red 107 green 111 (Otsu on this frame), paper RGB 217/215/212, sharpness 1.2, shift (2,-1), 7.58% of pixels differ from the stored template
+I (300495) pcb_bench: ---- result ----
+I (300496) pcb_bench:     tile  0  short     logit  -7.75  FP       (stored image did NOT fire)
+I (300497) pcb_bench:     tile  0  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (300497) pcb_bench:     tile  0  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (300498) pcb_bench:     tile  1  short     logit  -6.50  FP       (stored image did NOT fire)
+I (300499) pcb_bench:     tile  1  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (300500) pcb_bench:     tile  1  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (300501) pcb_bench:     tile  2  open      logit  -9.75  FP       (stored image did NOT fire)
+I (300502) pcb_bench:     tile  2  short     logit -10.00  FP       (stored image did NOT fire)
+I (300503) pcb_bench:     tile  2  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (300504) pcb_bench:     tile  2  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (300504) pcb_bench:     tile  3  open      logit  -5.50  FP       (stored image did NOT fire)
+I (300505) pcb_bench:     tile  3  short     logit -10.00  FP       (stored image did NOT fire)
+I (300506) pcb_bench:     tile  3  mousebite logit  -5.25  FP       (stored image did NOT fire)
+I (300507) pcb_bench:     tile  3  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (300508) pcb_bench:     tile  3  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (300509) pcb_bench:     tile  3  missing_hole logit  -9.00  FP       (stored image did NOT fire)
+I (300510) pcb_bench:     tile  4  open      logit  -8.00  FP       (stored image did NOT fire)
+I (300511) pcb_bench:     tile  4  short     logit  -6.75  FP       (stored image did NOT fire)
+I (300511) pcb_bench:     tile  4  mousebite logit  -8.00  FP       (stored image did NOT fire)
+I (300512) pcb_bench:     tile  4  spur      logit  -3.50  FP       (stored image did NOT fire)
+I (300513) pcb_bench:     tile  4  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (300514) pcb_bench:     tile  4  missing_hole logit  -9.25  FP       (stored image did NOT fire)
+I (300515) pcb_bench:     tile  5  short     logit  -8.50  FP       (stored image did NOT fire)
+I (300516) pcb_bench:     tile  5  spur      logit  -3.25  FP       (stored image did NOT fire)
+I (300517) pcb_bench:     tile  5  copper    logit  -5.25  FP       (stored image did NOT fire)
+I (300517) pcb_bench:     tile  5  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (300518) pcb_bench:     tile  6  short     logit -11.00  FP       (stored image did NOT fire)
+I (300519) pcb_bench:     tile  6  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (300520) pcb_bench:     tile  6  copper    logit  -7.25  FP       (stored image did NOT fire)
+I (300521) pcb_bench:     tile  7  open      logit  -2.00  FP       (stored image did NOT fire)
+I (300522) pcb_bench:     tile  7  short     logit  -9.50  FP       (stored image did NOT fire)
+I (300523) pcb_bench:     tile  7  mousebite logit  -3.00  FP       (stored image did NOT fire)
+I (300524) pcb_bench:     tile  7  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (300524) pcb_bench:     tile  7  missing_hole logit  -7.75  FP       (stored image did NOT fire)
+I (300525) pcb_bench:     tile  8  open      logit  -8.75  FP       (stored image did NOT fire)
+I (300526) pcb_bench:     tile  8  mousebite logit  -6.50  FP       (stored image did NOT fire)
+I (300527) pcb_bench:     tile  8  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (300528) pcb_bench:     tile  8  missing_hole logit  -9.75  FP       (stored image did NOT fire)
+I (300529) pcb_bench:     tile  9  short     logit -11.00  FP       (stored image did NOT fire)
+I (300530) pcb_bench:     tile  9  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (300530) pcb_bench:     tile 10  short     logit  -8.75  FP       (stored image did NOT fire)
+I (300531) pcb_bench:     tile 10  spur      logit  -4.25  FP       (stored image did NOT fire)
+I (300532) pcb_bench:     tile 10  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (300533) pcb_bench:     tile 11  short     logit -10.75  FP       (stored image did NOT fire)
+I (300534) pcb_bench:     tile 11  spur      logit  -3.75  FP       (stored image did NOT fire)
+I (300535) pcb_bench:     tile 11  copper    logit  -7.00  FP       (stored image did NOT fire)
+I (300536) pcb_bench:     tile 12  open      logit  -4.25  FP       (stored image did NOT fire)
+I (300537) pcb_bench:     tile 12  short     logit -10.25  FP       (stored image did NOT fire)
+I (300537) pcb_bench:     tile 12  mousebite logit  -3.75  FP       (stored image did NOT fire)
+I (300538) pcb_bench:     tile 12  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (300539) pcb_bench:     tile 12  missing_hole logit  -8.25  FP       (stored image did NOT fire)
+I (300540) pcb_bench:     tile 13  open      logit  -7.50  TP     
+I (300541) pcb_bench:     tile 13  mousebite logit  -5.25  FP     
+I (300541) pcb_bench:     tile 13  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (300542) pcb_bench:     tile 13  copper    logit  -9.25  FP     
+I (300543) pcb_bench:     tile 13  missing_hole logit  -8.50  FP     
+I (300543) pcb_bench:     tile 14  short     logit -11.00  FP       (stored image did NOT fire)
+I (300544) pcb_bench:     tile 14  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (300545) pcb_bench:     tile 14  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (300546) pcb_bench:     tile 15  short     logit -10.50  FP       (stored image did NOT fire)
+I (300547) pcb_bench:     tile 15  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (300548) pcb_bench:     tile 15  copper    logit  -7.25  FP       (stored image did NOT fire)
+I (300549) pcb_bench:     tile 16  open      logit  -8.00  FP       (stored image did NOT fire)
+I (300549) pcb_bench:     tile 16  short     logit -10.00  FP       (stored image did NOT fire)
+I (300550) pcb_bench:     tile 16  spur      logit  -3.75  FP       (stored image did NOT fire)
+I (300551) pcb_bench:     tile 16  copper    logit  -7.00  FP       (stored image did NOT fire)
+I (300552) pcb_bench:     tile 17  open      logit  -8.50  FP       (stored image did NOT fire)
+I (300553) pcb_bench:     tile 17  mousebite logit  -8.75  FP       (stored image did NOT fire)
+I (300554) pcb_bench:     tile 18  open      logit  -5.25  FP       (stored image did NOT fire)
+I (300555) pcb_bench:     tile 18  short     logit  -9.50  FP       (stored image did NOT fire)
+I (300556) pcb_bench:     tile 18  mousebite logit  -2.75  FP       (stored image did NOT fire)
+I (300556) pcb_bench:     tile 18  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (300557) pcb_bench:     tile 18  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (300558) pcb_bench:     tile 18  missing_hole logit  -6.50  FP       (stored image did NOT fire)
+I (300559) pcb_bench:     tile 19  open      logit  -9.50  FP       (stored image did NOT fire)
+I (300560) pcb_bench:     tile 19  mousebite logit  -8.25  FP       (stored image did NOT fire)
+I (300561) pcb_bench:     tile 19  missing_hole logit  -9.75  FP       (stored image did NOT fire)
+I (300562) pcb_bench:     tile 20  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (300562) pcb_bench:     tile 22  open      logit  -6.25  FP       (stored image did NOT fire)
+I (300563) pcb_bench:     tile 22  mousebite logit  -4.75  FP       (stored image did NOT fire)
+I (300564) pcb_bench:     tile 22  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (300565) pcb_bench:     tile 22  missing_hole logit  -9.00  FP       (stored image did NOT fire)
+I (300566) pcb_bench:     tile 23  open      logit  -9.25  FP       (stored image did NOT fire)
+I (300567) pcb_bench:     tile 23  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (300568) pcb_bench:     tile 24  open      logit  -7.75  FP       (stored image did NOT fire)
+I (300568) pcb_bench:     tile 24  mousebite logit  -7.75  FP       (stored image did NOT fire)
+I (300569) pcb_bench:     tile 24  missing_hole logit -10.75  FP       (stored image did NOT fire)
+I (300570) pcb_bench: pixels different from the stored image: 30897 (7.54%)
+I (300571) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 86 ign 0, 533 ms
+I (300572) pcb_bench: LIVE   gate ON : ran 24/25 tiles, found 1/1 (0 lost to gate), FP 86, 659 ms
+I (300573) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 3 ign 0
+I (300573) pcb_bench: (tile,class) decisions that changed, live vs stored: 83 of 150
+I (301855) cam_hal: cam init ok
+[monitor] result saved: results\live_capture_20261202_130507.csv  (board 0: live found 1/1, stored 1/1, pixel error 7.54%)
+I (301804) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (301855) s3 ll_cam: DMA Channel=0
+I (301856) sccb-ng: pin_sda 40 pin_scl 39
+I (301856) sccb-ng: sccb_i2c_port=1
+I (301868) ov3640: Mismatch PID=0x3660
+I (301870) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (301871) camera: Detected OV3660 camera
+I (301871) camera: Detected camera at address=0x3c
+I (302177) cam_hal: PSRAM DMA mode disabled
+I (302177) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 153
+I (302178) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (302179) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (302180) cam_hal: cam config ok
+I (302192) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (481980) pcb_bench: live view: 776 frames in 180 s (4.3 per second)
+I (481981) pcb_bench: live view stopped
+(type h and Enter for help)
+I (2055) pcb_bench: starting in 2 s
+I (3055) pcb_bench: starting in 1 s
+I (4084) cam_hal: cam init ok
+I (4083) s3 ll_cam: DMA Channel=0
+I (4084) sccb-ng: pin_sda 40 pin_scl 39
+I (4085) sccb-ng: sccb_i2c_port=1
+I (4097) ov3640: Mismatch PID=0x3660
+I (4099) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (4100) camera: Detected OV3660 camera
+I (4100) camera: Detected camera at address=0x3c
+I (4406) cam_hal: PSRAM DMA mode disabled
+I (4406) s3 ll_cam: node_size: 4000, nodes_per_line: 1, lines_per_node: 5
+I (4407) s3 ll_cam: dma_half_buffer_min:  4000, dma_half_buffer: 16000, lines_per_half_buffer: 20, dma_buffer_size: 32000
+I (4408) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 4000, node_cnt: 8, total_cnt: 30
+I (4409) cam_hal: Allocating 480000 Byte frame buffer in PSRAM
+I (4410) cam_hal: cam config ok
+I (4422) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (4440) pcb_bench: camera: OV3660 (PID 0x3660)
+[monitor] result saved: results\session_20261202_175948.csv
+
+=============================== PCB live test ===============================
+ COLOR mode (PKU): real PCB photos; camera template not captured yet (t)
+ camera: OV3660 (PID 0x3660), SVGA 800x600, automatic light correction
+ boards on the printed sheets (type the number):
+   0  06_open_circuit defective   <-- selected
+   1  06_short_10_064 defective
+   2  06_mouse_bite_0 defective
+   3  06_spur_07_1280 defective
+   4  06_spurious_cop defective
+   5  06_missing_hole defective
+   6  06_short_05_085 defective
+   7  06_open_circuit defective
+   8  06_open_circuit clean (template printed)
+   9  06_short_10_064 clean (template printed)
+ commands (type, then Enter):
+   0-9  select the board that is under the camera
+   t    capture the TEMPLATE sheet of the selected board (do this first)
+   c    capture the TEST sheet and test it against the captured template
+   v    live view on the PC screen; in the view: t = template, c = capture, 0-9 = board, Enter = stop
+   p    save a full-quality preview frame
+   w    record a blank white sheet as the flat field;  x  forget it
+   r    next camera resolution
+   b    run the stored-image benchmark (no camera), current model
+   a    run the stored-image benchmark for ALL 5 models (no camera)
+   m    next model (energy test e uses it; c always runs all of them)
+        > full      gate + defect-aware KD student, input C (our system)
+          hinton_kd gate + Hinton KD student, input C (prior KD)
+          no_kd     gate + student without KD, input C
+          input_b   gate + student without KD, input B (test+template)
+          baseline  naive baseline: test image only (input A), no gate, no KD
+   e    energy test: 30 s running, 30 s idle (read a USB power meter)
+   h    this help
+==============================================================================
+I (12065) s3 ll_cam: DMA Channel=0
+I (12066) cam_hal: cam init ok
+I (12066) sccb-ng: pin_sda 40 pin_scl 39
+I (12066) sccb-ng: sccb_i2c_port=1
+I (12078) ov3640: Mismatch PID=0x3660
+I (12080) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (12081) camera: Detected OV3660 camera
+I (12081) camera: Detected camera at address=0x3c
+I (12387) cam_hal: PSRAM DMA mode disabled
+I (12387) s3 ll_cam: node_size: 3072, nodes_per_line: 1, lines_per_node: 3
+I (12388) s3 ll_cam: dma_half_buffer_min:  3072, dma_half_buffer: 12288, lines_per_half_buffer: 12, dma_buffer_size: 24576
+I (12389) cam_hal: buffer_size: 24576, half_buffer_size: 12288, node_buffer_size: 3072, node_cnt: 8, total_cnt: 64
+I (12390) cam_hal: Allocating 786432 Byte frame buffer in PSRAM
+I (12391) cam_hal: cam config ok
+I (12403) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (12421) pcb_bench: camera resolution now XGA 1024x768
+I (15827) s3 ll_cam: DMA Channel=0
+I (15827) cam_hal: cam init ok
+I (15828) sccb-ng: pin_sda 40 pin_scl 39
+I (15828) sccb-ng: sccb_i2c_port=1
+I (15840) ov3640: Mismatch PID=0x3660
+I (15842) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (15843) camera: Detected OV3660 camera
+I (15843) camera: Detected camera at address=0x3c
+I (16149) cam_hal: PSRAM DMA mode disabled
+I (16149) s3 ll_cam: node_size: 3200, nodes_per_line: 1, lines_per_node: 2
+I (16150) s3 ll_cam: dma_half_buffer_min:  3200, dma_half_buffer: 16000, lines_per_half_buffer: 10, dma_buffer_size: 32000
+I (16151) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 3200, node_cnt: 10, total_cnt: 120
+I (16152) cam_hal: Allocating 1920000 Byte frame buffer in PSRAM
+I (16153) cam_hal: cam config ok
+I (16165) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (16183) pcb_bench: camera resolution now UXGA 1600x1200
+I (22126) pcb_bench: live view at UXGA 1600x1200. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (22178) s3 ll_cam: DMA Channel=0
+I (22178) cam_hal: cam init ok
+I (22179) sccb-ng: pin_sda 40 pin_scl 39
+I (22179) sccb-ng: sccb_i2c_port=1
+I (22191) ov3640: Mismatch PID=0x3660
+I (22193) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (22194) camera: Detected OV3660 camera
+I (22194) camera: Detected camera at address=0x3c
+I (22500) cam_hal: PSRAM DMA mode disabled
+I (22500) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 375
+I (22501) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (22502) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (22502) cam_hal: cam config ok
+I (22515) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+cam_hal: NO-SOI - JPEG start marker missing
+cam_hal: NO-SOI - JPEG start marker missing
+I (202329) pcb_bench: live view: 263 frames in 180 s (1.5 per second)
+I (202330) pcb_bench: live view stopped
+(type h and Enter for help)
+I (210669) pcb_bench: live view at UXGA 1600x1200. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (210720) cam_hal: cam init ok
+I (210720) s3 ll_cam: DMA Channel=0
+I (210721) sccb-ng: pin_sda 40 pin_scl 39
+I (210721) sccb-ng: sccb_i2c_port=1
+I (210733) ov3640: Mismatch PID=0x3660
+I (210735) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (210736) camera: Detected OV3660 camera
+I (210736) camera: Detected camera at address=0x3c
+I (211042) cam_hal: PSRAM DMA mode disabled
+I (211042) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 375
+I (211043) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (211044) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (211044) cam_hal: cam config ok
+I (211057) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (307000) cam_hal: cam init ok
+I (306997) pcb_bench: live view: 134 frames in 96 s (1.4 per second)
+I (306998) pcb_bench: 
+I (306998) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (306999) s3 ll_cam: DMA Channel=0
+I (307000) sccb-ng: pin_sda 40 pin_scl 39
+I (307001) sccb-ng: sccb_i2c_port=1
+I (307012) ov3640: Mismatch PID=0x3660
+I (307014) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (307015) camera: Detected OV3660 camera
+I (307015) camera: Detected camera at address=0x3c
+I (307321) cam_hal: PSRAM DMA mode disabled
+I (307323) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 3200, node_cnt: 10, total_cnt: 240
+I (307324) cam_hal: Allocating 3840000 Byte frame buffer in PSRAM
+I (307321) s3 ll_cam: node_size: 3200, nodes_per_line: 1, lines_per_node: 1
+I (307322) s3 ll_cam: dma_half_buffer_min:  3200, dma_half_buffer: 16000, lines_per_half_buffer:  5, dma_buffer_size: 32000
+I (307325) cam_hal: cam config ok
+I (307337) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+W (311355) cam_hal: Failed to get frame: timeout
+W (315355) cam_hal: Failed to get frame: timeout
+W (319355) cam_hal: Failed to get frame: timeout
+W (323355) cam_hal: Failed to get frame: timeout
+W (327355) cam_hal: Failed to get frame: timeout
+W (331355) cam_hal: Failed to get frame: timeout
+W (335355) cam_hal: Failed to get frame: timeout
+W (339355) cam_hal: Failed to get frame: timeout
+W (343355) cam_hal: Failed to get frame: timeout
+E (343355) camera: no color frame from the camera
+I (343356) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (343406) cam_hal: cam init ok
+I (343406) s3 ll_cam: DMA Channel=0
+I (343407) sccb-ng: pin_sda 40 pin_scl 39
+I (343407) sccb-ng: sccb_i2c_port=1
+I (343419) ov3640: Mismatch PID=0x3660
+I (343421) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (343422) camera: Detected OV3660 camera
+I (343422) camera: Detected camera at address=0x3c
+I (343728) cam_hal: PSRAM DMA mode disabled
+I (343728) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 375
+I (343729) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (343730) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (343730) cam_hal: cam config ok
+I (343743) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (377236) cam_hal: cam init ok
+I (377233) pcb_bench: live view: 56 frames in 34 s (1.7 per second)
+I (377234) pcb_bench: 
+I (377234) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (377235) s3 ll_cam: DMA Channel=0
+I (377236) sccb-ng: pin_sda 40 pin_scl 39
+I (377237) sccb-ng: sccb_i2c_port=1
+I (377248) ov3640: Mismatch PID=0x3660
+I (377250) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (377251) camera: Detected OV3660 camera
+I (377251) camera: Detected camera at address=0x3c
+I (377557) cam_hal: PSRAM DMA mode disabled
+I (377559) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 3200, node_cnt: 10, total_cnt: 240
+I (377560) cam_hal: Allocating 3840000 Byte frame buffer in PSRAM
+I (377557) s3 ll_cam: node_size: 3200, nodes_per_line: 1, lines_per_node: 1
+I (377558) s3 ll_cam: dma_half_buffer_min:  3200, dma_half_buffer: 16000, lines_per_half_buffer:  5, dma_buffer_size: 32000
+I (377561) cam_hal: cam config ok
+I (377573) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+W (381591) cam_hal: Failed to get frame: timeout
+W (385591) cam_hal: Failed to get frame: timeout
+W (389591) cam_hal: Failed to get frame: timeout
+W (393591) cam_hal: Failed to get frame: timeout
+W (397591) cam_hal: Failed to get frame: timeout
+W (401591) cam_hal: Failed to get frame: timeout
+W (405591) cam_hal: Failed to get frame: timeout
+W (409591) cam_hal: Failed to get frame: timeout
+W (413591) cam_hal: Failed to get frame: timeout
+E (413591) camera: no color frame from the camera
+I (413592) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (413643) cam_hal: cam init ok
+I (413643) s3 ll_cam: DMA Channel=0
+I (413644) sccb-ng: pin_sda 40 pin_scl 39
+I (413644) sccb-ng: sccb_i2c_port=1
+I (413656) ov3640: Mismatch PID=0x3660
+I (413658) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (413659) camera: Detected OV3660 camera
+I (413659) camera: Detected camera at address=0x3c
+I (413965) cam_hal: PSRAM DMA mode disabled
+I (413965) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 375
+I (413966) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (413967) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (413967) cam_hal: cam config ok
+I (413980) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional miscam_hal: EV-VSYNC-OVF
+ses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+cam_hal: NO-SOI - JPEG start marker missing - 100 additional misses
+I (490594) pcb_bench: live view: 118 frames in 77 s (1.5 per second)
+I (490595) pcb_bench: 
+I (490595) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (490597) cam_hal: cam init ok
+I (490596) s3 ll_cam: DMA Channel=0
+I (490597) sccb-ng: pin_sda 40 pin_scl 39
+I (490598) sccb-ng: sccb_i2c_port=1
+I (490609) ov3640: Mismatch PID=0x3660
+I (490611) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (490612) camera: Detected OV3660 camera
+I (490612) camera: Detected camera at address=0x3c
+I (490918) cam_hal: PSRAM DMA mode disabled
+I (490920) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 3200, node_cnt: 10, total_cnt: 240
+I (490921) cam_hal: Allocating 3840000 Byte frame buffer in PSRAM
+I (490922) cam_hal: cam config ok
+I (490918) s3 ll_cam: node_size: 3200, nodes_per_line: 1, lines_per_node: 1
+I (490919) s3 ll_cam: dma_half_buffer_min:  3200, dma_half_buffer: 16000, lines_per_half_buffer:  5, dma_buffer_size: 32000
+I (490934) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+W (494952) cam_hal: Failed to get frame: timeout
+W (498952) cam_hal: Failed to get frame: timeout
+W (502952) cam_hal: Failed to get frame: timeout
+W (506952) cam_hal: Failed to get frame: timeout
+W (510952) cam_hal: Failed to get frame: timeout
+W (514952) cam_hal: Failed to get frame: timeout
+W (518952) cam_hal: Failed to get frame: timeout
+W (522952) cam_hal: Failed to get frame: timeout
+W (526952) cam_hal: Failed to get frame: timeout
+E (526952) camera: no color frame from the camera
+I (526953) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (527004) cam_hal: cam init ok
+I (527004) s3 ll_cam: DMA Channel=0
+I (527005) sccb-ng: pin_sda 40 pin_scl 39
+I (527005) sccb-ng: sccb_i2c_port=1
+I (527017) ov3640: Mismatch PID=0x3660
+I (527019) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (527020) camera: Detected OV3660 camera
+I (527020) camera: Detected camera at address=0x3c
+I (527326) cam_hal: PSRAM DMA mode disabled
+I (527326) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 375
+I (527327) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (527328) cam_hal: Allocating 384000 Byte frame buffer in PSRAM
+I (527328) cam_hal: cam config ok
+I (527341) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (570524) pcb_bench: live view: 62 frames in 44 s (1.4 per second)
+I (570525) pcb_bench: live view stopped
+(type h and Enter for help)
+I (572290) cam_hal: cam init ok
+I (572289) s3 ll_cam: DMA Channel=0
+I (572290) sccb-ng: pin_sda 40 pin_scl 39
+I (572291) sccb-ng: sccb_i2c_port=1
+I (572302) ov3640: Mismatch PID=0x3660
+I (572304) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (572305) camera: Detected OV3660 camera
+I (572305) camera: Detected camera at address=0x3c
+I (572611) cam_hal: PSRAM DMA mode disabled
+I (572613) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 4000, node_cnt: 8, total_cnt: 30
+I (572614) cam_hal: Allocating 480000 Byte frame buffer in PSRAM
+I (572615) cam_hal: cam config ok
+I (572611) s3 ll_cam: node_size: 4000, nodes_per_line: 1, lines_per_node: 5
+I (572612) s3 ll_cam: dma_half_buffer_min:  4000, dma_half_buffer: 16000, lines_per_half_buffer: 20, dma_buffer_size: 32000
+I (572627) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (572645) pcb_bench: camera resolution now SVGA 800x600
+I (578305) pcb_bench: live view at SVGA 800x600. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (578356) cam_hal: cam init ok
+I (578356) s3 ll_cam: DMA Channel=0
+I (578357) sccb-ng: pin_sda 40 pin_scl 39
+I (578357) sccb-ng: sccb_i2c_port=1
+I (578369) ov3640: Mismatch PID=0x3660
+I (578371) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (578372) camera: Detected OV3660 camera
+I (578372) camera: Detected camera at address=0x3c
+I (578678) cam_hal: PSRAM DMA mode disabled
+I (578678) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 93
+I (578679) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (578680) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (578680) cam_hal: cam config ok
+I (578693) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+cam_hal: FB-OVF
+I (626568) cam_hal: cam init ok
+I (626565) pcb_bench: live view: 251 frames in 48 s (5.2 per second)
+I (626566) pcb_bench: 
+I (626566) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (626567) s3 ll_cam: DMA Channel=0
+I (626568) sccb-ng: pin_sda 40 pin_scl 39
+I (626569) sccb-ng: sccb_i2c_port=1
+I (626580) ov3640: Mismatch PID=0x3660
+I (626582) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (626583) camera: Detected OV3660 camera
+I (626583) camera: Detected camera at address=0x3c
+I (626889) cam_hal: PSRAM DMA mode disabled
+I (626889) s3 ll_cam: node_size: 3200, nodes_per_line: 1, lines_per_node: 2
+I (626890) s3 ll_cam: dma_half_buffer_min:  3200, dma_half_buffer: 16000, lines_per_half_buffer: 10, dma_buffer_size: 32000
+I (626891) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 3200, node_cnt: 10, total_cnt: 60
+I (626892) cam_hal: Allocating 960000 Byte frame buffer in PSRAM
+I (626893) cam_hal: cam config ok
+I (626905) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (630765) pcb_bench: captured 800x600 color in 4198 ms
+W (630867) pcb_bench: no camera template for board 0 yet: comparing with the stored PC template. For the demo, put the TEMPLATE sheet under the camera and type t first.
+I (633374) pcb_bench: light correction 101 ms (automatic), alignment 2474 ms
+I (633375) pcb_bench: frame threshold 149, 19 dark blobs, 4 square-ish
+I (633375) pcb_bench: corner squares at (113,524) (627,507) (567,33) (134,69); board is 396 camera px wide (0.62 camera px per board px)
+I (633377) pcb_bench: orientation 3 mirrored: 536 of 4096 coarse samples differ from template (next best orientation 1040)
+I (633378) pcb_bench: copper thresholds red 99 green 99 (Otsu on this frame), paper RGB 212/212/205, sharpness 1.6, shift (2,0), 13.90% of pixels differ from the stored template
+I (633945) pcb_bench: ---- result (full) ----
+I (633946) pcb_bench:     tile  0  short     logit  -9.75  FP       (stored image did NOT fire)
+I (633947) pcb_bench:     tile  0  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (633948) pcb_bench:     tile  0  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (633949) pcb_bench:     tile  1  short     logit -10.50  FP       (stored image did NOT fire)
+I (633950) pcb_bench:     tile  1  spur      logit  -4.00  FP       (stored image did NOT fire)
+I (633951) pcb_bench:     tile  1  copper    logit  -5.50  FP       (stored image did NOT fire)
+I (633951) pcb_bench:     tile  2  open      logit  -9.25  FP       (stored image did NOT fire)
+I (633952) pcb_bench:     tile  2  short     logit  -8.50  FP       (stored image did NOT fire)
+I (633953) pcb_bench:     tile  2  spur      logit  -4.25  FP       (stored image did NOT fire)
+I (633954) pcb_bench:     tile  2  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (633955) pcb_bench:     tile  3  short     logit  -9.50  FP       (stored image did NOT fire)
+I (633956) pcb_bench:     tile  3  spur      logit  -2.00  FP       (stored image did NOT fire)
+I (633957) pcb_bench:     tile  3  copper    logit  -3.75  FP       (stored image did NOT fire)
+I (633957) pcb_bench:     tile  4  open      logit  -8.75  FP       (stored image did NOT fire)
+I (633958) pcb_bench:     tile  4  short     logit  -7.25  FP       (stored image did NOT fire)
+I (633959) pcb_bench:     tile  4  spur      logit  +0.00  FP       (stored image did NOT fire)
+I (633960) pcb_bench:     tile  4  copper    logit  -5.50  FP       (stored image did NOT fire)
+I (633961) pcb_bench:     tile  4  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (633962) pcb_bench:     tile  5  short     logit  -9.75  FP       (stored image did NOT fire)
+I (633963) pcb_bench:     tile  5  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (633963) pcb_bench:     tile  5  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (633964) pcb_bench:     tile  6  short     logit  -8.00  FP       (stored image did NOT fire)
+I (633965) pcb_bench:     tile  6  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (633966) pcb_bench:     tile  6  copper    logit  -3.75  FP       (stored image did NOT fire)
+I (633967) pcb_bench:     tile  6  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (633968) pcb_bench:     tile  7  short     logit  -8.00  FP       (stored image did NOT fire)
+I (633969) pcb_bench:     tile  7  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (633969) pcb_bench:     tile  7  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (633970) pcb_bench:     tile  7  missing_hole logit  -9.75  FP       (stored image did NOT fire)
+I (633971) pcb_bench:     tile  8  short     logit  -8.75  FP       (stored image did NOT fire)
+I (633972) pcb_bench:     tile  8  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (633973) pcb_bench:     tile  8  copper    logit  -2.75  FP       (stored image did NOT fire)
+I (633974) pcb_bench:     tile  8  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (633975) pcb_bench:     tile  9  short     logit -10.00  FP       (stored image did NOT fire)
+I (633976) pcb_bench:     tile  9  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (633976) pcb_bench:     tile  9  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (633977) pcb_bench:     tile 10  short     logit  -9.75  FP       (stored image did NOT fire)
+I (633978) pcb_bench:     tile 10  spur      logit  -4.75  FP       (stored image did NOT fire)
+I (633979) pcb_bench:     tile 10  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (633980) pcb_bench:     tile 11  short     logit -10.25  FP       (stored image did NOT fire)
+I (633981) pcb_bench:     tile 11  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (633982) pcb_bench:     tile 11  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (633982) pcb_bench:     tile 12  short     logit  -9.75  FP       (stored image did NOT fire)
+I (633983) pcb_bench:     tile 12  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (633984) pcb_bench:     tile 12  copper    logit  -4.50  FP       (stored image did NOT fire)
+I (633985) pcb_bench:     tile 13  short     logit -10.00  FP       (stored image did NOT fire)
+I (633986) pcb_bench:     tile 13  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (633987) pcb_bench:     tile 13  copper    logit  -3.25  FP     
+W (633987) pcb_bench:     tile 13  open      logit -12.50  stored image fired, live did not
+W (633988) pcb_bench:     tile 13  mousebite logit -12.25  stored image fired, live did not
+W (633989) pcb_bench:     tile 13  missing_hole logit -12.25  stored image fired, live did not
+I (633990) pcb_bench:     tile 14  short     logit  -9.25  FP       (stored image did NOT fire)
+I (633991) pcb_bench:     tile 14  spur      logit  -3.00  FP       (stored image did NOT fire)
+I (633992) pcb_bench:     tile 14  copper    logit  -5.25  FP       (stored image did NOT fire)
+I (633992) pcb_bench:     tile 15  short     logit -10.25  FP       (stored image did NOT fire)
+I (633993) pcb_bench:     tile 15  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (633994) pcb_bench:     tile 15  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (633995) pcb_bench:     tile 16  short     logit  -8.75  FP       (stored image did NOT fire)
+I (633996) pcb_bench:     tile 16  spur      logit  -4.75  FP       (stored image did NOT fire)
+I (633997) pcb_bench:     tile 16  copper    logit  -5.50  FP       (stored image did NOT fire)
+I (633997) pcb_bench:     tile 17  short     logit  -9.25  FP       (stored image did NOT fire)
+I (633998) pcb_bench:     tile 17  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (633999) pcb_bench:     tile 17  copper    logit  -5.25  FP       (stored image did NOT fire)
+I (634000) pcb_bench:     tile 18  short     logit -10.00  FP       (stored image did NOT fire)
+I (634001) pcb_bench:     tile 18  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (634002) pcb_bench:     tile 18  copper    logit  -4.00  FP       (stored image did NOT fire)
+I (634003) pcb_bench:     tile 19  open      logit  -5.75  FP       (stored image did NOT fire)
+I (634003) pcb_bench:     tile 19  mousebite logit  -3.75  FP       (stored image did NOT fire)
+I (634004) pcb_bench:     tile 19  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (634005) pcb_bench:     tile 19  missing_hole logit  -6.00  FP       (stored image did NOT fire)
+I (634006) pcb_bench:     tile 20  short     logit -11.00  FP       (stored image did NOT fire)
+I (634007) pcb_bench:     tile 20  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (634008) pcb_bench:     tile 20  copper    logit  -7.25  FP       (stored image did NOT fire)
+I (634009) pcb_bench:     tile 21  short     logit -10.50  FP       (stored image did NOT fire)
+I (634009) pcb_bench:     tile 21  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (634010) pcb_bench:     tile 22  short     logit -10.00  FP       (stored image did NOT fire)
+I (634011) pcb_bench:     tile 22  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (634012) pcb_bench:     tile 22  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (634013) pcb_bench:     tile 23  short     logit -11.25  FP       (stored image did NOT fire)
+I (634014) pcb_bench:     tile 23  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (634015) pcb_bench:     tile 23  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (634015) pcb_bench:     tile 24  open      logit  -7.25  FP       (stored image did NOT fire)
+I (634016) pcb_bench:     tile 24  short     logit -10.50  FP       (stored image did NOT fire)
+I (634017) pcb_bench:     tile 24  mousebite logit  -6.50  FP       (stored image did NOT fire)
+I (634018) pcb_bench:     tile 24  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (634019) pcb_bench:     tile 24  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (634020) pcb_bench:     tile 24  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (634021) pcb_bench:     MISSED  open      (qualifying tile mask 0x0002000)
+I (639439) pcb_bench: pixels different from the stored image: 56919 (13.90%)
+I (643301) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (643302) pcb_bench: full      |         0/1   84 |               25   0/1   84 |         1/1    3 | 531/688
+I (643303) pcb_bench: hinton_kd |         0/1   30 |               25   0/1   30 |         1/1    2 | 531/688
+I (643304) pcb_bench: no_kd     |         0/1   13 |               25   0/1   13 |         1/1    2 | 531/688
+I (643305) pcb_bench: input_b   |         0/1   43 |               25   0/1   43 |         1/1    4 | 522/679
+I (643306) pcb_bench: baseline  |         0/1    0 |               25   0/1    0 |         0/1    0 | 406/561
+I (643307) pcb_bench: LIVE   gate OFF: found 0/1 defects, TP 0 FP 84 ign 0, 531 ms
+I (643308) pcb_bench: LIVE   gate ON : ran 25/25 tiles, found 0/1 (0 lost to gate), FP 84, 688 ms
+I (643309) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 3 ign 0
+I (643309) pcb_bench: (tile,class) decisions that changed, live vs stored: 86 of 150
+[monitor] result saved: results\live_capture_20261202_181027.csv  (board 0: live found 0/1, stored 1/1, pixel error 13.90%)
+[monitor] result saved: results\live_capture_20261202_181027.csv  (board 0: live found 0/1, stored 1/1, pixel error 13.90%)
+[monitor] result saved: results\live_capture_20261202_181027.csv  (board 0: live found 0/1, stored 1/1, pixel error 13.90%)
+[monitor] result saved: results\live_capture_20261202_181027.csv  (board 0: live found 0/1, stored 1/1, pixel error 13.90%)
+[monitor] result saved: results\live_capture_20261202_181027.csv  (board 0: live found 0/1, stored 0/1, pixel error 13.90%)
+I (643355) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (643406) cam_hal: cam init ok
+I (643406) s3 ll_cam: DMA Channel=0
+I (643407) sccb-ng: pin_sda 40 pin_scl 39
+I (643407) sccb-ng: sccb_i2c_port=1
+I (643419) ov3640: Mismatch PID=0x3660
+I (643421) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (643422) camera: Detected OV3660 camera
+I (643422) camera: Detected camera at address=0x3c
+I (643728) cam_hal: PSRAM DMA mode disabled
+I (643728) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 93
+I (643729) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (643730) cam_hal: Allocating 96000 Byte frame buffer in PSRAM
+I (643730) cam_hal: cam config ok
+I (643743) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (683069) pcb_bench: live view: 224 frames in 40 s (5.6 per second)
+I (683070) pcb_bench: live view stopped
+(type h and Enter for help)
+I (685069) cam_hal: cam init ok
+I (685069) s3 ll_cam: DMA Channel=0
+I (685070) sccb-ng: pin_sda 40 pin_scl 39
+I (685070) sccb-ng: sccb_i2c_port=1
+I (685082) ov3640: Mismatch PID=0x3660
+I (685084) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (685085) camera: Detected OV3660 camera
+I (685085) camera: Detected camera at address=0x3c
+I (685391) cam_hal: PSRAM DMA mode disabled
+I (685393) cam_hal: buffer_size: 24576, half_buffer_size: 12288, node_buffer_size: 3072, node_cnt: 8, total_cnt: 64
+I (685394) cam_hal: Allocating 786432 Byte frame buffer in PSRAM
+I (685395) cam_hal: cam config ok
+I (685391) s3 ll_cam: node_size: 3072, nodes_per_line: 1, lines_per_node: 3
+I (685392) s3 ll_cam: dma_half_buffer_min:  3072, dma_half_buffer: 12288, lines_per_half_buffer: 12, dma_buffer_size: 24576
+I (685407) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (685425) pcb_bench: camera resolution now XGA 1024x768
+I (690579) pcb_bench: live view at XGA 1024x768. In the view: c = capture and test, 0-9 = pick the board, Enter or q = stop (stops by itself after 3 min)
+I (690630) cam_hal: cam init ok
+I (690630) s3 ll_cam: DMA Channel=0
+I (690631) sccb-ng: pin_sda 40 pin_scl 39
+I (690631) sccb-ng: sccb_i2c_port=1
+I (690643) ov3640: Mismatch PID=0x3660
+I (690645) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (690646) camera: Detected OV3660 camera
+I (690646) camera: Detected camera at address=0x3c
+I (690952) cam_hal: PSRAM DMA mode disabled
+I (690952) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 153
+I (690953) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (690954) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (690954) cam_hal: cam config ok
+I (690967) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (733890) cam_hal: cam init ok
+I (733887) pcb_bench: live view: 163 frames in 43 s (3.8 per second)
+I (733888) pcb_bench: 
+I (733888) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (733889) s3 ll_cam: DMA Channel=0
+I (733890) sccb-ng: pin_sda 40 pin_scl 39
+I (733891) sccb-ng: sccb_i2c_port=1
+I (733902) ov3640: Mismatch PID=0x3660
+I (733904) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (733905) camera: Detected OV3660 camera
+I (733905) camera: Detected camera at address=0x3c
+I (734211) cam_hal: PSRAM DMA mode disabled
+I (734213) cam_hal: buffer_size: 32768, half_buffer_size: 16384, node_buffer_size: 2048, node_cnt: 16, total_cnt: 96
+I (734214) cam_hal: Allocating 1572864 Byte frame buffer in PSRAM
+I (734215) cam_hal: cam config ok
+I (734211) s3 ll_cam: node_size: 2048, nodes_per_line: 1, lines_per_node: 1
+I (734212) s3 ll_cam: dma_half_buffer_min:  2048, dma_half_buffer: 16384, lines_per_half_buffer:  8, dma_buffer_size: 32768
+I (734227) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (738103) pcb_bench: captured 1024x768 color in 4213 ms
+W (738149) pcb_bench: no camera template for board 0 yet: comparing with the stored PC template. For the demo, put the TEMPLATE sheet under the camera and type t first.
+I (740643) pcb_bench: light correction 44 ms (automatic), alignment 2462 ms
+I (740644) pcb_bench: frame threshold 147, 7 dark blobs, 4 square-ish
+I (740644) pcb_bench: corner squares at (162,656) (825,665) (769,50) (210,74); board is 510 camera px wide (0.80 camera px per board px)
+I (740646) pcb_bench: orientation 3 mirrored: 466 of 4096 coarse samples differ from template (next best orientation 1102)
+I (740647) pcb_bench: copper thresholds red 99 green 95 (Otsu on this frame), paper RGB 211/206/204, sharpness 1.8, shift (2,1), 10.98% of pixels differ from the stored template
+I (741213) pcb_bench: ---- result (full) ----
+I (741214) pcb_bench:     tile  0  open      logit  -9.00  FP       (stored image did NOT fire)
+I (741215) pcb_bench:     tile  0  short     logit  -8.00  FP       (stored image did NOT fire)
+I (741216) pcb_bench:     tile  0  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (741217) pcb_bench:     tile  0  copper    logit  -7.00  FP       (stored image did NOT fire)
+I (741217) pcb_bench:     tile  0  missing_hole logit  -9.25  FP       (stored image did NOT fire)
+I (741218) pcb_bench:     tile  1  open      logit  -9.50  FP       (stored image did NOT fire)
+I (741219) pcb_bench:     tile  1  short     logit -10.50  FP       (stored image did NOT fire)
+I (741220) pcb_bench:     tile  1  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (741221) pcb_bench:     tile  1  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (741222) pcb_bench:     tile  2  open      logit  -9.75  FP       (stored image did NOT fire)
+I (741223) pcb_bench:     tile  2  short     logit -10.00  FP       (stored image did NOT fire)
+I (741224) pcb_bench:     tile  2  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (741224) pcb_bench:     tile  2  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (741225) pcb_bench:     tile  3  short     logit  -9.25  FP       (stored image did NOT fire)
+I (741226) pcb_bench:     tile  3  spur      logit  -2.00  FP       (stored image did NOT fire)
+I (741227) pcb_bench:     tile  3  copper    logit  -3.25  FP       (stored image did NOT fire)
+I (741228) pcb_bench:     tile  4  short     logit -10.25  FP       (stored image did NOT fire)
+I (741229) pcb_bench:     tile  4  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (741230) pcb_bench:     tile  4  copper    logit  -4.50  FP       (stored image did NOT fire)
+I (741230) pcb_bench:     tile  5  short     logit  -9.00  FP       (stored image did NOT fire)
+I (741231) pcb_bench:     tile  5  spur      logit  -4.25  FP       (stored image did NOT fire)
+I (741232) pcb_bench:     tile  5  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (741233) pcb_bench:     tile  6  short     logit  -9.00  FP       (stored image did NOT fire)
+I (741234) pcb_bench:     tile  6  spur      logit  -3.25  FP       (stored image did NOT fire)
+I (741235) pcb_bench:     tile  6  copper    logit  -5.00  FP       (stored image did NOT fire)
+I (741236) pcb_bench:     tile  7  open      logit  -9.50  FP       (stored image did NOT fire)
+I (741236) pcb_bench:     tile  7  short     logit -10.00  FP       (stored image did NOT fire)
+I (741237) pcb_bench:     tile  7  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (741238) pcb_bench:     tile  7  copper    logit  -7.00  FP       (stored image did NOT fire)
+I (741239) pcb_bench:     tile  8  short     logit  -9.25  FP       (stored image did NOT fire)
+I (741240) pcb_bench:     tile  8  spur      logit  +0.25  FP       (stored image did NOT fire)
+I (741241) pcb_bench:     tile  8  copper    logit  -3.75  FP       (stored image did NOT fire)
+I (741242) pcb_bench:     tile  8  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (741242) pcb_bench:     tile  9  short     logit -10.25  FP       (stored image did NOT fire)
+I (741243) pcb_bench:     tile  9  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (741244) pcb_bench:     tile  9  copper    logit  -5.50  FP       (stored image did NOT fire)
+I (741245) pcb_bench:     tile 10  short     logit  -8.75  FP       (stored image did NOT fire)
+I (741246) pcb_bench:     tile 10  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (741247) pcb_bench:     tile 10  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (741248) pcb_bench:     tile 11  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (741248) pcb_bench:     tile 11  copper    logit  -3.50  FP       (stored image did NOT fire)
+I (741249) pcb_bench:     tile 12  short     logit -10.00  FP       (stored image did NOT fire)
+I (741250) pcb_bench:     tile 12  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (741251) pcb_bench:     tile 12  copper    logit  -4.25  FP       (stored image did NOT fire)
+I (741252) pcb_bench:     tile 13  open      logit  -4.00  TP     
+I (741252) pcb_bench:     tile 13  short     logit  -8.50  FP       (stored image did NOT fire)
+I (741253) pcb_bench:     tile 13  mousebite logit  -3.75  FP     
+I (741254) pcb_bench:     tile 13  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (741255) pcb_bench:     tile 13  copper    logit  -6.50  FP     
+I (741255) pcb_bench:     tile 13  missing_hole logit  -7.25  FP     
+I (741256) pcb_bench:     tile 14  short     logit  -8.25  FP       (stored image did NOT fire)
+I (741257) pcb_bench:     tile 14  spur      logit  -0.75  FP       (stored image did NOT fire)
+I (741258) pcb_bench:     tile 14  copper    logit  -3.25  FP       (stored image did NOT fire)
+I (741259) pcb_bench:     tile 15  short     logit -10.50  FP       (stored image did NOT fire)
+I (741259) pcb_bench:     tile 15  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (741260) pcb_bench:     tile 15  copper    logit  -6.75  FP       (stored image did NOT fire)
+I (741261) pcb_bench:     tile 16  short     logit -11.00  FP       (stored image did NOT fire)
+I (741262) pcb_bench:     tile 16  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (741263) pcb_bench:     tile 16  copper    logit  -4.25  FP       (stored image did NOT fire)
+I (741264) pcb_bench:     tile 17  short     logit  -9.25  FP       (stored image did NOT fire)
+I (741265) pcb_bench:     tile 17  spur      logit  -4.25  FP       (stored image did NOT fire)
+I (741265) pcb_bench:     tile 17  copper    logit  -4.00  FP       (stored image did NOT fire)
+I (741266) pcb_bench:     tile 18  open      logit  -5.75  FP       (stored image did NOT fire)
+I (741267) pcb_bench:     tile 18  short     logit -11.00  FP       (stored image did NOT fire)
+I (741268) pcb_bench:     tile 18  mousebite logit  -3.00  FP       (stored image did NOT fire)
+I (741269) pcb_bench:     tile 18  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (741270) pcb_bench:     tile 18  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (741271) pcb_bench:     tile 18  missing_hole logit  -6.25  FP       (stored image did NOT fire)
+I (741271) pcb_bench:     tile 19  open      logit  -6.75  FP       (stored image did NOT fire)
+I (741272) pcb_bench:     tile 19  short     logit  -8.00  FP       (stored image did NOT fire)
+I (741273) pcb_bench:     tile 19  mousebite logit  -6.75  FP       (stored image did NOT fire)
+I (741274) pcb_bench:     tile 19  spur      logit  -3.50  FP       (stored image did NOT fire)
+I (741275) pcb_bench:     tile 19  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (741276) pcb_bench:     tile 19  missing_hole logit  -8.50  FP       (stored image did NOT fire)
+I (741277) pcb_bench:     tile 20  short     logit -11.00  FP       (stored image did NOT fire)
+I (741277) pcb_bench:     tile 20  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (741278) pcb_bench:     tile 21  short     logit -10.50  FP       (stored image did NOT fire)
+I (741279) pcb_bench:     tile 21  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (741280) pcb_bench:     tile 22  open      logit  -6.75  FP       (stored image did NOT fire)
+I (741281) pcb_bench:     tile 22  short     logit  -8.75  FP       (stored image did NOT fire)
+I (741282) pcb_bench:     tile 22  mousebite logit  -6.75  FP       (stored image did NOT fire)
+I (741283) pcb_bench:     tile 22  spur      logit  -4.75  FP       (stored image did NOT fire)
+I (741283) pcb_bench:     tile 22  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (741284) pcb_bench:     tile 22  missing_hole logit  -7.75  FP       (stored image did NOT fire)
+I (741285) pcb_bench:     tile 23  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (741286) pcb_bench:     tile 24  open      logit  -8.00  FP       (stored image did NOT fire)
+I (741287) pcb_bench:     tile 24  short     logit -10.75  FP       (stored image did NOT fire)
+I (741288) pcb_bench:     tile 24  mousebite logit  -7.00  FP       (stored image did NOT fire)
+I (741289) pcb_bench:     tile 24  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (741289) pcb_bench:     tile 24  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (741290) pcb_bench:     tile 24  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (746674) pcb_bench: pixels different from the stored image: 44965 (10.98%)
+I (750536) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (750537) pcb_bench: full      |         1/1   90 |               25   1/1   90 |         1/1    3 | 530/681
+I (750538) pcb_bench: hinton_kd |         1/1   33 |               25   1/1   33 |         1/1    2 | 531/681
+I (750539) pcb_bench: no_kd     |         1/1   17 |               25   1/1   17 |         1/1    2 | 531/681
+I (750540) pcb_bench: input_b   |         1/1   67 |               25   1/1   67 |         1/1    4 | 522/672
+I (750541) pcb_bench: baseline  |         0/1    0 |               25   0/1    0 |         0/1    0 | 406/554
+I (750542) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 90 ign 0, 530 ms
+I (750543) pcb_bench: LIVE   gate ON : ran 25/25 tiles, found 1/1 (0 lost to gate), FP 90, 681 ms
+I (750544) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 3 ign 0
+I (750544) pcb_bench: (tile,class) decisions that changed, live vs stored: 87 of 150
+[monitor] result saved: results\live_capture_20261202_181214.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.98%)
+[monitor] result saved: results\live_capture_20261202_181214.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.98%)
+[monitor] result saved: results\live_capture_20261202_181214.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.98%)
+[monitor] result saved: results\live_capture_20261202_181214.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.98%)
+[monitor] result saved: results\live_capture_20261202_181214.csv  (board 0: live found 0/1, stored 0/1, pixel error 10.98%)
+I (750592) pcb_bench: back to the live view (c = capture again, Enter = stop)
+I (750642) cam_hal: cam init ok
+I (750642) s3 ll_cam: DMA Channel=0
+I (750643) sccb-ng: pin_sda 40 pin_scl 39
+I (750643) sccb-ng: sccb_i2c_port=1
+I (750655) ov3640: Mismatch PID=0x3660
+I (750657) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (750658) camera: Detected OV3660 camera
+I (750658) camera: Detected camera at address=0x3c
+I (750964) cam_hal: PSRAM DMA mode disabled
+I (750964) cam_hal: buffer_size: 16384, half_buffer_size: 1024, node_buffer_size: 1024, node_cnt: 16, total_cnt: 153
+I (750965) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (750966) cam_hal: Allocating 157286 Byte frame buffer in PSRAM
+I (750966) cam_hal: cam config ok
+I (750979) ov3660: Calculated VCO: 200000000 Hz, PLLCLK: 200000000 Hz, SYSCLK: 50000000 Hz, PCLK: 10000000 Hz
+I (790719) pcb_bench: live view: 158 frames in 40 s (3.9 per second)
+I (790720) pcb_bench: live view stopped
+(type h and Enter for help)
+I (2157) pcb_bench: starting in 2 s
+I (3157) pcb_bench: starting in 1 s
+I (4186) cam_hal: cam init ok
+I (4186) s3 ll_cam: DMA Channel=0
+I (4187) sccb-ng: pin_sda 40 pin_scl 39
+I (4187) sccb-ng: sccb_i2c_port=1
+I (4199) ov3640: Mismatch PID=0x3660
+I (4201) camera: Camera PID=0x3660 VER=0x00 MIDL=0x00 MIDH=0x00
+I (4202) camera: Detected OV3660 camera
+I (4202) camera: Detected camera at address=0x3c
+I (4508) cam_hal: PSRAM DMA mode disabled
+I (4508) s3 ll_cam: node_size: 4000, nodes_per_line: 1, lines_per_node: 5
+I (4509) s3 ll_cam: dma_half_buffer_min:  4000, dma_half_buffer: 16000, lines_per_half_buffer: 20, dma_buffer_size: 32000
+I (4510) cam_hal: buffer_size: 32000, half_buffer_size: 16000, node_buffer_size: 4000, node_cnt: 8, total_cnt: 30
+I (4511) cam_hal: Allocating 480000 Byte frame buffer in PSRAM
+I (4512) cam_hal: cam config ok
+I (4524) ov3660: Calculated VCO: 80000000 Hz, PLLCLK: 40000000 Hz, SYSCLK: 10000000 Hz, PCLK: 10000000 Hz
+I (4542) pcb_bench: camera: OV3660 (PID 0x3660)
+I (4549) pp: pp rom version: e7ae62f
+I (4550) net80211: net80211 rom version: e7ae62f
+I (4553) wifi:wifi driver task: 3fcd1950, prio:23, stack:6656, core=0
+I (4556) wifi:wifi firmware version: bea31f3
+I (4557) wifi:wifi certification version: v7.0
+I (4557) wifi:config NVS flash: enabled
+I (4558) wifi:config nano formatting: disabled
+I (4558) wifi:Init data frame dynamic rx buffer num: 32
+I (4559) wifi:Init static rx mgmt buffer num: 5
+I (4559) wifi:Init management short buffer num: 32
+I (4560) wifi:Init static tx buffer num: 16
+I (4561) wifi:Init tx cache buffer num: 32
+I (4561) wifi:Init static tx FG buffer num: 2
+I (4562) wifi:Init static rx buffer size: 1600
+I (4562) wifi:Init static rx buffer num: 10
+I (4563) wifi:Init dynamic rx buffer num: 32
+I (4564) wifi_init: rx ba win: 6
+I (4564) wifi_init: accept mbox: 6
+I (4565) wifi_init: tcpip mbox: 32
+I (4565) wifi_init: udp mbox: 6
+I (4565) wifi_init: tcp mbox: 6
+I (4566) wifi_init: tcp tx win: 5760
+I (4566) wifi_init: tcp rx win: 5760
+I (4566) wifi_init: tcp mss: 1440
+I (4567) wifi_init: WiFi/LWIP prefer SPIRAM
+I (4567) wifi_init: WiFi IRAM OP enabled
+I (4567) wifi_init: WiFi RX IRAM OP enabled
+I (4649) phy_init: phy_version 701,f4f1da3a,Mar  3 2025,15:50:10
+W (4650) phy_init: failed to load RF calibration data (0x1102), falling back to full calibration
+I (4678) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(2)
+I (4687) wifi:mode : softAP (e0:72:a1:fb:6e:05)
+I (4691) wifi:Total power save buffer number: 8
+I (4692) wifi:Init max length of beacon: 752/752
+I (4693) wifi:Init max length of beacon: 752/752
+I (4694) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (4697) phone: phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+[monitor] result saved: results\session_20261203_170354.csv
+
+=============================== PCB live test ===============================
+ COLOR mode (PKU): real PCB photos; camera template not captured yet (t)
+ camera: OV3660 (PID 0x3660), SVGA 800x600, automatic light correction
+ boards on the printed sheets (type the number):
+   0  06_open_circuit defective   <-- selected
+   1  06_short_10_064 defective
+   2  06_mouse_bite_0 defective
+   3  06_spur_07_1280 defective
+   4  06_spurious_cop defective
+   5  06_missing_hole defective
+   6  06_short_05_085 defective
+   7  06_open_circuit defective
+   8  06_open_circuit clean (template printed)
+   9  06_short_10_064 clean (template printed)
+ commands (type, then Enter):
+   0-9  select the board that is under the camera
+   t    capture the TEMPLATE sheet of the selected board (do this first)
+   c    capture the TEST sheet and test it against the captured template
+   v    live view on the PC screen; in the view: t = template, c = capture, 0-9 = board, Enter = stop
+   p    save a full-quality preview frame
+   w    record a blank white sheet as the flat field;  x  forget it
+   r    next camera resolution
+   b    run the stored-image benchmark (no camera), current model
+   a    run the stored-image benchmark for ALL 5 models (no camera)
+   m    next model (energy test e uses it; c always runs all of them)
+        > full      gate + defect-aware KD student, input C (our system)
+          hinton_kd gate + Hinton KD student, input C (prior KD)
+          no_kd     gate + student without KD, input C
+          input_b   gate + student without KD, input B (test+template)
+          baseline  naive baseline: test image only (input A), no gate, no KD
+   e    energy test: 30 s running, 30 s idle (read a USB power meter)
+   phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+   h    this help
+==============================================================================
+I (61857) wifi:new:<6,0>, old:<6,1>, ap:<6,0>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (61859) wifi:station: aa:97:72:4c:18:33 join, AID=1, bgn, 20
+I (63088) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (64908) wifi:<ba-add>idx:2 (ifx:1, aa:97:72:4c:18:33), tid:0, ssn:2013, winSize:64
+(type h and Enter for help)
+W (82490) httpd_uri: httpd_uri: URI '/favicon.ico' not found
+W (82491) httpd_txrx: httpd_resp_send_err: 404 Not Found - Nothing matches the given URI
+(type h and Enter for help)
+W (147482) httpd_txrx: httpd_sock_err: error in recv : 11
+W (162482) httpd_txrx: httpd_sock_err: error in recv : 11
+W (177482) httpd_txrx: httpd_sock_err: error in recv : 11
+(type h and Enter for help)
+W (192482) httpd_txrx: httpd_sock_err: error in recv : 11
+W (207482) httpd_txrx: httpd_sock_err: error in recv : 11
+I (363) esp_image: segment 1: paddr=001d3fb8 vaddr=3fc9e000 sizeI (651) esp_image: segment 4: paddr=00358400 vaddr=403788e4 size=1566ch ( 87660) load
+I (670) esp_image: segment 5: paddr=0036da74 vaddr=600fe000 size=0001ch (    28) load
+I (681) boot: Loaded app from partition at offset 0x10000
+I (681) boot: Disabling RNG early entropy source...
+I (683) octal_psram: vendor id    : 0x0d (AP)
+I (683) octal_psram: dev id       : 0x02 (generation 3)
+I (684) octal_psram: density      : 0x03 (64 Mbit)
+I (684) octal_psram: good-die     : 0x01 (Pass)
+I (685) octal_psram: Latency      : 0x01 (Fixed)
+I (685) octal_psram: VCC          : 0x01 (3V)
+I (686) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (686) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (687) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (687) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (688) octal_psram: DriveStrength: 0x00 (1/1)
+I (689) MSPI Timing: PSRAM timing tuning index: 5
+I (689) esp_psram: Found 8MB PSRAM device
+I (689) esp_psram: Speed: 80MHz
+I (690) cpu_start: Multicore app
+I (1103) esp_psram: SPI SRAM memory test OK
+I (1112) cpu_start: Pro cpu start user code
+I (1112) cpu_start: cpu freq: 240000000 Hz
+I (1113) app_init: Application information:
+I (1113) app_init: Project name:     pcb_bench
+I (1114) app_init: App version:      deeppcb-v1-21-gd30f242
+I (1114) app_init: Compile time:     Dec  3 2026 17:28:44
+I (1114) app_init: ELF file SHA256:  b97c9f74f...
+I (1114) app_init: ESP-IDF:          v5.4.2
+I (1115) efuse_init: Min chip rev:     v0.0
+I (1115) efuse_init: Max chip rev:     v0.99 
+I (1115) efuse_init: Chip rev:         v0.2
+I (1115) heap_init: Initializing. RAM available for dynamic allocation:
+I (1116) heap_init: At 3FCBA730 len 0002EFE0 (187 KiB): RAM
+I (1116) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1116) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1117) heap_init: At 600FE01C len 00001FCC (7 KiB): RTCRAM
+I (1117) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (1119) spi_flash: detected chip: gd
+I (1119) spi_flash: flash io: dio
+I (1120) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1120) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1121) main_task: Started on CPU0
+I (1122) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1123) main_task: Calling app_main()
+I (1123) pcb_bench: starting in 3 s
+I (2124) pcb_bench: starting in 2 s
+I (3124) pcb_bench: starting in 1 s
+I (4167) pp: pp rom version: e7ae62f
+I (4168) net80211: net80211 rom version: e7ae62f
+I (4169) wifi:wifi driver task: 3fcd192c, prio:23, stack:6656, core=0
+I (4174) wifi:wifi firmware version: bea31f3
+I (4175) wifi:wifi certification version: v7.0
+I (4175) wifi:config NVS flash: enabled
+I (4175) wifi:config nano formatting: disabled
+I (4176) wifi:Init data frame dynamic rx buffer num: 32
+I (4177) wifi:Init static rx mgmt buffer num: 5
+I (4177) wifi:Init management short buffer num: 32
+I (4178) wifi:Init static tx buffer num: 16
+I (4179) wifi:Init tx cache buffer num: 32
+I (4179) wifi:Init static tx FG buffer num: 2
+I (4180) wifi:Init static rx buffer size: 1600
+I (4180) wifi:Init static rx buffer num: 10
+I (4181) wifi:Init dynamic rx buffer num: 32
+I (4182) wifi_init: rx ba win: 6
+I (4182) wifi_init: accept mbox: 6
+I (4183) wifi_init: tcpip mbox: 32
+I (4183) wifi_init: udp mbox: 6
+I (4183) wifi_init: tcp mbox: 32
+I (4183) wifi_init: tcp tx win: 5760
+I (4184) wifi_init: tcp rx win: 32768
+I (4184) wifi_init: tcp mss: 1440
+I (4185) wifi_init: WiFi/LWIP prefer SPIRAM
+I (4185) wifi_init: WiFi IRAM OP enabled
+I (4185) wifi_init: WiFi RX IRAM OP enabled
+I (4189) phy_init: phy_version 701,f4f1da3a,Mar  3 2025,15:50:10
+I (4222) phy_init: Saving new calibration data due to checksum failure or outdated calibration data, mode(0)
+I (4234) wifi:mode : softAP (e0:72:a1:fb:6e:05)
+I (4238) wifi:Total power save buffer number: 8
+I (4238) wifi:Init max length of beacon: 752/752
+I (4239) wifi:Init max length of beacon: 752/752
+I (4241) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (4244) phone: phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+[monitor] result saved: results\session_20261203_173007.csv
+
+=============================== PCB live test ===============================
+ COLOR mode (PKU): real PCB photos; camera template not captured yet (t)
+ PHONE build: the OV3660 is off. Join Wi-Fi "PCB-S3" (password pcbdemo123) and open
+ http://192.168.4.1 on the phone. Results print here and on the phone.
+ camera: NOT FOUND, -, automatic light correction
+ boards on the printed sheets (type the number):
+   0  06_open_circuit defective   <-- selected
+   1  06_short_10_064 defective
+   2  06_mouse_bite_0 defective
+   3  06_spur_07_1280 defective
+   4  06_spurious_cop defective
+   5  06_missing_hole defective
+   6  06_short_05_085 defective
+   7  06_open_circuit defective
+   8  06_open_circuit clean (template printed)
+   9  06_short_10_064 clean (template printed)
+ commands (type, then Enter):
+   0-9  select the board that is under the camera
+   t    capture the TEMPLATE sheet of the selected board (do this first)
+   c    capture the TEST sheet and test it against the captured template
+   v    live view on the PC screen; in the view: t = template, c = capture, 0-9 = board, Enter = stop
+   p    save a full-quality preview frame
+   w    record a blank white sheet as the flat field;  x  forget it
+   r    next camera resolution
+   b    run the stored-image benchmark (no camera), current model
+   a    run the stored-image benchmark for ALL 5 models (no camera)
+   m    next model (energy test e uses it; c always runs all of them)
+        > full      gate + defect-aware KD student, input C (our system)
+          hinton_kd gate + Hinton KD student, input C (prior KD)
+          no_kd     gate + student without KD, input C
+          input_b   gate + student without KD, input B (test+template)
+          baseline  naive baseline: test image only (input A), no gate, no KD
+   e    energy test: 30 s running, 30 s idle (read a USB power meter)
+   phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+   h    this help
+==============================================================================
+I (14520) wifi:new:<6,0>, old:<6,1>, ap:<6,0>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (14522) wifi:station: aa:97:72:4c:18:33 join, AID=1, bgn, 20
+I (14680) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (14888) wifi:<ba-add>idx:2 (ifx:1, aa:97:72:4c:18:33), tid:0, ssn:1419, winSize:64
+I (48410) phone: photo for board 0 (t): 771 KB JPEG received in 1096 ms, 1200x1600 decoded in 2470 ms
+I (48465) pcb_bench: phone photo: board 0, TEMPLATE
+I (48465) pcb_bench: 
+I (48465) pcb_bench: ######## template capture: board 0 (06_open_circuit) ########
+I (48852) pcb_bench: captured 1200x1600 color in 386 ms (phone photo)
+E (49054) pcb_bench: TEMPLATE CAPTURE FAILED: corner squares failed the shape check (sides 356..694 px, diagonal ratio 1.11, blob areas 72..1297, size ratio 0.053 vs 0.074)
+E (49056) pcb_bench: is the TEMPLATE sheet of board 0 under the camera? (p saves a preview)
+W (78196) httpd_txrx: httpd_sock_err: error in recv : 104
+I (94212) phone: photo for board 0 (t): 888 KB JPEG received in 2800 ms, 1200x1600 decoded in 2585 ms
+I (94259) pcb_bench: phone photo: board 0, TEMPLATE
+I (94259) pcb_bench: 
+I (94259) pcb_bench: ######## template capture: board 0 (06_open_circuit) ########
+I (94649) pcb_bench: captured 1200x1600 color in 388 ms (phone photo)
+E (94846) pcb_bench: TEMPLATE CAPTURE FAILED: corner squares failed the shape check (sides 407..618 px, diagonal ratio 0.94, blob areas 90..1410, size ratio 0.055 vs 0.074)
+E (94848) pcb_bench: is the TEMPLATE sheet of board 0 under the camera? (p saves a preview)
+I (115203) phone: photo for board 0 (c): 960 KB JPEG received in 4126 ms, 1200x1600 decoded in 2682 ms
+I (115251) pcb_bench: phone photo: board 0, TEST
+I (115251) pcb_bench: 
+I (115251) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (115636) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+W (115746) pcb_bench: no camera template for board 0 yet: comparing with the stored PC template. For the demo, put the TEMPLATE sheet under the camera and type t first.
+I (115834) pcb_bench: light correction 109 ms (automatic), alignment 55 ms
+I (115835) pcb_bench: frame threshold 128, 30 dark blobs, 5 square-ish
+E (115835) pcb_bench: ALIGNMENT FAILED: corner squares failed the shape check (sides 416..640 px, diagonal ratio 1.09, blob areas 75..1268, size ratio 0.052 vs 0.074)
+E (115837) pcb_bench: type p to save a preview frame and check the view
+W (145936) httpd_txrx: httpd_sock_err: error in recv : 104
+I (164657) wifi:<ba-add>idx:3 (ifx:1, aa:97:72:4c:18:33), tid:2, ssn:2446, winSize:64
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+I (337157) phone: photo for board 0 (s): 728 KB JPEG received in 1690 ms, 1200x1600 decoded in 2384 ms
+I (337238) pcb_bench: phone photo: board 0, TEST
+I (337238) pcb_bench: 
+I (337238) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (337623) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+W (337734) pcb_bench: no camera template for board 0 yet: comparing with the stored PC template. For the demo, put the TEMPLATE sheet under the camera and type t first.
+I (340214) pcb_bench: light correction 110 ms (automatic), alignment 2446 ms
+I (340215) pcb_bench: frame threshold 137, 11 dark blobs, 4 square-ish
+I (340216) pcb_bench: corner squares at (1083,1295) (105,1297) (84,314) (1079,313); board is 829 camera px wide (1.30 camera px per board px)
+I (340217) pcb_bench: orientation 2: 866 of 4096 coarse samples differ from template (next best orientation 868)
+I (340218) pcb_bench: copper thresholds red 3 green 3 (Otsu on this frame), paper RGB 214/205/186, sharpness 13.4, shift (-5,-5), 22.51% of pixels differ from the stored template
+I (342334) pcb_bench: local refinement 2113 ms: 22.38% -> 22.38% of pixels differ from the template, largest tile shift 0 px
+W (342335) pcb_bench: still 22.4% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (342908) pcb_bench: ---- result (full) ----
+I (342909) pcb_bench:     tile  0  short     logit -10.75  FP       (stored image did NOT fire)
+I (342910) pcb_bench:     tile  0  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (342911) pcb_bench:     tile  0  copper    logit  -7.25  FP       (stored image did NOT fire)
+I (342912) pcb_bench:     tile  1  short     logit  -9.50  FP       (stored image did NOT fire)
+I (342913) pcb_bench:     tile  1  spur      logit  -4.25  FP       (stored image did NOT fire)
+I (342914) pcb_bench:     tile  1  copper    logit  -4.50  FP       (stored image did NOT fire)
+I (342915) pcb_bench:     tile  2  short     logit  -9.75  FP       (stored image did NOT fire)
+I (342915) pcb_bench:     tile  2  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (342916) pcb_bench:     tile  2  copper    logit  -4.50  FP       (stored image did NOT fire)
+I (342917) pcb_bench:     tile  3  short     logit -10.00  FP       (stored image did NOT fire)
+I (342918) pcb_bench:     tile  3  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (342919) pcb_bench:     tile  3  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (342920) pcb_bench:     tile  4  short     logit -11.00  FP       (stored image did NOT fire)
+I (342921) pcb_bench:     tile  4  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (342921) pcb_bench:     tile  4  copper    logit  -4.50  FP       (stored image did NOT fire)
+I (342922) pcb_bench:     tile  5  short     logit -10.75  FP       (stored image did NOT fire)
+I (342923) pcb_bench:     tile  5  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (342924) pcb_bench:     tile  5  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (342925) pcb_bench:     tile  6  short     logit  -9.75  FP       (stored image did NOT fire)
+I (342926) pcb_bench:     tile  6  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (342926) pcb_bench:     tile  6  copper    logit  -4.50  FP       (stored image did NOT fire)
+I (342927) pcb_bench:     tile  7  short     logit  -8.75  FP       (stored image did NOT fire)
+I (342928) pcb_bench:     tile  7  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (342929) pcb_bench:     tile  7  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (342930) pcb_bench:     tile  8  short     logit  -9.50  FP       (stored image did NOT fire)
+I (342931) pcb_bench:     tile  8  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (342931) pcb_bench:     tile  8  copper    logit  -3.25  FP       (stored image did NOT fire)
+I (342932) pcb_bench:     tile  9  short     logit  -8.50  FP       (stored image did NOT fire)
+I (342933) pcb_bench:     tile  9  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (342934) pcb_bench:     tile  9  copper    logit  -4.75  FP       (stored image did NOT fire)
+I (342935) pcb_bench:     tile 10  short     logit -10.00  FP       (stored image did NOT fire)
+I (342936) pcb_bench:     tile 10  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (342937) pcb_bench:     tile 10  copper    logit  -5.75  FP       (stored image did NOT fire)
+I (342937) pcb_bench:     tile 11  short     logit -10.00  FP       (stored image did NOT fire)
+I (342938) pcb_bench:     tile 11  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (342939) pcb_bench:     tile 11  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (342940) pcb_bench:     tile 12  short     logit  -9.75  FP       (stored image did NOT fire)
+I (342941) pcb_bench:     tile 12  spur      logit  -5.00  FP       (stored image did NOT fire)
+I (342942) pcb_bench:     tile 12  copper    logit  -4.50  FP       (stored image did NOT fire)
+I (342943) pcb_bench:     tile 13  short     logit -10.25  FP       (stored image did NOT fire)
+I (342943) pcb_bench:     tile 13  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (342944) pcb_bench:     tile 13  copper    logit  -3.50  FP     
+W (342945) pcb_bench:     tile 13  open      logit -12.25  stored image fired, live did not
+W (342946) pcb_bench:     tile 13  mousebite logit -12.00  stored image fired, live did not
+W (342946) pcb_bench:     tile 13  missing_hole logit -12.25  stored image fired, live did not
+I (342947) pcb_bench:     tile 14  short     logit  -9.75  FP       (stored image did NOT fire)
+I (342948) pcb_bench:     tile 14  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (342949) pcb_bench:     tile 14  copper    logit  -5.25  FP       (stored image did NOT fire)
+I (342950) pcb_bench:     tile 15  short     logit -10.25  FP       (stored image did NOT fire)
+I (342951) pcb_bench:     tile 15  spur      logit  -5.25  FP       (stored image did NOT fire)
+I (342952) pcb_bench:     tile 15  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (342952) pcb_bench:     tile 16  short     logit  -9.75  FP       (stored image did NOT fire)
+I (342953) pcb_bench:     tile 16  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (342954) pcb_bench:     tile 16  copper    logit  -6.50  FP       (stored image did NOT fire)
+I (342955) pcb_bench:     tile 17  short     logit  -9.75  FP       (stored image did NOT fire)
+I (342956) pcb_bench:     tile 17  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (342957) pcb_bench:     tile 17  copper    logit  -5.25  FP       (stored image did NOT fire)
+I (342958) pcb_bench:     tile 18  short     logit  -9.50  FP       (stored image did NOT fire)
+I (342958) pcb_bench:     tile 18  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (342959) pcb_bench:     tile 18  copper    logit  -4.00  FP       (stored image did NOT fire)
+I (342960) pcb_bench:     tile 19  short     logit  -9.00  FP       (stored image did NOT fire)
+I (342961) pcb_bench:     tile 19  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (342962) pcb_bench:     tile 19  copper    logit  -5.75  FP       (stored image did NOT fire)
+I (342963) pcb_bench:     tile 20  spur      logit  -6.00  FP       (stored image did NOT fire)
+I (342963) pcb_bench:     tile 20  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (342964) pcb_bench:     tile 21  short     logit -11.25  FP       (stored image did NOT fire)
+I (342965) pcb_bench:     tile 21  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (342966) pcb_bench:     tile 22  short     logit -10.00  FP       (stored image did NOT fire)
+I (342967) pcb_bench:     tile 22  spur      logit  -5.75  FP       (stored image did NOT fire)
+I (342968) pcb_bench:     tile 22  copper    logit  -5.50  FP       (stored image did NOT fire)
+I (342969) pcb_bench:     tile 23  short     logit -10.00  FP       (stored image did NOT fire)
+I (342969) pcb_bench:     tile 23  copper    logit  -7.75  FP       (stored image did NOT fire)
+I (342970) pcb_bench:     tile 24  short     logit  -9.00  FP       (stored image did NOT fire)
+I (342971) pcb_bench:     tile 24  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (342972) pcb_bench:     tile 24  copper    logit  -5.25  FP       (stored image did NOT fire)
+I (342973) pcb_bench:     MISSED  open      (qualifying tile mask 0x0002000)
+I (348546) pcb_bench: pixels different from the stored image: 92041 (22.47%)
+I (352442) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (352443) pcb_bench: full      |         0/1   72 |               25   0/1   72 |         1/1    3 | 536/713
+I (352445) pcb_bench: hinton_kd |         0/1   26 |               25   0/1   26 |         1/1    2 | 537/712
+I (352446) pcb_bench: no_kd     |         0/1    2 |               25   0/1    2 |         1/1    2 | 536/715
+I (352447) pcb_bench: input_b   |         0/1    6 |               25   0/1    6 |         1/1    4 | 527/706
+I (352448) pcb_bench: baseline  |         0/1    0 |               25   0/1    0 |         0/1    0 | 411/589
+I (352449) pcb_bench: LIVE   gate OFF: found 0/1 defects, TP 0 FP 72 ign 0, 536 ms
+I (352450) pcb_bench: LIVE   gate ON : ran 25/25 tiles, found 0/1 (0 lost to gate), FP 72, 713 ms
+I (352450) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 3 ign 0
+I (352451) pcb_bench: (tile,class) decisions that changed, live vs stored: 74 of 150
+[monitor] result saved: results\live_capture_20261203_173556.csv  (board 0: live found 0/1, stored 1/1, pixel error 22.47%)
+[monitor] result saved: results\live_capture_20261203_173556.csv  (board 0: live found 0/1, stored 1/1, pixel error 22.47%)
+[monitor] result saved: results\live_capture_20261203_173556.csv  (board 0: live found 0/1, stored 1/1, pixel error 22.47%)
+[monitor] result saved: results\live_capture_20261203_173556.csv  (board 0: live found 0/1, stored 1/1, pixel error 22.47%)
+[monitor] result saved: results\live_capture_20261203_173556.csv  (board 0: live found 0/1, stored 0/1, pixel error 22.47%)
+W (380349) httpd_txrx: httpd_sock_err: error in recv : 104
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+I (659335) wifi:station: aa:97:72:4c:18:33 leave, AID = 1, reason = 8, bss_flags is 691299, bss:0x3c65b2ec
+I (659336) wifi:new:<6,0>, old:<6,0>, ap:<6,0>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (659337) wifi:<ba-del>idx:2, tid:0
+I (659338) wifi:<ba-del>idx:3, tid:2
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+I (363) esp_image: segment 1: paddr=001d4388 vaddr=3fc9e000 sizeI (651) esp_image: segment 4: paddr=0035914c vaddr=40378504 size=15a4ch ( 88652) load
+I (671) esp_image: segment 5: paddr=0036eba0 vaddr=600fe000 size=0001ch (    28) load
+I (682) boot: Loaded app from partition at offset 0x10000
+I (682) boot: Disabling RNG early entropy source...
+I (683) octal_psram: vendor id    : 0x0d (AP)
+I (683) octal_psram: dev id       : 0x02 (generation 3)
+I (684) octal_psram: density      : 0x03 (64 Mbit)
+I (684) octal_psram: good-die     : 0x01 (Pass)
+I (685) octal_psram: Latency      : 0x01 (Fixed)
+I (685) octal_psram: VCC          : 0x01 (3V)
+I (685) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (686) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (686) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (687) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (687) octal_psram: DriveStrength: 0x00 (1/1)
+I (688) MSPI Timing: PSRAM timing tuning index: 5
+I (689) esp_psram: Found 8MB PSRAM device
+I (689) esp_psram: Speed: 80MHz
+I (689) cpu_start: Multicore app
+I (1103) esp_psram: SPI SRAM memory test OK
+I (1112) cpu_start: Pro cpu start user code
+I (1112) cpu_start: cpu freq: 240000000 Hz
+I (1112) app_init: Application information:
+I (1113) app_init: Project name:     pcb_bench
+I (1113) app_init: App version:      deeppcb-v1-22-g31c5bd4
+I (1114) app_init: Compile time:     Dec  3 2026 17:47:02
+I (1114) app_init: ELF file SHA256:  f2b7ddbe0...
+I (1114) app_init: ESP-IDF:          v5.4.2
+I (1115) efuse_init: Min chip rev:     v0.0
+I (1115) efuse_init: Max chip rev:     v0.99 
+I (1116) efuse_init: Chip rev:         v0.2
+I (1116) heap_init: Initializing. RAM available for dynamic allocation:
+I (1116) heap_init: At 3FCBA740 len 0002EFD0 (187 KiB): RAM
+I (1116) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1117) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1117) heap_init: At 600FE01C len 00001FCC (7 KiB): RTCRAM
+I (1117) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (1118) spi_flash: detected chip: gd
+I (1118) spi_flash: flash io: dio
+I (1119) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1120) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1121) main_task: Started on CPU0
+I (1122) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1123) main_task: Calling app_main()
+I (1123) pcb_bench: starting in 3 s
+I (2124) pcb_bench: starting in 2 s
+I (3124) pcb_bench: starting in 1 s
+I (4165) pp: pp rom version: e7ae62f
+I (4166) net80211: net80211 rom version: e7ae62f
+I (4168) wifi:wifi driver task: 3fcd19c4, prio:23, stack:6656, core=0
+I (4173) wifi:wifi firmware version: bea31f3
+I (4174) wifi:wifi certification version: v7.0
+I (4174) wifi:config NVS flash: enabled
+I (4175) wifi:config nano formatting: disabled
+I (4175) wifi:Init data frame dynamic rx buffer num: 32
+I (4176) wifi:Init static rx mgmt buffer num: 5
+I (4176) wifi:Init management short buffer num: 32
+I (4177) wifi:Init static tx buffer num: 16
+I (4178) wifi:Init tx cache buffer num: 32
+I (4179) wifi:Init static tx FG buffer num: 2
+I (4179) wifi:Init static rx buffer size: 1600
+I (4180) wifi:Init static rx buffer num: 10
+I (4180) wifi:Init dynamic rx buffer num: 32
+I (4181) wifi_init: rx ba win: 6
+I (4182) wifi_init: accept mbox: 6
+I (4182) wifi_init: tcpip mbox: 32
+I (4182) wifi_init: udp mbox: 6
+I (4183) wifi_init: tcp mbox: 32
+I (4183) wifi_init: tcp tx win: 5760
+I (4183) wifi_init: tcp rx win: 32768
+I (4184) wifi_init: tcp mss: 1440
+I (4184) wifi_init: WiFi/LWIP prefer SPIRAM
+I (4184) wifi_init: WiFi IRAM OP enabled
+I (4185) wifi_init: WiFi RX IRAM OP enabled
+I (4188) phy_init: phy_version 701,f4f1da3a,Mar  3 2025,15:50:10
+I (4221) wifi:mode : softAP (e0:72:a1:fb:6e:05)
+I (4225) wifi:Total power save buffer number: 8
+I (4226) wifi:Init max length of beacon: 752/752
+I (4226) wifi:Init max length of beacon: 752/752
+I (4228) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (4231) phone: phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+[monitor] result saved: results\session_20261203_174801.csv
+
+=============================== PCB live test ===============================
+ COLOR mode (PKU): real PCB photos; camera template not captured yet (t)
+ PHONE build: the OV3660 is off. Join Wi-Fi "PCB-S3" (password pcbdemo123) and open
+ http://192.168.4.1 on the phone. Results print here and on the phone.
+ camera: NOT FOUND, -, automatic light correction
+ boards on the printed sheets (type the number):
+   0  06_open_circuit defective   <-- selected
+   1  06_short_10_064 defective
+   2  06_mouse_bite_0 defective
+   3  06_spur_07_1280 defective
+   4  06_spurious_cop defective
+   5  06_missing_hole defective
+   6  06_short_05_085 defective
+   7  06_open_circuit defective
+   8  06_open_circuit clean (template printed)
+   9  06_short_10_064 clean (template printed)
+ commands (type, then Enter):
+   0-9  select the board that is under the camera
+   t    capture the TEMPLATE sheet of the selected board (do this first)
+   c    capture the TEST sheet and test it against the captured template
+   v    live view on the PC screen; in the view: t = template, c = capture, 0-9 = board, Enter = stop
+   p    save a full-quality preview frame
+   w    record a blank white sheet as the flat field;  x  forget it
+   r    next camera resolution
+   b    run the stored-image benchmark (no camera), current model
+   a    run the stored-image benchmark for ALL 5 models (no camera)
+   m    next model (energy test e uses it; c always runs all of them)
+        > full      gate + defect-aware KD student, input C (our system)
+          hinton_kd gate + Hinton KD student, input C (prior KD)
+          no_kd     gate + student without KD, input C
+          input_b   gate + student without KD, input B (test+template)
+          baseline  naive baseline: test image only (input A), no gate, no KD
+   e    energy test: 30 s running, 30 s idle (read a USB power meter)
+   phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+   h    this help
+==============================================================================
+I (14688) wifi:new:<6,0>, old:<6,1>, ap:<6,0>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (14690) wifi:station: aa:97:72:4c:18:33 join, AID=1, bgn, 20
+I (14784) wifi:<ba-add>idx:2 (ifx:1, aa:97:72:4c:18:33), tid:0, ssn:2983, winSize:64
+I (14869) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (16202) wifi:<ba-add>idx:3 (ifx:1, aa:97:72:4c:18:33), tid:2, ssn:2132, winSize:64
+(type h and Enter for help)
+(type h and Enter for help)
+I (128580) phone: photo for board 0 (s): 405 KB JPEG received in 2962 ms, 1200x1600 decoded in 1825 ms
+I (128653) pcb_bench: phone photo: board 0, TEST
+I (133401) pcb_bench: 
+I (133401) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (133785) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+W (133895) pcb_bench: no camera template for board 0 yet: comparing with the stored PC template. For the demo, put the TEMPLATE sheet under the camera and type t first.
+I (136451) pcb_bench: light correction 109 ms (automatic), alignment 2523 ms
+I (136452) pcb_bench: frame threshold 145, 5 dark blobs, 4 square-ish
+I (136452) pcb_bench: corner squares at (104,283) (1113,287) (1104,1284) (108,1286); board is 843 camera px wide (1.32 camera px per board px)
+I (136454) pcb_bench: orientation 0: 227 of 4096 coarse samples differ from template (next best orientation 1057)
+I (136455) pcb_bench: copper thresholds red 79 green 83 (Otsu on this frame), paper RGB 213/206/195, sharpness 6.4, shift (0,0), 6.24% of pixels differ from the stored template
+I (137620) pcb_bench: local refinement 1163 ms: 6.13% -> 6.09% of pixels differ from the template, largest tile shift 1 px
+W (137621) pcb_bench: still 6.1% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (138196) pcb_bench: ---- result (full) ----
+I (138197) pcb_bench:     tile  0  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (138198) pcb_bench:     tile  2  open      logit  -6.00  FP       (stored image did NOT fire)
+I (138199) pcb_bench:     tile  2  mousebite logit  -3.25  FP       (stored image did NOT fire)
+I (138200) pcb_bench:     tile  2  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (138201) pcb_bench:     tile  2  missing_hole logit  -3.00  FP       (stored image did NOT fire)
+I (138202) pcb_bench:     tile  4  open      logit  -6.25  FP       (stored image did NOT fire)
+I (138203) pcb_bench:     tile  4  short     logit -10.25  FP       (stored image did NOT fire)
+I (138203) pcb_bench:     tile  4  mousebite logit  -3.75  FP       (stored image did NOT fire)
+I (138204) pcb_bench:     tile  4  spur      logit  -6.25  FP       (stored image did NOT fire)
+I (138205) pcb_bench:     tile  4  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (138206) pcb_bench:     tile  4  missing_hole logit  -6.25  FP       (stored image did NOT fire)
+I (138207) pcb_bench:     tile  5  mousebite logit  -8.50  FP       (stored image did NOT fire)
+I (138208) pcb_bench:     tile  5  missing_hole logit  -9.50  FP       (stored image did NOT fire)
+I (138209) pcb_bench:     tile  6  short     logit  -8.75  FP       (stored image did NOT fire)
+I (138210) pcb_bench:     tile  6  spur      logit  +2.75  FP       (stored image did NOT fire)
+I (138210) pcb_bench:     tile  6  copper    logit  -4.00  FP       (stored image did NOT fire)
+I (138211) pcb_bench:     tile  7  short     logit  -9.75  FP       (stored image did NOT fire)
+I (138212) pcb_bench:     tile  7  spur      logit  -1.25  FP       (stored image did NOT fire)
+I (138213) pcb_bench:     tile  7  copper    logit  -4.50  FP       (stored image did NOT fire)
+I (138214) pcb_bench:     tile  8  short     logit -10.00  FP       (stored image did NOT fire)
+I (138215) pcb_bench:     tile  8  spur      logit  -4.00  FP       (stored image did NOT fire)
+I (138216) pcb_bench:     tile  8  copper    logit  -2.00  FP       (stored image did NOT fire)
+I (138217) pcb_bench:     tile  9  open      logit  -8.00  FP       (stored image did NOT fire)
+I (138217) pcb_bench:     tile  9  mousebite logit  -6.00  FP       (stored image did NOT fire)
+I (138218) pcb_bench:     tile  9  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (138219) pcb_bench:     tile  9  missing_hole logit  +0.25  FP       (stored image did NOT fire)
+I (138220) pcb_bench:     tile 10  open      logit  -9.25  FP       (stored image did NOT fire)
+I (138221) pcb_bench:     tile 10  mousebite logit  -8.00  FP       (stored image did NOT fire)
+I (138222) pcb_bench:     tile 10  missing_hole logit -10.25  FP       (stored image did NOT fire)
+I (138223) pcb_bench:     tile 11  short     logit  -9.75  FP       (stored image did NOT fire)
+I (138224) pcb_bench:     tile 11  spur      logit  -1.75  FP       (stored image did NOT fire)
+I (138225) pcb_bench:     tile 11  copper    logit  -5.75  FP       (stored image did NOT fire)
+I (138226) pcb_bench:     tile 12  short     logit -10.50  FP       (stored image did NOT fire)
+I (138227) pcb_bench:     tile 12  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (138228) pcb_bench:     tile 12  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (138229) pcb_bench:     tile 13  spur      logit  -5.50  FP       (stored image did NOT fire)
+I (138230) pcb_bench:     tile 13  copper    logit  -6.75  FP     
+W (138230) pcb_bench:     tile 13  open      logit -10.75  stored image fired, live did not
+W (138231) pcb_bench:     tile 13  mousebite logit -10.75  stored image fired, live did not
+W (138232) pcb_bench:     tile 13  missing_hole logit -12.50  stored image fired, live did not
+I (138233) pcb_bench:     tile 14  open      logit  -8.75  ignored  (stored image did NOT fire)
+I (138234) pcb_bench:     tile 14  mousebite logit  -8.75  FP       (stored image did NOT fire)
+I (138235) pcb_bench:     tile 14  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (138236) pcb_bench:     tile 15  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (138237) pcb_bench:     tile 16  short     logit  -8.75  FP       (stored image did NOT fire)
+I (138237) pcb_bench:     tile 16  spur      logit  -2.50  FP       (stored image did NOT fire)
+I (138238) pcb_bench:     tile 16  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (138239) pcb_bench:     tile 17  short     logit -10.00  FP       (stored image did NOT fire)
+I (138240) pcb_bench:     tile 17  spur      logit  -3.25  FP       (stored image did NOT fire)
+I (138241) pcb_bench:     tile 17  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (138242) pcb_bench:     tile 18  open      logit  -5.50  FP       (stored image did NOT fire)
+I (138243) pcb_bench:     tile 18  short     logit  -7.75  FP       (stored image did NOT fire)
+I (138244) pcb_bench:     tile 18  mousebite logit  -5.00  FP       (stored image did NOT fire)
+I (138245) pcb_bench:     tile 18  spur      logit  -4.50  FP       (stored image did NOT fire)
+I (138245) pcb_bench:     tile 18  copper    logit  -6.00  FP       (stored image did NOT fire)
+I (138246) pcb_bench:     tile 18  missing_hole logit  -5.75  FP       (stored image did NOT fire)
+I (138247) pcb_bench:     MISSED  open      (qualifying tile mask 0x0002000)
+I (143659) pcb_bench: pixels different from the stored image: 24914 (6.08%)
+I (147558) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (147559) pcb_bench: full      |         0/1   52 |               25   0/1   52 |         1/1    3 | 538/681
+I (147561) pcb_bench: hinton_kd |         0/1   29 |               25   0/1   29 |         1/1    2 | 538/681
+I (147562) pcb_bench: no_kd     |         0/1   12 |               25   0/1   12 |         1/1    2 | 538/681
+I (147563) pcb_bench: input_b   |         1/1   78 |               25   1/1   78 |         1/1    4 | 528/672
+I (147564) pcb_bench: baseline  |         0/1    0 |               25   0/1    0 |         0/1    0 | 411/552
+I (147565) pcb_bench: LIVE   gate OFF: found 0/1 defects, TP 0 FP 52 ign 1, 538 ms
+I (147566) pcb_bench: LIVE   gate ON : ran 25/25 tiles, found 0/1 (0 lost to gate), FP 52, 681 ms
+I (147567) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 3 ign 0
+I (147567) pcb_bench: (tile,class) decisions that changed, live vs stored: 55 of 150
+[monitor] result saved: results\live_capture_20261203_175024.csv  (board 0: live found 0/1, stored 1/1, pixel error 6.08%)
+[monitor] result saved: results\live_capture_20261203_175024.csv  (board 0: live found 0/1, stored 1/1, pixel error 6.08%)
+[monitor] result saved: results\live_capture_20261203_175024.csv  (board 0: live found 0/1, stored 1/1, pixel error 6.08%)
+[monitor] result saved: results\live_capture_20261203_175024.csv  (board 0: live found 1/1, stored 1/1, pixel error 6.08%)
+[monitor] result saved: results\live_capture_20261203_175024.csv  (board 0: live found 0/1, stored 0/1, pixel error 6.08%)
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+I (376702) wifi:starting SA query procedure with STA(aa:97:72:4c:18:33)
+I (376704) wifi:Send SA Query req with transaction id 651e
+I (376904) wifi:Send SA Query req with transaction id 651f
+I (377104) wifi:Send SA Query req with transaction id 6520
+I (377304) wifi:Send SA Query req with transaction id 6521
+I (377504) wifi:Send SA Query req with transaction id 6522
+I (377704) wifi:Send SA Query req with transaction id 6523
+I (377728) wifi:STA not responded to 6 SA Query attempts, Reset connection sending disassoc
+I (377840) wifi:station: aa:97:72:4c:18:33 leave, AID = 1, reason = 209, bss_flags is 691315, bss:0x3c65b2ec
+I (377841) wifi:new:<6,0>, old:<6,0>, ap:<6,0>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (377842) wifi:<ba-del>idx:2, tid:0
+I (377843) wifi:<ba-del>idx:3, tid:2
+(type h and Enter for help)
+I (390315) wifi:new:<6,0>, old:<6,0>, ap:<6,0>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (390316) wifi:station: aa:97:72:4c:18:33 join, AID=1, bgn, 20
+I (390468) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (390664) wifi:<ba-add>idx:2 (ifx:1, aa:97:72:4c:18:33), tid:0, ssn:2867, winSize:64
+W (431387) httpd_txrx: httpd_sock_err: error in recv : 104
+(type h and Enter for help)
+(type h and Enter for help)
+I (355) esp_image: segment 1: paddr=001d4388 vaddr=3fc9e000 sizeI (643) esp_image: segment 4: paddr=0035914c vaddr=40378504 size=15a4ch ( 88652) load
+I (663) esp_image: segment 5: paddr=0036eba0 vaddr=600fe000 size=0001ch (    28) load
+I (674) boot: Loaded app from partition at offset 0x10000
+I (675) boot: Disabling RNG early entropy source...
+I (676) octal_psram: vendor id    : 0x0d (AP)
+I (676) octal_psram: dev id       : 0x02 (generation 3)
+I (676) octal_psram: density      : 0x03 (64 Mbit)
+I (677) octal_psram: good-die     : 0x01 (Pass)
+I (677) octal_psram: Latency      : 0x01 (Fixed)
+I (678) octal_psram: VCC          : 0x01 (3V)
+I (678) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (679) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (679) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (680) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (680) octal_psram: DriveStrength: 0x00 (1/1)
+I (682) MSPI Timing: PSRAM timing tuning index: 5
+I (682) esp_psram: Found 8MB PSRAM device
+I (682) esp_psram: Speed: 80MHz
+I (682) cpu_start: Multicore app
+I (1095) esp_psram: SPI SRAM memory test OK
+I (1104) cpu_start: Pro cpu start user code
+I (1104) cpu_start: cpu freq: 240000000 Hz
+I (1105) app_init: Application information:
+I (1105) app_init: Project name:     pcb_bench
+I (1105) app_init: App version:      deeppcb-v1-22-g31c5bd4
+I (1106) app_init: Compile time:     Dec  3 2026 17:47:02
+I (1106) app_init: ELF file SHA256:  f2b7ddbe0...
+I (1107) app_init: ESP-IDF:          v5.4.2
+I (1107) efuse_init: Min chip rev:     v0.0
+I (1107) efuse_init: Max chip rev:     v0.99 
+I (1107) efuse_init: Chip rev:         v0.2
+I (1107) heap_init: Initializing. RAM available for dynamic allocation:
+I (1108) heap_init: At 3FCBA740 len 0002EFD0 (187 KiB): RAM
+I (1108) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (1109) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (1109) heap_init: At 600FE01C len 00001FCC (7 KiB): RTCRAM
+I (1110) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (1111) spi_flash: detected chip: gd
+I (1111) spi_flash: flash io: dio
+I (1112) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1113) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1114) main_task: Started on CPU0
+I (1115) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1116) main_task: Calling app_main()
+I (1116) pcb_bench: starting in 3 s
+I (2117) pcb_bench: starting in 2 s
+I (3117) pcb_bench: starting in 1 s
+I (4158) pp: pp rom version: e7ae62f
+I (4159) net80211: net80211 rom version: e7ae62f
+I (4161) wifi:wifi driver task: 3fcd19c4, prio:23, stack:6656, core=0
+I (4167) wifi:wifi firmware version: bea31f3
+I (4168) wifi:wifi certification version: v7.0
+I (4168) wifi:config NVS flash: enabled
+I (4169) wifi:config nano formatting: disabled
+I (4169) wifi:Init data frame dynamic rx buffer num: 32
+I (4170) wifi:Init static rx mgmt buffer num: 5
+I (4170) wifi:Init management short buffer num: 32
+I (4171) wifi:Init static tx buffer num: 16
+I (4172) wifi:Init tx cache buffer num: 32
+I (4172) wifi:Init static tx FG buffer num: 2
+I (4173) wifi:Init static rx buffer size: 1600
+I (4174) wifi:Init static rx buffer num: 10
+I (4174) wifi:Init dynamic rx buffer num: 32
+I (4175) wifi_init: rx ba win: 6
+I (4176) wifi_init: accept mbox: 6
+I (4176) wifi_init: tcpip mbox: 32
+I (4176) wifi_init: udp mbox: 6
+I (4177) wifi_init: tcp mbox: 32
+I (4177) wifi_init: tcp tx win: 5760
+I (4177) wifi_init: tcp rx win: 32768
+I (4178) wifi_init: tcp mss: 1440
+I (4178) wifi_init: WiFi/LWIP prefer SPIRAM
+I (4178) wifi_init: WiFi IRAM OP enabled
+I (4179) wifi_init: WiFi RX IRAM OP enabled
+I (4182) phy_init: phy_version 701,f4f1da3a,Mar  3 2025,15:50:10
+I (4216) wifi:mode : softAP (e0:72:a1:fb:6e:05)
+I (4219) wifi:Total power save buffer number: 8
+I (4220) wifi:Init max length of beacon: 752/752
+I (4221) wifi:Init max length of beacon: 752/752
+I (4223) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (4225) phone: phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+[monitor] result saved: results\session_20261203_175729.csv
+
+=============================== PCB live test ===============================
+ COLOR mode (PKU): real PCB photos; camera template not captured yet (t)
+ PHONE build: the OV3660 is off. Join Wi-Fi "PCB-S3" (password pcbdemo123) and open
+ http://192.168.4.1 on the phone. Results print here and on the phone.
+ camera: NOT FOUND, -, automatic light correction
+ boards on the printed sheets (type the number):
+   0  06_open_circuit defective   <-- selected
+   1  06_short_10_064 defective
+   2  06_mouse_bite_0 defective
+   3  06_spur_07_1280 defective
+   4  06_spurious_cop defective
+   5  06_missing_hole defective
+   6  06_short_05_085 defective
+   7  06_open_circuit defective
+   8  06_open_circuit clean (template printed)
+   9  06_short_10_064 clean (template printed)
+ commands (type, then Enter):
+   0-9  select the board that is under the camera
+   t    capture the TEMPLATE sheet of the selected board (do this first)
+   c    capture the TEST sheet and test it against the captured template
+   v    live view on the PC screen; in the view: t = template, c = capture, 0-9 = board, Enter = stop
+   p    save a full-quality preview frame
+   w    record a blank white sheet as the flat field;  x  forget it
+   r    next camera resolution
+   b    run the stored-image benchmark (no camera), current model
+   a    run the stored-image benchmark for ALL 5 models (no camera)
+   m    next model (energy test e uses it; c always runs all of them)
+        > full      gate + defect-aware KD student, input C (our system)
+          hinton_kd gate + Hinton KD student, input C (prior KD)
+          no_kd     gate + student without KD, input C
+          input_b   gate + student without KD, input B (test+template)
+          baseline  naive baseline: test image only (input A), no gate, no KD
+   e    energy test: 30 s running, 30 s idle (read a USB power meter)
+   phone camera: join Wi-Fi "PCB-S3" (password pcbdemo123), open http://192.168.4.1
+   h    this help
+==============================================================================
+(type h and Enter for help)
+I (96276) wifi:new:<6,0>, old:<6,1>, ap:<6,0>, sta:<255,255>, prof:6, snd_ch_cfg:0x0
+I (96278) wifi:station: aa:97:72:4c:18:33 join, AID=1, bgn, 20
+I (96527) esp_netif_lwip: DHCP server assigned IP to a client, IP is: 192.168.4.2
+I (97027) wifi:<ba-add>idx:2 (ifx:1, aa:97:72:4c:18:33), tid:0, ssn:644, winSize:64
+(type h and Enter for help)
+I (125907) phone: photo for board 0 (t): 670 KB JPEG received in 549 ms, 1200x1600 decoded in 2287 ms
+I (126049) pcb_bench: phone photo: board 0, TEMPLATE
+I (133898) pcb_bench: 
+I (133899) pcb_bench: ######## template capture: board 0 (06_open_circuit) ########
+I (134287) pcb_bench: captured 1200x1600 color in 387 ms (phone photo)
+I (138018) pcb_bench: local refinement: 8.99% -> 8.99% of pixels differ, largest tile shift 0 px
+I (138042) pcb_bench: template captured in 2528 ms: board 894 camera px wide (1.40 camera px per board px), orientation 0, copper thresholds red 63 green 67, paper RGB 230/220/201, sharpness 16.6
+I (138044) pcb_bench: camera template vs the PC-binarized photo: 8.99% of pixels differ
+I (138045) pcb_bench: now put the TEST sheet of board 0 under the camera and type c
+[monitor] result saved: results\template_capture_20261203_175944.csv
+I (169336) phone: photo for board 0 (c): 776 KB JPEG received in 715 ms, 1200x1600 decoded in 2432 ms
+I (169448) pcb_bench: phone photo: board 0, TEST
+I (178542) pcb_bench: 
+I (178542) pcb_bench: ######## live test: board 0 (06_open_circuit, defective) ########
+I (178926) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+I (181435) pcb_bench: light correction 109 ms (automatic), alignment 2368 ms
+I (181436) pcb_bench: frame threshold 142, 5 dark blobs, 4 square-ish
+I (181436) pcb_bench: corner squares at (81,274) (1118,292) (1113,1327) (74,1316); board is 874 camera px wide (1.37 camera px per board px)
+I (181438) pcb_bench: orientation 0: 406 of 4096 coarse samples differ from template (next best orientation 1062)
+I (181439) pcb_bench: copper thresholds red 63 green 67 (from the camera template), paper RGB 225/216/202, sharpness 33.3, shift (1,3), 7.81% of pixels differ from the camera template
+I (182710) pcb_bench: local refinement 1268 ms: 7.91% -> 7.15% of pixels differ from the template, largest tile shift 3 px
+W (182711) pcb_bench: still 7.2% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (183286) pcb_bench: ---- result (full) ----
+I (183286) pcb_bench:     tile  0  copper    logit  -7.75  FP       (stored image did NOT fire)
+I (183288) pcb_bench:     tile  5  copper    logit  -7.50  FP       (stored image did NOT fire)
+I (183288) pcb_bench:     tile 10  copper    logit  -9.00  FP       (stored image did NOT fire)
+I (183289) pcb_bench:     tile 13  open      logit  -8.25  TP     
+I (183290) pcb_bench:     tile 13  mousebite logit  -6.50  FP     
+I (183291) pcb_bench:     tile 13  missing_hole logit  -9.50  FP     
+W (183291) pcb_bench:     tile 13  copper    logit -10.00  stored image fired, live did not
+I (183292) pcb_bench:     tile 15  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (183293) pcb_bench:     tile 20  copper    logit  -8.25  FP       (stored image did NOT fire)
+I (183294) pcb_bench:     tile 21  short     logit -10.75  FP       (stored image did NOT fire)
+I (183295) pcb_bench:     tile 21  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (183296) pcb_bench:     tile 22  copper    logit  -7.25  FP       (stored image did NOT fire)
+I (187583) pcb_bench: pixels different from the stored image: 41872 (10.22%)
+I (192083) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (192085) pcb_bench: full      |         1/1   10 |               14   1/1   10 |         1/1    3 | 538/444
+I (192086) pcb_bench: hinton_kd |         1/1    4 |               14   1/1    4 |         1/1    2 | 538/445
+I (192087) pcb_bench: no_kd     |         1/1    3 |               14   1/1    3 |         1/1    2 | 537/443
+I (192088) pcb_bench: input_b   |         1/1   61 |               14   1/1   46 |         1/1    4 | 529/438
+I (192089) pcb_bench: baseline  |         0/1    0 |               14   0/1    0 |         0/1    0 | 412/372
+I (192091) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 10 ign 0, 538 ms
+I (192091) pcb_bench: LIVE   gate ON : ran 14/25 tiles, found 1/1 (0 lost to gate), FP 10, 444 ms
+I (192092) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 3 ign 0
+I (192093) pcb_bench: (tile,class) decisions that changed, live vs stored: 9 of 150
+[monitor] result saved: results\live_capture_20261203_180037.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.22%)
+[monitor] result saved: results\live_capture_20261203_180037.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.22%)
+[monitor] result saved: results\live_capture_20261203_180037.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.22%)
+[monitor] result saved: results\live_capture_20261203_180037.csv  (board 0: live found 1/1, stored 1/1, pixel error 10.22%)
+[monitor] result saved: results\live_capture_20261203_180037.csv  (board 0: live found 0/1, stored 0/1, pixel error 10.22%)
+W (192146) httpd_txrx: httpd_sock_err: error in send : 104
+W (192146) httpd_uri: httpd_uri: uri handler execution failed
+I (239572) wifi:<ba-add>idx:3 (ifx:1, aa:97:72:4c:18:33), tid:2, ssn:588, winSize:64
+(type h and Enter for help)
+(type h and Enter for help)
+I (328243) phone: photo for board 1 (t): 742 KB JPEG received in 494 ms, 1200x1600 decoded in 2396 ms
+I (328397) pcb_bench: phone photo: board 1, TEMPLATE
+I (337098) pcb_bench: 
+I (337098) pcb_bench: ######## template capture: board 1 (06_short_10_064) ########
+I (337482) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+E (337676) pcb_bench: TEMPLATE CAPTURE FAILED: only 3 square-ish dark blobs found (need the 4 corner squares); check that all 4 squares are in view with a margin from the frame edge
+E (337678) pcb_bench: is the TEMPLATE sheet of board 1 under the camera? (p saves a preview)
+W (366786) httpd_txrx: httpd_sock_err: error in recv : 104
+I (380918) phone: photo for board 1 (t): 706 KB JPEG received in 395 ms, 1600x1200 decoded in 2346 ms
+I (381016) pcb_bench: phone photo: board 1, TEMPLATE
+I (389313) pcb_bench: 
+I (389314) pcb_bench: ######## template capture: board 1 (06_short_10_064) ########
+I (389698) pcb_bench: captured 1600x1200 color in 383 ms (phone photo)
+I (393506) pcb_bench: local refinement: 16.83% -> 15.98% of pixels differ, largest tile shift 3 px
+I (393530) pcb_bench: template captured in 2536 ms: board 816 camera px wide (1.28 camera px per board px), orientation 0, copper thresholds red 59 green 71, paper RGB 224/218/205, sharpness 20.9
+I (393532) pcb_bench: camera template vs the PC-binarized photo: 15.98% of pixels differ
+I (393533) pcb_bench: now put the TEST sheet of board 1 under the camera and type c
+[monitor] result saved: results\template_capture_20261203_180359.csv
+W (423410) httpd_txrx: httpd_sock_err: error in recv : 104
+I (432526) phone: photo for board 1 (c): 334 KB JPEG received in 179 ms, 1600x1200 decoded in 1689 ms
+I (432539) pcb_bench: phone photo: board 1, TEST
+I (436459) pcb_bench: 
+I (436459) pcb_bench: ######## live test: board 1 (06_short_10_064, defective) ########
+I (436843) pcb_bench: captured 1600x1200 color in 382 ms (phone photo)
+I (437159) pcb_bench: light correction 102 ms (automatic), alignment 182 ms
+I (437160) pcb_bench: frame threshold 149, 5 dark blobs, 4 square-ish
+E (437160) pcb_bench: ALIGNMENT FAILED: the printed board does not match the stored template (best 1539 of 4096 samples differ, need < 25%): wrong board number selected, or a corner square not in view
+E (437162) pcb_bench: type p to save a preview frame and check the view
+W (466414) httpd_txrx: httpd_sock_err: error in recv : 104
+I (471335) phone: photo for board 1 (c): 791 KB JPEG received in 418 ms, 1600x1200 decoded in 2457 ms
+I (471366) pcb_bench: phone photo: board 1, TEST
+I (480629) pcb_bench: 
+I (480629) pcb_bench: ######## live test: board 1 (06_short_10_064, defective) ########
+I (481011) pcb_bench: captured 1600x1200 color in 381 ms (phone photo)
+I (483515) pcb_bench: light correction 102 ms (automatic), alignment 2370 ms
+I (483516) pcb_bench: frame threshold 133, 6 dark blobs, 4 square-ish
+I (483516) pcb_bench: corner squares at (308,112) (1337,122) (1311,1110) (330,1128); board is 845 camera px wide (1.32 camera px per board px)
+I (483518) pcb_bench: orientation 0: 611 of 4096 coarse samples differ from template (next best orientation 1685)
+I (483519) pcb_bench: copper thresholds red 59 green 71 (from the camera template), paper RGB 221/216/204, sharpness 28.6, shift (1,2), 13.77% of pixels differ from the camera template
+I (484833) pcb_bench: local refinement 1312 ms: 13.82% -> 11.70% of pixels differ from the template, largest tile shift 3 px
+W (484834) pcb_bench: still 11.7% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (485411) pcb_bench: ---- result (full) ----
+I (485412) pcb_bench:     tile  4  short     logit -11.00  FP       (stored image did NOT fire)
+I (485413) pcb_bench:     tile  6  mousebite logit  -7.50  FP       (stored image did NOT fire)
+I (485414) pcb_bench:     tile  6  missing_hole logit  -9.50  FP       (stored image did NOT fire)
+I (485415) pcb_bench:     tile 10  open      logit  -8.50  FP       (stored image did NOT fire)
+I (485416) pcb_bench:     tile 10  short     logit -11.25  FP       (stored image did NOT fire)
+I (485417) pcb_bench:     tile 10  mousebite logit  -6.00  FP       (stored image did NOT fire)
+I (485418) pcb_bench:     tile 10  copper    logit  -9.25  FP       (stored image did NOT fire)
+I (485419) pcb_bench:     tile 10  missing_hole logit  -8.75  FP       (stored image did NOT fire)
+I (485419) pcb_bench:     tile 11  open      logit  -9.00  FP       (stored image did NOT fire)
+I (485420) pcb_bench:     tile 11  mousebite logit  -5.75  FP       (stored image did NOT fire)
+I (485421) pcb_bench:     tile 11  missing_hole logit  -8.25  FP       (stored image did NOT fire)
+I (485422) pcb_bench:     tile 18  short     logit  -4.25  TP     
+I (485423) pcb_bench:     tile 18  spur      logit  +2.25  FP     
+I (485423) pcb_bench:     tile 18  copper    logit  -5.75  FP     
+I (485424) pcb_bench:     tile 19  open      logit -10.00  FP       (stored image did NOT fire)
+I (485425) pcb_bench:     tile 19  mousebite logit  -7.75  FP       (stored image did NOT fire)
+I (485426) pcb_bench:     tile 19  missing_hole logit  -9.25  FP       (stored image did NOT fire)
+I (485427) pcb_bench:     tile 22  open      logit  -8.25  FP       (stored image did NOT fire)
+I (485428) pcb_bench:     tile 22  mousebite logit  -5.75  FP       (stored image did NOT fire)
+I (485429) pcb_bench:     tile 22  copper    logit  -9.25  FP       (stored image did NOT fire)
+I (485429) pcb_bench:     tile 22  missing_hole logit  -8.25  FP       (stored image did NOT fire)
+I (485430) pcb_bench:     tile 23  open      logit  -7.00  FP       (stored image did NOT fire)
+I (485431) pcb_bench:     tile 23  short     logit -10.75  ignored  (stored image did NOT fire)
+I (485432) pcb_bench:     tile 23  mousebite logit  -4.25  FP       (stored image did NOT fire)
+I (485433) pcb_bench:     tile 23  copper    logit  -8.75  FP       (stored image did NOT fire)
+I (485434) pcb_bench:     tile 23  missing_hole logit  -7.00  FP       (stored image did NOT fire)
+I (490352) pcb_bench: pixels different from the stored image: 67793 (16.55%)
+I (494850) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (494851) pcb_bench: full      |         1/1   24 |               20   1/1   24 |         1/1    2 | 540/575
+I (494853) pcb_bench: hinton_kd |         1/1   11 |               20   1/1   11 |         1/1    1 | 538/575
+I (494854) pcb_bench: no_kd     |         1/1   11 |               20   1/1   11 |         1/1    1 | 537/577
+I (494855) pcb_bench: input_b   |         1/1   57 |               20   1/1   47 |         1/1    5 | 528/569
+I (494856) pcb_bench: baseline  |         0/1    0 |               20   0/1    0 |         0/1    1 | 412/476
+I (494857) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 24 ign 1, 540 ms
+I (494858) pcb_bench: LIVE   gate ON : ran 20/25 tiles, found 1/1 (0 lost to gate), FP 24, 575 ms
+I (494859) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 2 ign 0
+I (494859) pcb_bench: (tile,class) decisions that changed, live vs stored: 23 of 150
+[monitor] result saved: results\live_capture_20261203_180540.csv  (board 1: live found 1/1, stored 1/1, pixel error 16.55%)
+[monitor] result saved: results\live_capture_20261203_180540.csv  (board 1: live found 1/1, stored 1/1, pixel error 16.55%)
+[monitor] result saved: results\live_capture_20261203_180540.csv  (board 1: live found 1/1, stored 1/1, pixel error 16.55%)
+[monitor] result saved: results\live_capture_20261203_180540.csv  (board 1: live found 1/1, stored 1/1, pixel error 16.55%)
+[monitor] result saved: results\live_capture_20261203_180540.csv  (board 1: live found 0/1, stored 0/1, pixel error 16.55%)
+W (498932) httpd_txrx: httpd_sock_err: error in recv : 104
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+(type h and Enter for help)
+I (780436) phone: photo for board 2 (t): 677 KB JPEG received in 327 ms, 1200x1600 decoded in 2297 ms
+I (780511) pcb_bench: phone photo: board 2, TEMPLATE
+I (788442) pcb_bench: 
+I (788442) pcb_bench: ######## template capture: board 2 (06_mouse_bite_0) ########
+I (788827) pcb_bench: captured 1200x1600 color in 384 ms (phone photo)
+I (792584) pcb_bench: local refinement: 3.94% -> 3.59% of pixels differ, largest tile shift 2 px
+I (792609) pcb_bench: template captured in 2560 ms: board 859 camera px wide (1.34 camera px per board px), orientation 3, copper thresholds red 51 green 59, paper RGB 224/217/204, sharpness 16.6
+I (792611) pcb_bench: camera template vs the PC-binarized photo: 3.59% of pixels differ
+I (792612) pcb_bench: now put the TEST sheet of board 2 under the camera and type c
+[monitor] result saved: results\template_capture_20261203_181038.csv
+I (812653) phone: photo for board 2 (c): 648 KB JPEG received in 346 ms, 1200x1600 decoded in 2270 ms
+I (812670) pcb_bench: phone photo: board 2, TEST
+I (820295) pcb_bench: 
+I (820295) pcb_bench: ######## live test: board 2 (06_mouse_bite_0, defective) ########
+I (820682) pcb_bench: captured 1200x1600 color in 386 ms (phone photo)
+I (823240) pcb_bench: light correction 109 ms (automatic), alignment 2416 ms
+I (823241) pcb_bench: frame threshold 139, 6 dark blobs, 4 square-ish
+I (823241) pcb_bench: corner squares at (1066,307) (1073,1299) (54,1329) (61,287); board is 855 camera px wide (1.34 camera px per board px)
+I (823243) pcb_bench: orientation 3: 190 of 4096 coarse samples differ from template (next best orientation 900)
+I (823244) pcb_bench: copper thresholds red 51 green 59 (from the camera template), paper RGB 222/219/207, sharpness 16.9, shift (0,2), 3.34% of pixels differ from the camera template
+I (824388) pcb_bench: local refinement 1142 ms: 3.28% -> 2.77% of pixels differ from the template, largest tile shift 2 px
+I (824965) pcb_bench: ---- result (full) ----
+I (824966) pcb_bench:     tile  0  copper    logit  -9.25  FP       (stored image did NOT fire)
+I (824967) pcb_bench:     tile 12  open      logit  -8.25  FP     
+I (824968) pcb_bench:     tile 12  short     logit -11.00  FP     
+W (824969) pcb_bench:     tile 12  copper    logit -10.00  stored image fired, live did not
+I (824970) pcb_bench:     tile 21  open      logit  -9.25  FP       (stored image did NOT fire)
+I (824970) pcb_bench:     MISSED  mousebite (qualifying tile mask 0x0001000)
+I (828131) pcb_bench: pixels different from the stored image: 16417 (4.01%)
+I (832644) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (832645) pcb_bench: full      |         0/1    4 |                3   0/1    3 |         0/1    3 | 541/205
+I (832647) pcb_bench: hinton_kd |         1/1    2 |                3   1/1    2 |         1/1    2 | 540/205
+I (832648) pcb_bench: no_kd     |         1/1    1 |                3   1/1    1 |         1/1    1 | 541/203
+I (832649) pcb_bench: input_b   |         1/1    9 |                3   1/1    3 |         1/1    2 | 534/202
+I (832650) pcb_bench: baseline  |         0/1    1 |                3   0/1    0 |         0/1    1 | 415/188
+I (832651) pcb_bench: LIVE   gate OFF: found 0/1 defects, TP 0 FP 4 ign 0, 541 ms
+I (832652) pcb_bench: LIVE   gate ON : ran 3/25 tiles, found 0/1 (0 lost to gate), FP 3, 205 ms
+I (832653) pcb_bench: STORED gate OFF: found 0/1 defects, TP 0 FP 3 ign 0
+I (832653) pcb_bench: (tile,class) decisions that changed, live vs stored: 3 of 150
+[monitor] result saved: results\live_capture_20261203_181118.csv  (board 2: live found 0/1, stored 0/1, pixel error 4.01%)
+[monitor] result saved: results\live_capture_20261203_181118.csv  (board 2: live found 1/1, stored 1/1, pixel error 4.01%)
+[monitor] result saved: results\live_capture_20261203_181118.csv  (board 2: live found 1/1, stored 1/1, pixel error 4.01%)
+[monitor] result saved: results\live_capture_20261203_181118.csv  (board 2: live found 1/1, stored 1/1, pixel error 4.01%)
+[monitor] result saved: results\live_capture_20261203_181118.csv  (board 2: live found 0/1, stored 0/1, pixel error 4.01%)
+W (861792) httpd_txrx: httpd_sock_err: error in recv : 104
+(type h and Enter for help)
+I (894652) phone: photo for board 3 (t): 641 KB JPEG received in 324 ms, 1200x1600 decoded in 2252 ms
+I (894706) pcb_bench: phone photo: board 3, TEMPLATE
+I (902224) pcb_bench: 
+I (902224) pcb_bench: ######## template capture: board 3 (06_spur_07_1280) ########
+I (902609) pcb_bench: captured 1200x1600 color in 384 ms (phone photo)
+I (906734) pcb_bench: local refinement: 6.93% -> 5.28% of pixels differ, largest tile shift 4 px
+I (906758) pcb_bench: template captured in 2559 ms: board 784 camera px wide (1.22 camera px per board px), orientation 3, copper thresholds red 51 green 55, paper RGB 223/215/202, sharpness 15.6
+I (906759) pcb_bench: camera template vs the PC-binarized photo: 5.28% of pixels differ
+I (906760) pcb_bench: now put the TEST sheet of board 3 under the camera and type c
+[monitor] result saved: results\template_capture_20261203_181232.csv
+I (926573) phone: photo for board 3 (c): 595 KB JPEG received in 297 ms, 1200x1600 decoded in 2191 ms
+I (926763) pcb_bench: phone photo: board 3, TEST
+I (933728) pcb_bench: 
+I (933729) pcb_bench: ######## live test: board 3 (06_spur_07_1280, defective) ########
+I (934113) pcb_bench: captured 1200x1600 color in 383 ms (phone photo)
+I (936643) pcb_bench: light correction 109 ms (automatic), alignment 2388 ms
+I (936644) pcb_bench: frame threshold 138, 5 dark blobs, 4 square-ish
+I (936644) pcb_bench: corner squares at (978,302) (973,1172) (70,1166) (100,262); board is 749 camera px wide (1.17 camera px per board px)
+I (936646) pcb_bench: orientation 3: 161 of 4096 coarse samples differ from template (next best orientation 713)
+I (936647) pcb_bench: copper thresholds red 51 green 55 (from the camera template), paper RGB 221/218/208, sharpness 10.7, shift (1,0), 5.10% of pixels differ from the camera template
+I (938023) pcb_bench: local refinement 1373 ms: 5.21% -> 4.18% of pixels differ from the template, largest tile shift 3 px
+I (938597) pcb_bench: ---- result (full) ----
+I (938597) pcb_bench:     tile  2  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (938598) pcb_bench:     tile  3  copper    logit  -9.25  FP       (stored image did NOT fire)
+I (938599) pcb_bench:     tile 16  short     logit  -8.00  FP     
+I (938600) pcb_bench:     tile 16  spur      logit  +3.50  TP     
+I (938601) pcb_bench:     tile 16  copper    logit  -4.75  FP     
+I (938601) pcb_bench:     tile 17  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (942073) pcb_bench: pixels different from the stored image: 23182 (5.66%)
+I (946584) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (946585) pcb_bench: full      |         1/1    5 |                6   1/1    4 |         1/1    2 | 537/270
+I (946587) pcb_bench: hinton_kd |         1/1    1 |                6   1/1    1 |         1/1    1 | 543/269
+I (946588) pcb_bench: no_kd     |         1/1    2 |                6   1/1    2 |         1/1    2 | 539/271
+I (946589) pcb_bench: input_b   |         1/1   20 |                6   1/1   15 |         1/1    2 | 528/267
+I (946590) pcb_bench: baseline  |         0/1    0 |                6   0/1    0 |         0/1    0 | 416/239
+I (946591) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 5 ign 0, 537 ms
+I (946592) pcb_bench: LIVE   gate ON : ran 6/25 tiles, found 1/1 (0 lost to gate), FP 4, 270 ms
+I (946593) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 2 ign 0
+I (946593) pcb_bench: (tile,class) decisions that changed, live vs stored: 3 of 150
+[monitor] result saved: results\live_capture_20261203_181312.csv  (board 3: live found 1/1, stored 1/1, pixel error 5.66%)
+[monitor] result saved: results\live_capture_20261203_181312.csv  (board 3: live found 1/1, stored 1/1, pixel error 5.66%)
+[monitor] result saved: results\live_capture_20261203_181312.csv  (board 3: live found 1/1, stored 1/1, pixel error 5.66%)
+[monitor] result saved: results\live_capture_20261203_181312.csv  (board 3: live found 1/1, stored 1/1, pixel error 5.66%)
+[monitor] result saved: results\live_capture_20261203_181312.csv  (board 3: live found 0/1, stored 0/1, pixel error 5.66%)
+I (973396) phone: photo for board 4 (t): 640 KB JPEG received in 398 ms, 1200x1600 decoded in 2250 ms
+I (973456) pcb_bench: phone photo: board 4, TEMPLATE
+I (980950) pcb_bench: 
+I (980950) pcb_bench: ######## template capture: board 4 (06_spurious_cop) ########
+I (981336) pcb_bench: captured 1200x1600 color in 385 ms (phone photo)
+I (985101) pcb_bench: local refinement: 4.85% -> 3.82% of pixels differ, largest tile shift 2 px
+I (985126) pcb_bench: template captured in 2557 ms: board 820 camera px wide (1.28 camera px per board px), orientation 3, copper thresholds red 43 green 55, paper RGB 222/218/209, sharpness 15.7
+I (985128) pcb_bench: camera template vs the PC-binarized photo: 3.82% of pixels differ
+I (985129) pcb_bench: now put the TEST sheet of board 4 under the camera and type c
+[monitor] result saved: results\template_capture_20261203_181351.csv
+I (1006256) phone: photo for board 4 (c): 664 KB JPEG received in 2389 ms, 1200x1600 decoded in 2294 ms
+I (1006270) pcb_bench: phone photo: board 4, TEST
+I (1014047) pcb_bench: 
+I (1014047) pcb_bench: ######## live test: board 4 (06_spurious_cop, defective) ########
+I (1014434) pcb_bench: captured 1200x1600 color in 386 ms (phone photo)
+I (1016968) pcb_bench: light correction 109 ms (automatic), alignment 2392 ms
+I (1016969) pcb_bench: frame threshold 138, 6 dark blobs, 4 square-ish
+I (1016969) pcb_bench: corner squares at (1018,323) (1014,1212) (112,1235) (110,303); board is 764 camera px wide (1.19 camera px per board px)
+I (1016971) pcb_bench: orientation 3: 158 of 4096 coarse samples differ from template (next best orientation 936)
+I (1016972) pcb_bench: copper thresholds red 43 green 55 (from the camera template), paper RGB 223/219/209, sharpness 18.7, shift (1,2), 2.63% of pixels differ from the camera template
+I (1018055) pcb_bench: local refinement 1080 ms: 2.74% -> 2.42% of pixels differ from the template, largest tile shift 1 px
+I (1018631) pcb_bench: ---- result (full) ----
+I (1018632) pcb_bench:     tile  6  short     logit -10.00  FP       (stored image did NOT fire)
+I (1018633) pcb_bench:     tile  6  copper    logit  +5.25  TP     
+I (1018634) pcb_bench:     tile  6  missing_hole logit -10.50  FP       (stored image did NOT fire)
+I (1018634) pcb_bench:     tile 11  copper    logit  -7.25  ignored
+I (1021880) pcb_bench: pixels different from the stored image: 16742 (4.09%)
+I (1026373) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1026374) pcb_bench: full      |         1/1    2 |                4   1/1    2 |         1/1    0 | 538/225
+I (1026376) pcb_bench: hinton_kd |         1/1    0 |                4   1/1    0 |         1/1    0 | 538/225
+I (1026377) pcb_bench: no_kd     |         1/1    1 |                4   1/1    1 |         1/1    0 | 538/226
+I (1026378) pcb_bench: input_b   |         1/1    3 |                4   1/1    3 |         1/1    4 | 528/225
+I (1026379) pcb_bench: baseline  |         0/1    0 |                4   0/1    0 |         0/1    0 | 412/204
+I (1026381) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 2 ign 1, 538 ms
+I (1026382) pcb_bench: LIVE   gate ON : ran 4/25 tiles, found 1/1 (0 lost to gate), FP 2, 225 ms
+I (1026383) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 0 ign 1
+I (1026383) pcb_bench: (tile,class) decisions that changed, live vs stored: 2 of 150
+[monitor] result saved: results\live_capture_20261203_181431.csv  (board 4: live found 1/1, stored 1/1, pixel error 4.09%)
+[monitor] result saved: results\live_capture_20261203_181431.csv  (board 4: live found 1/1, stored 1/1, pixel error 4.09%)
+[monitor] result saved: results\live_capture_20261203_181431.csv  (board 4: live found 1/1, stored 1/1, pixel error 4.09%)
+[monitor] result saved: results\live_capture_20261203_181431.csv  (board 4: live found 1/1, stored 1/1, pixel error 4.09%)
+[monitor] result saved: results\live_capture_20261203_181431.csv  (board 4: live found 0/1, stored 0/1, pixel error 4.09%)
+W (1055533) httpd_txrx: httpd_sock_err: error in recv : 104
+I (1060094) phone: photo for board 5 (t): 666 KB JPEG received in 530 ms, 1200x1600 decoded in 2302 ms
+I (1060125) pcb_bench: phone photo: board 5, TEMPLATE
+I (1067936) pcb_bench: 
+I (1067936) pcb_bench: ######## template capture: board 5 (06_missing_hole) ########
+I (1068321) pcb_bench: captured 1200x1600 color in 384 ms (phone photo)
+I (1072088) pcb_bench: local refinement: 8.43% -> 6.22% of pixels differ, largest tile shift 4 px
+I (1072112) pcb_bench: template captured in 2549 ms: board 768 camera px wide (1.20 camera px per board px), orientation 3, copper thresholds red 63 green 71, paper RGB 219/213/203, sharpness 16.5
+I (1072114) pcb_bench: camera template vs the PC-binarized photo: 6.22% of pixels differ
+I (1072115) pcb_bench: now put the TEST sheet of board 5 under the camera and type c
+[monitor] result saved: results\template_capture_20261203_181518.csv
+I (1090811) phone: photo for board 5 (c): 691 KB JPEG received in 556 ms, 1200x1600 decoded in 2329 ms
+I (1090927) pcb_bench: phone photo: board 5, TEST
+I (1099022) pcb_bench: 
+I (1099023) pcb_bench: ######## live test: board 5 (06_missing_hole, defective) ########
+I (1099411) pcb_bench: captured 1200x1600 color in 387 ms (phone photo)
+I (1101956) pcb_bench: light correction 109 ms (automatic), alignment 2403 ms
+I (1101957) pcb_bench: frame threshold 143, 5 dark blobs, 4 square-ish
+I (1101957) pcb_bench: corner squares at (1066,354) (1058,1320) (69,1336) (83,319); board is 833 camera px wide (1.30 camera px per board px)
+I (1101959) pcb_bench: orientation 3: 440 of 4096 coarse samples differ from template (next best orientation 1558)
+I (1101960) pcb_bench: copper thresholds red 63 green 71 (from the camera template), paper RGB 223/218/208, sharpness 20.5, shift (2,1), 8.73% of pixels differ from the camera template
+I (1103145) pcb_bench: local refinement 1182 ms: 8.77% -> 8.13% of pixels differ from the template, largest tile shift 2 px
+W (1103146) pcb_bench: still 8.1% of pixels differ: expect false alarms. Check focus, light (no shadows) and that all 4 corner squares are well inside the frame
+I (1103720) pcb_bench: ---- result (full) ----
+I (1103721) pcb_bench:     tile  0  copper    logit  -8.50  FP       (stored image did NOT fire)
+I (1103722) pcb_bench:     tile  3  copper    logit  -9.50  FP       (stored image did NOT fire)
+I (1103723) pcb_bench:     tile  4  open      logit  -9.00  FP       (stored image did NOT fire)
+I (1103724) pcb_bench:     tile  4  short     logit  -8.00  FP       (stored image did NOT fire)
+I (1103725) pcb_bench:     tile  4  spur      logit  -1.50  FP       (stored image did NOT fire)
+I (1103726) pcb_bench:     tile  4  copper    logit  -8.00  FP       (stored image did NOT fire)
+I (1103727) pcb_bench:     tile  5  copper    logit  -9.25  FP       (stored image did NOT fire)
+I (1103728) pcb_bench:     tile  7  open      logit  -7.50  FP     
+I (1103728) pcb_bench:     tile  7  mousebite logit  -5.75  FP     
+I (1103729) pcb_bench:     tile  7  copper    logit  -9.50  FP     
+I (1103729) pcb_bench:     tile  7  missing_hole logit  -8.50  TP     
+I (1103730) pcb_bench:     tile  8  copper    logit  -9.75  FP       (stored image did NOT fire)
+I (1103731) pcb_bench:     tile 10  copper    logit  -6.25  FP       (stored image did NOT fire)
+I (1103732) pcb_bench:     tile 12  open      logit  -6.75  FP     
+I (1103733) pcb_bench:     tile 12  short     logit  -9.75  FP     
+I (1103733) pcb_bench:     tile 12  mousebite logit  -6.25  FP     
+I (1103734) pcb_bench:     tile 12  copper    logit  -8.25  FP     
+I (1103735) pcb_bench:     tile 12  missing_hole logit  -6.50  ignored
+I (1103735) pcb_bench:     tile 15  copper    logit  -1.75  FP       (stored image did NOT fire)
+I (1103736) pcb_bench:     tile 16  short     logit -10.00  FP       (stored image did NOT fire)
+I (1103737) pcb_bench:     tile 16  copper    logit  +1.50  FP       (stored image did NOT fire)
+I (1103738) pcb_bench:     tile 16  missing_hole logit -10.00  FP       (stored image did NOT fire)
+I (1108032) pcb_bench: pixels different from the stored image: 36662 (8.95%)
+I (1112532) pcb_bench: model     | camera: found  FP | camera+gate: tiles found  FP | stored: found  FP | ms off/on
+I (1112533) pcb_bench: full      |         1/1   20 |               14   1/1   19 |         1/1    7 | 537/444
+I (1112535) pcb_bench: hinton_kd |         1/1    8 |               14   1/1    8 |         1/1    3 | 538/444
+I (1112536) pcb_bench: no_kd     |         0/1    6 |               14   0/1    6 |         1/1    4 | 538/444
+I (1112537) pcb_bench: input_b   |         1/1   76 |               14   1/1   45 |         0/1    3 | 530/439
+I (1112538) pcb_bench: baseline  |         0/1    0 |               14   0/1    0 |         1/1    0 | 416/373
+I (1112539) pcb_bench: LIVE   gate OFF: found 1/1 defects, TP 1 FP 20 ign 1, 537 ms
+I (1112540) pcb_bench: LIVE   gate ON : ran 14/25 tiles, found 1/1 (0 lost to gate), FP 19, 444 ms
+I (1112541) pcb_bench: STORED gate OFF: found 1/1 defects, TP 1 FP 7 ign 1
+I (1112541) pcb_bench: (tile,class) decisions that changed, live vs stored: 13 of 150
+[monitor] result saved: results\live_capture_20261203_181558.csv  (board 5: live found 1/1, stored 1/1, pixel error 8.95%)
+[monitor] result saved: results\live_capture_20261203_181558.csv  (board 5: live found 1/1, stored 1/1, pixel error 8.95%)
+[monitor] result saved: results\live_capture_20261203_181558.csv  (board 5: live found 0/1, stored 1/1, pixel error 8.95%)
+[monitor] result saved: results\live_capture_20261203_181558.csv  (board 5: live found 1/1, stored 0/1, pixel error 8.95%)
+[monitor] result saved: results\live_capture_20261203_181558.csv  (board 5: live found 0/1, stored 1/1, pixel error 8.95%)
+W (1133424) httpd_txrx: httpd_sock_err: error in recv : 104
+(type h and Enter for help)
