@@ -1,6 +1,7 @@
 # Build + flash the PCB firmware to the XIAO ESP32-S3 Sense and open the monitor.
-# Repo copy of the script used on the lab PC. On another machine, set the four
-# paths below (or pass them as parameters) to your ESP-IDF 5.4 install.
+# Finds ESP-IDF and the monitor's Python by itself: local_paths.ps1 (from
+# setup_windows.ps1), else C:\esp\..., the repo's .venv, then the lab PC's I:\ paths.
+# Any path can also be given as a flag.
 #
 #   -Dataset pku_ablation          all 5 ablation models, boards 0-9 (live/prints/pku_ablation)
 #   -Dataset pku_ablation -Phone   same, but iPhone over Wi-Fi; the OV3660 is off
@@ -13,10 +14,10 @@
 param([string]$Port = "",
       [ValidateSet("pku_demo","pku","deeppcb","pku_ablation")][string]$Dataset = "pku_demo",
       [switch]$NoMonitor, [switch]$BuildOnly, [switch]$Phone,
-      [string]$IdfPath = "C:\esp\esp-idf",
-      [string]$IdfTools = "I:\esp-tools",
-      [string]$IdfPython = "I:\esp-tools\python_env\idf5.4_py3.12_env\Scripts\python.exe",
-      [string]$MonitorPython = "I:\ECE590D\.venv-export\Scripts\python.exe")
+      [string]$IdfPath = "",
+      [string]$IdfTools = "",
+      [string]$IdfPython = "",
+      [string]$MonitorPython = "")
 
 # Paths saved by setup_windows.ps1 on this machine (flags given on the command line win).
 $localPaths = Join-Path $PSScriptRoot "local_paths.ps1"
@@ -27,6 +28,26 @@ if (Test-Path $localPaths) {
         if ($given.ContainsKey($k)) { Set-Variable -Name $k -Value $given[$k] }
     }
 }
+
+# Anything still unset: the setup_windows.ps1 install (C:\esp\esp-idf-v5.4.2) if
+# this PC has it, else the lab PC's install. The monitor uses the repo's .venv first.
+$repoRoot = (Resolve-Path "$PSScriptRoot\..\..").Path
+$setupIdf = Test-Path "C:\esp\esp-idf-v5.4.2\export.ps1"
+if (-not $IdfPath)  { $IdfPath  = if ($setupIdf) { "C:\esp\esp-idf-v5.4.2" } else { "C:\esp\esp-idf" } }
+if (-not $IdfTools) { $IdfTools = if ($setupIdf) { "C:\esp\tools" } else { "I:\esp-tools" } }
+if (-not $IdfPython) {
+    $IdfPython = "I:\esp-tools\python_env\idf5.4_py3.12_env\Scripts\python.exe"
+    if ($setupIdf -or -not (Test-Path $IdfPython)) {
+        $IdfPython = Get-ChildItem "$IdfTools\python_env" -Filter python.exe -Recurse -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -like "*idf5.4*\Scripts\python.exe" } | Select-Object -First 1 -ExpandProperty FullName
+    }
+    if (-not $IdfPython) { Write-Error "ESP-IDF Python not found under $IdfTools\python_env. Run setup_windows.ps1 or pass -IdfPython."; exit 1 }
+}
+if (-not $MonitorPython) {
+    $MonitorPython = "I:\ECE590D\.venv-export\Scripts\python.exe"
+    if (Test-Path "$repoRoot\.venv\Scripts\python.exe") { $MonitorPython = "$repoRoot\.venv\Scripts\python.exe" }
+}
+Write-Host "ESP-IDF: $IdfPath   monitor Python: $MonitorPython"
 
 # Drop any active virtualenv from PATH so ESP-IDF finds its own Python.
 if ($env:VIRTUAL_ENV) {
