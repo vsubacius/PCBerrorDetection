@@ -86,7 +86,7 @@ The toolchain checkpoint needs these four, from the serial log:
 
 At boot the firmware waits 3 s, prints a help menu and waits for commands.
 Run `python firmware/tools/monitor.py` (it reconnects after resets, sends what
-you type, and saves images to `captures/`).
+you type, and saves images to `live/captures/`).
 
 1. Print `prints/pcb_prints_42mm.pdf` (from `tools/make_prints.py`) at 100% scale.
 2. Put a sheet under the stand. Type `v` for a live view window (needs
@@ -113,8 +113,8 @@ Enter alone or `q` stops the view.
 
 ## Results files (for the report)
 
-`tools/monitor.py` saves every test as a row in `results/` (and all records in
-`results/results.jsonl`):
+`tools/monitor.py` saves every test as a row in `live/results/` (and all records in
+`live/results/results.jsonl`):
 
 | File | One row per | Rubric use |
 |---|---|---|

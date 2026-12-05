@@ -2,12 +2,12 @@
 
 * Reconnects by itself when the board resets (its USB port drops for ~1 s).
 * Type a command and press Enter to send it to the board (e.g. 3, then c).
-* Images the board sends (@@IMG blocks) are saved as PNG files in captures/.
+* Images the board sends (@@IMG blocks) are saved as PNG files in live/captures/.
   Type v for a live view window (needs: pip install opencv-python), with a
   check that all four corner squares are visible and a focus score.
   In the live view: type c + Enter to capture and test without leaving the
   view, a board number + Enter to pick the board, Enter alone to stop.
-* Test results go to results/*.csv (one row per test; see save_result).
+* Test results go to live/results/*.csv (one row per test; see save_result).
   After a live test it also saves boardN_compare_*.png:
   live | stored | difference (red = live black where stored is white,
   blue = live white where stored is black).
@@ -16,7 +16,7 @@
 Usage:
     python monitor.py              # finds the Espressif port by itself
     python monitor.py COM5         # or give the port
-    python monitor.py COM5 my.txt  # and a log file name (default pcb_log.txt)
+    python monitor.py COM5 my.txt  # and a log file name (default live/pcb_log.txt)
 
 Needs: pip install pyserial pillow numpy   (pillow/numpy only for PNG output)
 Stop with Ctrl+C.
@@ -51,8 +51,10 @@ ESPRESSIF_VID = 0x303A
 # stream (and show them) before reading lines.
 BASE64_LINE = re.compile(r"[A-Za-z0-9+/]*={0,2}")
 DRIVER_MSG = re.compile(rb"(?:\x1b\[[0-9;]*m)?(?:[IWEDV] \(\d+\) )?cam_hal: [^\n]*\n")
-CAPTURES = Path("captures")
-RESULTS = Path("results")
+# Everything the monitor writes goes under live/ in the repo root (run it from there).
+OUT = Path("live")
+CAPTURES = OUT / "captures"
+RESULTS = OUT / "results"
 last_saved = {"compare": ""}
 current = {"ser": None}
 last_boards = {}
@@ -142,7 +144,7 @@ def check_image(header, end_line, data):
 
 # ------------------------------------------------------------------ results
 # The firmware prints "@@RESULT {json}" after each test. Each record is added
-# to results/results.jsonl and as a row to results/<kind>.csv:
+# to live/results/results.jsonl and as a row to live/results/<kind>.csv:
 #   session        device, model size, input mode (once per boot)
 #   live_capture   one camera test: alignment, accuracy vs stored, timing, memory
 #   bench_board    stored-image benchmark, one row per board
@@ -150,13 +152,13 @@ def check_image(header, end_line, data):
 #                  gate speedup, memory, model size
 #   energy_run     the 'e' test: tiles per second (add your meter readings)
 def save_result(line, log):
-    RESULTS.mkdir(exist_ok=True)
+    RESULTS.mkdir(parents=True, exist_ok=True)
     try:
         rec = json.loads(line[len("@@RESULT "):])
     except json.JSONDecodeError:
         with open(RESULTS / "unreadable_results.txt", "a") as f:
             f.write(line + "\n")
-        print("[monitor] a result line was damaged; saved to results/unreadable_results.txt")
+        print("[monitor] a result line was damaged; saved to live/results/unreadable_results.txt")
         return
     rec = {"pc_time": time.strftime("%Y-%m-%d %H:%M:%S"), **rec}
     if rec.get("kind") == "live_capture" and last_saved["compare"]:
@@ -235,12 +237,12 @@ def find_corner_squares(gray):
 
 
 def show_live(jpeg_bytes):
-    CAPTURES.mkdir(exist_ok=True)
+    CAPTURES.mkdir(parents=True, exist_ok=True)
     (CAPTURES / "live_last.jpg").write_bytes(jpeg_bytes)
     if cv2 is None or np is None:
         if not view_state["warned"]:
             print("[monitor] for a live window run: pip install opencv-python numpy  "
-                  "(meanwhile the newest frame is in captures/live_last.jpg)")
+                  "(meanwhile the newest frame is in live/captures/live_last.jpg)")
             view_state["warned"] = True
         return
     gray = cv2.imdecode(np.frombuffer(jpeg_bytes, np.uint8), cv2.IMREAD_GRAYSCALE)
@@ -284,12 +286,12 @@ def save_image(header, data):
         if name == "live":
             show_live(bytes(data))
             return
-        CAPTURES.mkdir(exist_ok=True)
+        CAPTURES.mkdir(parents=True, exist_ok=True)
         path = CAPTURES / f"{name}_{time.strftime('%H%M%S')}.jpg"
         path.write_bytes(bytes(data))
         print(f"[monitor] saved {path}")
         return
-    CAPTURES.mkdir(exist_ok=True)
+    CAPTURES.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%H%M%S")
     if kind == "bit":
         raw = bytes(data)
@@ -333,7 +335,8 @@ def save_image(header, data):
 
 def main():
     port_arg = sys.argv[1] if len(sys.argv) > 1 else None
-    log_name = sys.argv[2] if len(sys.argv) > 2 else "pcb_log.txt"
+    log_name = sys.argv[2] if len(sys.argv) > 2 else str(OUT / "pcb_log.txt")
+    OUT.mkdir(parents=True, exist_ok=True)
     threading.Thread(target=keyboard, daemon=True).start()
     with open(log_name, "a", encoding="utf-8", errors="replace") as log:
         waiting_said = False
@@ -375,7 +378,7 @@ def main():
                                         data = base64.b64decode("".join(img_data), validate=True)
                                         problem = check_image(img_header, line, data)
                                         if problem:
-                                            CAPTURES.mkdir(exist_ok=True)
+                                            CAPTURES.mkdir(parents=True, exist_ok=True)
                                             bad = CAPTURES / f"damaged_{time.strftime('%H%M%S')}.txt"
                                             bad.write_text(img_header + "\n" + "\n".join(raw_block) + "\n" + line + "\n")
                                             print(f"[monitor] image damaged in transfer ({problem}); "

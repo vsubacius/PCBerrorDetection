@@ -1,6 +1,6 @@
 """Build the on-device ablation table from the S3's result records.
 
-Reads results/results.jsonl (written by firmware/tools/monitor.py) from the
+Reads live/results/results.jsonl (written by firmware/tools/monitor.py) from the
 ablation build (PCB_DATASET=pku_ablation):
 
 * ``live_capture`` records: one per model per camera photo ('c'). The latest
@@ -11,7 +11,7 @@ ablation build (PCB_DATASET=pku_ablation):
 
 and the PC numbers of each run (runs_pku/<run>/metrics.json, eval_val_int8.json).
 
-    python eval/ablation_table.py                 # writes results/ablation_table.md + .csv
+    python eval/ablation_table.py                 # writes live/results/ablation_table.md + .csv
     python eval/ablation_table.py --since "2026-12-02 18:00"
 
 Rows: the full system, the full system with the gate off (gate ablation), then
@@ -98,9 +98,9 @@ def cam_stats(caps: list[dict], g: str, use_gate: bool) -> dict | None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--results", default=str(REPO / "results/results.jsonl"))
+    ap.add_argument("--results", default=str(REPO / "live/results/results.jsonl"))
     ap.add_argument("--since", default=None, help="ignore records before this pc_time")
-    ap.add_argument("--out", default=str(REPO / "results/ablation_table"))
+    ap.add_argument("--out", default=str(REPO / "live/results/ablation_table"))
     args = ap.parse_args()
 
     recs = load_records(Path(args.results), args.since)

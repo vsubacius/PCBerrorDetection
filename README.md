@@ -61,16 +61,26 @@ straight from GitHub — it does the download, the plots and the build, and need
 
 ## Layout
 
+One branch (`main`). Code lives in the folders below and does not move; everything the
+board and the demo produce goes under `live/`.
+
 ```
-data/      download, tiling, labelling, dataset loader   (no raw data committed)
-notebooks/ Colab notebooks
-training/  student model (done); losses, train loops      (planned)
-export/    ONNX + ESP-PPQ -> .espdl
-firmware/  ESP-IDF benchmark app for the XIAO ESP32-S3
-eval/      metrics, plots, on-device log parsing
-paper/     4–6 page workshop-style write-up               (empty)
-tests/     47 tests, no hardware required
+data/      download, tiling, labelling, dataset loaders (DeepPCB + PKU)  (no raw data committed)
+training/  student, teachers, losses, train loop, run matrix
+export/    ONNX + ESP-PPQ -> .espdl, int8 evaluation
+firmware/  ESP-IDF app for the XIAO ESP32-S3 (pcb_bench/) and its PC tools (tools/)
+eval/      metrics, gate analysis, ablation table, figures
+notebooks/ Colab notebooks (01 tiles, 02-04 teachers and run matrix)
+tests/     pytest suite, no hardware required
+tools/     one-off PKU inspection scripts behind docs/PKU_STEP1_REPORT.md
+runs/      DeepPCB training runs (config, metrics, best.pt)
+runs_pku/  PKU training runs (the five models in the on-chip ablation)
+docs/      findings, results and the PKU reports
+live/      everything from the board: results/, captures/, pcb_log.txt, prints/
+paper/     workshop-style write-up
 ```
+
+See [`live/README.md`](live/README.md) for the live demo and photo-ablation workflow.
 
 Core modules, all importable from `data/`:
 

@@ -106,7 +106,7 @@ defect-tile scores and never checked the recall that threshold achieves. When th
 lands on a tie mass at zero — exactly what a 5×5 erosion produces — the reported pair is
 not an operating point the gate can reach.
 
-That is the origin of the wrong claim in `Findings.md`. For `erode2`, `skip@98 = 98.4%`
+That is the origin of the wrong claim in `docs/Findings.md`. For `erode2`, `skip@98 = 98.4%`
 and `recall@skip50 = 86.9%` described the **same** threshold of zero; the gate never
 reached 98% recall at all. Measured directly: **15.4% of defect tiles score exactly 0
 under a 5×5 erosion**, versus **0.0% under 3×3**.

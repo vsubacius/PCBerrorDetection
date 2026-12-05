@@ -4,7 +4,7 @@ The conversion is the one place where a silent error is invisible downstream --
 a box scaled wrong or a template paired with the wrong board still trains, it
 just trains on nonsense. These tests pin the parts that can be checked without
 the dataset; the parts that cannot are checked by eye in
-eval/pku_sanity_sheet.py and by the numbers in PKU_STEP1_REPORT.md.
+eval/pku_sanity_sheet.py and by the numbers in docs/PKU_STEP1_REPORT.md.
 """
 
 import sys

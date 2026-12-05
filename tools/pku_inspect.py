@@ -1,4 +1,4 @@
-"""Step 1 of PKU_SWITCH_BRIEF.md: inspect PKU-Market-PCB and report.
+"""Step 1 of docs/PKU_SWITCH_BRIEF.md: inspect PKU-Market-PCB and report.
 
 Read-only with respect to the dataset and the repo pipeline. Writes only the
 JSON report and the sanity crops it is told to write.

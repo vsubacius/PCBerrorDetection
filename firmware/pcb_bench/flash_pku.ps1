@@ -2,7 +2,7 @@
 # Repo copy of the script used on the lab PC. On another machine, set the four
 # paths below (or pass them as parameters) to your ESP-IDF 5.4 install.
 #
-#   -Dataset pku_ablation          all 5 ablation models, boards 0-9 (prints_pku_ablation)
+#   -Dataset pku_ablation          all 5 ablation models, boards 0-9 (live/prints/pku_ablation)
 #   -Dataset pku_ablation -Phone   same, but iPhone over Wi-Fi; the OV3660 is off
 #   -Dataset pku_demo              the color demo (default)
 #   -Dataset pku | deeppcb         stored-image benchmark builds

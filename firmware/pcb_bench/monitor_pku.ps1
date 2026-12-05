@@ -1,6 +1,6 @@
 # Open the serial monitor for the S3 without rebuilding or reflashing.
-# Opening the port resets the board. The monitor writes pcb_log.txt, results/
-# and captures/ in the repo root.
+# Opening the port resets the board. The monitor writes live/pcb_log.txt, live/results/
+# and live/captures/ in the repo root.
 # Usage (from this folder):  .\monitor_pku.ps1          # finds the port by itself
 #                            .\monitor_pku.ps1 -Port COM5
 param([string]$Port = "",

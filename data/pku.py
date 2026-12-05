@@ -14,7 +14,7 @@ global Otsu recovers a trace map that looks like DeepPCB's. On red it does not
 -- see ``data/binarize.py``.
 
 Four things measured on the dataset drive the choices here (full numbers in
-``PKU_STEP1_REPORT.md``):
+``docs/PKU_STEP1_REPORT.md``):
 
 * **Three capture scales.** Pad grids measure 57 px per 2.54 mm on boards
   01/04/05/06, 69 px on 07/08/09 and 103 px on 10/11/12 -- 22.4, 27.2 and

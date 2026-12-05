@@ -145,8 +145,8 @@ pcb::BlobBoardMeta meta_for(const Variant &v, const pcb::BlobBoardMeta &m)
 }
 
 // --- machine-readable results: one "@@RESULT {json}" line per test --------
-// tools/monitor.py appends each record to results/<kind>.csv and
-// results/results.jsonl. Field names are the CSV column names.
+// tools/monitor.py appends each record to live/results/<kind>.csv and
+// live/results/results.jsonl. Field names are the CSV column names.
 struct Record {
     char buf[2048];
     int n = 0;
@@ -1603,7 +1603,7 @@ extern "C" void app_main(void)
                 g.selected = g_phone_job.board;
                 ESP_LOGI(TAG, "phone photo: board %d, %s", g.selected,
                          g_phone_job.action == 't' ? "TEMPLATE" : "TEST");
-                if (g_phone_job.jpeg != nullptr) {   // monitor.py saves it in captures/
+                if (g_phone_job.jpeg != nullptr) {   // monitor.py saves it in live/captures/
                     printf("@@IMG phone_board%d_%s %d %d jpeg %u\n", g.selected,
                            g_phone_job.action == 't' ? "template" : "test", g_phone_job.w,
                            g_phone_job.h, static_cast<unsigned>(g_phone_job.jpeg_len));

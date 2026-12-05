@@ -1,7 +1,7 @@
 # Live demo and on-device ablation (XIAO ESP32-S3 Sense)
 
 Everything for the live tests lives in this folder (`firmware/pcb_bench/`).
-The results it produces land in the repo root (`results/`, `captures/`, `pcb_log.txt`).
+The results it produces land in `live/` in the repo root (`live/results/`, `live/captures/`, `live/pcb_log.txt`).
 
 ## Builds
 
@@ -34,7 +34,7 @@ The 5 models (`models/pku_ablation/m_*.espdl`, with their thresholds in `variant
 
 ## Print sheets
 
-`prints_pku_ablation/pcb_color_prints_70mm.pdf` (or `_60mm`): a TEMPLATE and a TEST
+`live/prints/pku_ablation/pcb_color_prints_70mm.pdf` (or `_60mm`): a TEMPLATE and a TEST
 sheet for boards 0–7. Boards 8 and 9 are clean: photograph the TEMPLATE sheet of
 board 0 / board 1 twice. `key_board*.png` show where the defects are.
 Regenerate with `firmware/tools/make_color_prints.py`.
@@ -75,13 +75,13 @@ camera-limited and ideal input are side by side.
 
 | Path | Contents |
 |---|---|
-| `pcb_log.txt` | Full serial log, appended every session |
-| `results/results.jsonl` | One record per result (`live_capture`, `template_capture`, `bench_summary`, `energy_run`, `session`); phone records have `"source": "phone"` |
-| `results/<kind>*.csv` | The same records as spreadsheets |
-| `captures/phone_board*_template/test_*.jpg` | Phone photos exactly as the chip got them |
-| `captures/board*_{live,stored,camtemplate,compare,demo}_*.png` | The aligned board the chip saw, next to the stored one |
+| `live/pcb_log.txt` | Full serial log, appended every session |
+| `live/results/results.jsonl` | One record per result (`live_capture`, `template_capture`, `bench_summary`, `energy_run`, `session`); phone records have `"source": "phone"` |
+| `live/results/<kind>*.csv` | The same records as spreadsheets |
+| `live/captures/phone_board*_template/test_*.jpg` | Phone photos exactly as the chip got them |
+| `live/captures/board*_{live,stored,camtemplate,compare,demo}_*.png` | The aligned board the chip saw, next to the stored one |
 
-Build the table: `python eval/ablation_table.py` → `results/ablation_table.md` and
+Build the table: `python eval/ablation_table.py` → `live/results/ablation_table.md` and
 `.csv` (columns for stored, OV3660 and phone).
 
 ## PC replay and simulation

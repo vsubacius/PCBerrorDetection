@@ -19,7 +19,7 @@ Also written, for slides and for checking the result:
 Usage::
 
     python firmware/tools/make_color_prints.py \\
-        --blob firmware/pcb_bench/models/pku_demo/boards.bin --out-dir prints_pku_demo
+        --blob firmware/pcb_bench/models/pku_demo/boards.bin --out-dir live/prints/pku_demo
 """
 
 from __future__ import annotations
@@ -128,7 +128,7 @@ def main() -> None:
                     help="full crop names in blob order, if they were cut in the blob")
     ap.add_argument("--root", default="data/PKU-DATASET")
     ap.add_argument("--index", default="data/PKU-crops/index.json")
-    ap.add_argument("--out-dir", default="prints_pku_demo")
+    ap.add_argument("--out-dir", default="live/prints/pku_demo")
     ap.add_argument("--sizes-mm", default="42,30")
     args = ap.parse_args()
 
