@@ -1,7 +1,9 @@
 // Host harness for the full-board region path (main.cpp command_full_region):
 //
 //   full_region_harness <region.rgb565> <stored_template01.bin> <out_test01.bin> <out_temp01.bin>
+//   full_region_harness <region.rgb565> - <out_test01.bin> <out_temp01.bin> <t_red> <t_green>
 //
+// The second form is a custom board: no stored template, the page's levels.
 // region.rgb565: (2 * kWarpSize) x kWarpSize pixels, high byte first: the
 // TEMPLATE region on the left, the TEST region on the right, as the phone page
 // sends them. stored_template01.bin: the 640x640 0/1 stored template region.
@@ -44,22 +46,24 @@ static void write_file(const char *path, const std::vector<uint8_t> &b)
 
 int main(int argc, char **argv)
 {
-    if (argc != 5) {
+    if (argc != 5 && argc != 7) {
         fprintf(stderr, "usage: %s region.rgb565 stored01.bin out_test01.bin out_temp01.bin\n", argv[0]);
         return 2;
     }
     constexpr int W = kWarpSize;
     constexpr size_t N = static_cast<size_t>(kBoardPx) * kBoardPx;
     const auto rgb = read_file(argv[1], static_cast<size_t>(2 * W) * W * 2);
-    const auto stored = read_file(argv[2], N);
+    const bool custom = argc == 7;
+    const auto stored = custom ? std::vector<uint8_t>(N, 0) : read_file(argv[2], N);
     std::vector<uint8_t> temp(N), test(N), scratch(N), wr(W * W), wg(W * W);
-    const AlignResult at = align_rectified_color(rgb.data(), 2 * W, W, 0, 0, stored.data(), -1, -1,
-                                                 temp.data(), wr.data(), wg.data());
+    const AlignResult at = align_rectified_color(
+        rgb.data(), 2 * W, W, 0, 0, custom ? nullptr : stored.data(), custom ? atoi(argv[5]) : -1,
+        custom ? atoi(argv[6]) : -1, temp.data(), wr.data(), wg.data());
     if (!at.ok) {
         printf("ok=0 msg=%s\n", at.message);
         return 1;
     }
-    const LocalRefine lrt = refine_local(temp.data(), stored.data(), scratch.data());
+    const LocalRefine lrt = custom ? LocalRefine{} : refine_local(temp.data(), stored.data(), scratch.data());
     int tdiff = 0;
     for (size_t i = 0; i < N; ++i) {
         tdiff += temp[i] != stored[i];

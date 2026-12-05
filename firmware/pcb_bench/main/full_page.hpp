@@ -40,7 +40,10 @@ td,th{border-bottom:1px solid #ddd;padding:5px 4px;text-align:left}
 <h1>Full board comparison</h1>
 <a href="/">&larr; single-sheet page</a>
 <div class="row"><div><label>Board</label><select id="bd"></select></div>
-<div><label>Test sheet</label><select id="ts"></select></div></div>
+<div id="tsw"><label>Test sheet</label><select id="ts"></select></div></div>
+<div id="cw" style="display:none"><label>Size printed on the custom sheets (width x height)</label>
+<div class="row"><input id="cwv" inputmode="numeric" placeholder="2920" style="font-size:17px;padding:10px"><input id="chv" inputmode="numeric" placeholder="2320" style="font-size:17px;padding:10px"></div></div>
+<label><input type="checkbox" id="direct"> the files are the board images themselves (no print, no corner squares)</label>
 <button id="bt" class="b">1. Photo of the full TEMPLATE sheet</button>
 <button id="bc">2. Photo of the TEST sheet &rarr; check the whole board</button>
 <div class="row"><button id="rr" class="g">Run again</button><button id="sp" class="g">Stop</button></div>
@@ -57,20 +60,31 @@ const $=id=>document.getElementById(id);
 let CFG=null,TPL=null,TST=null,results=[],stop=false,busy=false,action='t';
 const log=s=>{$('log').textContent+=s+'\n';$('log').scrollTop=1e9;};
 const st=s=>{$('st').textContent=s;};
-function board(){return CFG.boards[+$('bd').value];}
-function test(){return +$('ts').value;}
+function custom(){return $('bd').value==='custom';}
+function origins(L){const xs=[];for(let x=0;x+640<=L;x+=600)xs.push(x);if(xs[xs.length-1]+640<L)xs.push(L-640);return xs;}
+function board(){
+  if(!custom())return CFG.boards[+$('bd').value];
+  const w=+$('cwv').value,h=+$('chv').value,b0=CFG.boards[0];
+  if(!(w>=640&&h>=640&&(w-640)%120===0&&(h-640)%120===0))throw 'type the size printed on the custom sheet (for example 2920 x 2320)';
+  const regions=[];for(const y of origins(h))for(const x of origins(w))regions.push([x,y]);
+  return {name:'custom',custom:true,w,h,fid:b0.fid,off:b0.off,mark:b0.mark,mdx:b0.mdx,regions,tests:[{name:'custom',boxes:[]}]};
+}
+function test(){return custom()?0:+$('ts').value;}
 async function init(){
   CFG=await (await fetch('/fullboard.json')).json();
   CFG.boards.forEach((b,i)=>{const o=document.createElement('option');o.value=i;o.text='Board '+b.name+' ('+b.regions.length+' regions)';$('bd').appendChild(o);});
+  {const o=document.createElement('option');o.value='custom';o.text='Custom board (any PCB, no labels)';$('bd').appendChild(o);}
   CFG.models.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.text=m.key+(m.gate?' (gate on)':' (no gate)');$('mv').appendChild(o);});
   fillTests();
 }
 function fillTests(){
-  $('ts').innerHTML='';
+  $('ts').innerHTML='';$('cw').style.display=custom()?'block':'none';$('tsw').style.visibility=custom()?'hidden':'visible';
+  if(custom())return;
   board().tests.forEach((t,i)=>{const o=document.createElement('option');o.value=i;
     const k=[...new Set(t.boxes.map(b=>CFG.classes[b[4]]))].join(', ');
     o.text='Test '+(i+1)+': '+k+' ('+t.boxes.length+')';$('ts').appendChild(o);});
 }
+$('cwv').onchange=$('chv').onchange=()=>{TPL=null;TST=null;results=[];draw();};
 $('bd').onchange=()=>{TPL=null;TST=null;results=[];fillTests();draw();st('New board: photograph its TEMPLATE sheet first.');};
 $('ts').onchange=()=>{TST=null;results=[];draw();};
 $('mv').onchange=()=>draw();
@@ -84,13 +98,21 @@ $('file').onchange=async()=>{
   try{
     st(what+': reading the photo...');
     const ph=await loadPhoto(f);
-    st(what+': looking for the corner squares...');
-    const fit=findSheet(ph,board());
+    const B=board();let fit;
+    if($('direct').checked){
+      // the image IS the board: scale it to the board's pixel size
+      const kx=ph.w/B.w,ky=ph.h/B.h;
+      fit={ok:Math.abs(Math.log(kx/ky))<0.03,H:[kx,0,0,0,ky,0,0,0,1],sm:small(ph,1400),
+           note:'image used as the board ('+kx.toFixed(2)+' image px per board px)',
+           msg:'the image shape does not match the board size '+B.w+' x '+B.h+'.'};
+    }else{st(what+': looking for the corner squares...');fit=findSheet(ph,B);}
     ph.H=fit.H;ph.fit=fit;
     showDetection(ph,fit);
     log(what+' photo '+ph.w+'x'+ph.h+': '+fit.note);
     if(!fit.ok){st(what+' FAILED: '+fit.msg+' Retake the photo.');return;}
-    if(action==='t'){TPL=ph;TST=null;results=[];draw();st('Template OK ('+fit.note+'). Now the TEST sheet (button 2).');}
+    if(action==='t'){
+      if(B.custom){ph.levels=levels(ph,B);log('copper levels on the template photo: red '+ph.levels[0]+', green '+ph.levels[1]);}
+      TPL=ph;TST=null;results=[];draw();st('Template OK ('+fit.note+'). Now the TEST sheet (button 2).');}
     else{TST=ph;results=[];runAll();}
   }catch(e){st(what+' FAILED: '+e);log(String(e&&e.stack||e));}
 };
@@ -224,6 +246,19 @@ function showDetection(ph,fit){
     fit.q.forEach((o,i)=>i?x.lineTo(o.x*k,o.y*k):x.moveTo(o.x*k,o.y*k));x.closePath();x.stroke();
     x.fillStyle='#f00';x.font='bold 18px sans-serif';x.fillText('TL',fit.q[0].x*k+8,fit.q[0].y*k-8);}
 }
+// ---- custom board: copper levels by the training rule (data/binarize.py
+// binarize_board): Otsu on red finds exposed metal, then Otsu on green over
+// the rest finds copper under the solder mask ----
+function otsu(h){let tot=0,sum=0;for(let i=0;i<256;i++){tot+=h[i];sum+=i*h[i];}
+  let w0=0,s0=0,best=-1,bt=255;for(let t=0;t<256;t++){w0+=h[t];s0+=t*h[t];const w1=tot-w0;if(!w0||!w1)continue;
+    const m0=s0/w0,m1=(sum-s0)/w1,v=w0*w1*(m0-m1)*(m0-m1);if(v>best){best=v;bt=t;}}return bt;}
+function levels(ph,B){
+  const step=Math.max(1,Math.round(Math.sqrt(B.w*B.h/1.5e6))),n=Math.floor(B.w/step),m=Math.floor(B.h/step);
+  const px=new Uint8ClampedArray(n*m*4);warp(ph,0,0,n,m,step,px,0,n);
+  const hr=new Float64Array(256);for(let i=0;i<n*m;i++)hr[px[4*i]]++;
+  const tr=otsu(hr),hg=new Float64Array(256);for(let i=0;i<n*m;i++)if(px[4*i]<=tr)hg[px[4*i+1]]++;
+  return [tr,otsu(hg)];
+}
 // ---- regions ----
 async function runAll(){
   busy=true;stop=false;results=[];const B=board(),T=test(),W=CFG.warp,M=CFG.margin;
@@ -241,12 +276,13 @@ async function runAll(){
     let txt='',ok=false;
     for(let tries=0;tries<3&&!ok;tries++){
       try{st('Region '+(r+1)+' of '+B.regions.length+': chip is checking it...');
-        const resp=await fetch('/upload?board=0&action=f&fb='+$('bd').value+'&ft='+T+'&fr='+r,{method:'POST',body:blob,headers:{'Content-Type':'image/jpeg'}});
+        const q=B.custom?('fb=99&ft=0&fr='+r+'&tr='+TPL.levels[0]+'&tg='+TPL.levels[1]+'&x0='+x0+'&y0='+y0):('fb='+$('bd').value+'&ft='+T+'&fr='+r);
+        const resp=await fetch('/upload?board=0&action=f&'+q,{method:'POST',body:blob,headers:{'Content-Type':'image/jpeg'}});
         txt=await resp.text();ok=resp.ok&&txt.startsWith('OK');
         if(!ok&&/busy/.test(txt)){await new Promise(z=>setTimeout(z,1500));}else if(!ok)break;
       }catch(e){txt=String(e);await new Promise(z=>setTimeout(z,1500));}}
     const res=parse(txt,r);results.push(res);
-    log('region '+r+' ('+x0+','+y0+'): '+(res.ok?('template '+res.tdiff.toFixed(1)+'% off stored, test '+res.diff.toFixed(1)+'% differ, '+res.ms.toFixed(0)+' ms'):'FAILED '+txt.trim()));
+    log('region '+r+' ('+x0+','+y0+'): '+(res.ok?((B.custom?'':'template '+res.tdiff.toFixed(1)+'% off stored, ')+'test '+res.diff.toFixed(1)+'% differ, '+res.ms.toFixed(0)+' ms'):'FAILED '+txt.trim()));
     draw();
   }
   st((stop?'Stopped':'Done')+': '+results.filter(r=>r.ok).length+' of '+B.regions.length+' regions in '+((Date.now()-t0)/1000).toFixed(0)+' s.');
@@ -262,7 +298,8 @@ function parse(txt,r){
       o.models[p[1]]={gate:+p[2],run:+p[3],ms:+p[4],fired:f,fp,found:p[7]==='-'?[]:p[7].split(',').map(Number)};}}
   if(!o.ms)o.ms=0;return o;
 }
-function draw(){
+function draw(){try{draw1();}catch(e){}}
+function draw1(){
   const B=board(),T=B.tests[test()],c=$('res'),k=Math.min(760,B.w)/B.w;
   if(!TST){c.width=10;c.height=10;$('tb').innerHTML='';return;}
   c.width=Math.round(B.w*k);c.height=Math.round(B.h*k);
@@ -274,7 +311,7 @@ function draw(){
   for(const res of results){if(!res.ok)continue;const m=res.models[key];if(!m)continue;const [x0,y0]=B.regions[res.r];
     m.found.forEach(i=>found.add(i));
     for(let t=0;t<25;t++){if(!m.fired[t])continue;const tx=x0+(t%5)*S,ty=y0+((t/5)|0)*S;
-      x.lineWidth=2;x.strokeStyle=m.fp[t]?'#f80':'#08f';x.strokeRect(tx*k+1,ty*k+1,TS*k-2,TS*k-2);
+      x.lineWidth=2;x.strokeStyle=B.custom?'#e0f':m.fp[t]?'#f80':'#08f';x.strokeRect(tx*k+1,ty*k+1,TS*k-2,TS*k-2);
       x.fillStyle=x.strokeStyle;x.font='11px sans-serif';
       x.fillText(CFG.classes.filter((_,c)=>m.fired[t]>>c&1).join(','),tx*k+3,ty*k+12);}
     x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=1;x.strokeRect(x0*k,y0*k,640*k,640*k);}
@@ -284,6 +321,7 @@ function draw(){
 }
 function table(){
   const B=board(),T=B.tests[test()],done=results.filter(r=>r.ok);
+  if(B.custom)return tableCustom(B,done);
   let h='<tr><th>model</th><th>defects found</th><th>false alarms</th><th>classifier ran on</th><th>chip ms</th></tr>';
   for(const m of CFG.models){const found=new Set(),fp=new Set();let run=0,ms=0;
     for(const res of done){const o=res.models[m.key];if(!o)continue;const [x0,y0]=B.regions[res.r];
@@ -292,6 +330,16 @@ function table(){
     h+='<tr><td>'+m.key+'</td><td><b>'+found.size+' / '+T.boxes.length+'</b></td><td>'+fp.size+'</td><td>'+run+' / '+(25*done.length)+' tiles</td><td>'+ms.toFixed(0)+'</td></tr>';}
   const al=done.reduce((s,r)=>s+r.ms,0);
   h+='<tr><td colspan="5" style="font-size:12px;color:#555">'+done.length+' of '+B.regions.length+' regions checked, '+(al/1000).toFixed(1)+' s on the chip in total. A defect counts once if any region finds it; a false alarm counts once per (tile, class) of the global tile grid.</td></tr>';
+  $('tb').innerHTML=h;
+}
+function tableCustom(B,done){
+  let h='<tr><th>model</th><th>tiles flagged</th><th>(tile, class) detections</th><th>classifier ran on</th><th>chip ms</th></tr>';
+  for(const m of CFG.models){const tiles=new Set(),det=new Set();let run=0,ms=0;
+    for(const res of done){const o=res.models[m.key];if(!o)continue;const [x0,y0]=B.regions[res.r];run+=o.run;ms+=o.ms;
+      for(let t=0;t<25;t++){if(!o.fired[t])continue;const k=((x0/CFG.stride)+t%5)+','+((y0/CFG.stride)+((t/5)|0));tiles.add(k);
+        for(let c=0;c<6;c++)if(o.fired[t]>>c&1)det.add(k+','+CFG.classes[c]);}}
+    h+='<tr><td>'+m.key+'</td><td><b>'+tiles.size+'</b></td><td>'+det.size+'</td><td>'+run+' / '+(25*done.length)+' tiles</td><td>'+ms.toFixed(0)+'</td></tr>';}
+  h+='<tr><td colspan="5" style="font-size:12px;color:#555">Custom board: no labels, so these are what each model flags (purple boxes on the board), not recall. '+done.length+' of '+B.regions.length+' regions checked.</td></tr>';
   $('tb').innerHTML=h;
 }
 init().catch(e=>st('Could not load the board list: '+e));

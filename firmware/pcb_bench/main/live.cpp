@@ -1299,6 +1299,10 @@ AlignResult align_rectified_color(const uint8_t *rgb565, int w, int h, int x_off
     }
     int tr = t_red;
     int tg = t_green;
+    if ((tr < 0 || tg < 0) && template_board == nullptr) {
+        snprintf(r.message, sizeof(r.message), "no template and no copper levels");
+        return r;
+    }
     if (tr < 0 || tg < 0) {
         ThresholdFit fit;
         for (int y = 0; y < kBoardPx; ++y) {
@@ -1331,7 +1335,14 @@ AlignResult align_rectified_color(const uint8_t *rgb565, int w, int h, int x_off
         warp_r[i] = no_copper(warp_r[i], warp_g[i], tr, tg);
     }
     yield_now();
-    shift_search(warp_r, template_board, r, out_test);
+    if (template_board != nullptr) {
+        shift_search(warp_r, template_board, r, out_test);
+    } else {   // no reference (custom board template): the centre, unshifted
+        for (int y = 0; y < kBoardPx; ++y) {
+            memcpy(out_test + static_cast<size_t>(y) * kBoardPx,
+                   warp_r + static_cast<size_t>(y + kShiftRadius) * kWarpSize + kShiftRadius, kBoardPx);
+        }
+    }
     r.board_side_px = static_cast<float>(kBoardPx);
     r.orientation = 0;
     r.ok = true;

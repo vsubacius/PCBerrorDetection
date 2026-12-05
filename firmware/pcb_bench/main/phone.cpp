@@ -231,11 +231,22 @@ esp_err_t upload_post(httpd_req_t *req)
 
     xSemaphoreTake(g_done, 0);   // clear a stale signal
     xSemaphoreTake(g_lock, portMAX_DELAY);
-    g_job = {rgb, w, h, board, action[0], -1, -1, -1, buf, n};   // the JPEG goes to the PC log too
+    g_job = Job{};
+    g_job.rgb565 = rgb;
+    g_job.w = w;
+    g_job.h = h;
+    g_job.board = board;
+    g_job.action = action[0];
+    g_job.jpeg = buf;              // the JPEG goes to the PC log too
+    g_job.jpeg_len = n;
     if (action[0] == 'f') {
         g_job.full_board = query_int(query, "fb", -1);
         g_job.full_test = query_int(query, "ft", -1);
         g_job.full_region = query_int(query, "fr", -1);
+        g_job.custom_t_red = query_int(query, "tr", -1);
+        g_job.custom_t_green = query_int(query, "tg", -1);
+        g_job.custom_x0 = query_int(query, "x0", 0);
+        g_job.custom_y0 = query_int(query, "y0", 0);
     }
     g_pending = true;
     xSemaphoreGive(g_lock);

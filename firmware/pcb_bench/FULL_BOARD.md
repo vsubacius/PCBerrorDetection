@@ -67,6 +67,36 @@ Photo tips: the whole sheet in the frame and as large as possible, straight down
 even light (no lamp on one side, no phone shadow), the same light for TEMPLATE and TEST.
 The phone may be held in any rotation.
 
+## Any PCB ("Custom board")
+
+The stored boards come with labels, so the page can count found and missed defects.
+To try **any** board, use a template image and a defective image of it:
+
+1. Make the print sheets (run once on the PC, from the repo root):
+
+       python firmware/tools/make_custom_sheet.py --template good.jpg --test bad.jpg --width-mm 100 --name myboard
+
+   `--width-mm` is the **real** width of the board in the image, not the print size. The models learned
+   copper at 22.4 px per real mm, so the tool resamples the images to that scale. If you do not know the width,
+   use `--pitch-px N` instead: N is the distance in image pixels between two neighbouring pins of a
+   2.54 mm header. The tool aligns the test image to the template, pads both, and writes
+   `live/prints/custom/custom_myboard_{letter,tabloid}.pdf` (TEMPLATE and TEST page). It also writes
+   the two scaled images `custom_myboard_{template,test}_scaled.png`.
+2. Print at any size. Each sheet shows a **size code**, for example `2920 x 2320`.
+3. On `/full`, choose **Board: Custom board**, type the size code, and photograph the TEMPLATE
+   and then the TEST sheet, as for the stored boards.
+
+What changes for a custom board:
+- There is no stored template. The page measures the copper levels on the template photo with the training rule
+  (Otsu on red for exposed metal, then Otsu on green for copper under the solder mask,
+  as `data/binarize.py`) and sends them with every region.
+- There are no labels. The board shows what each model flags (purple tiles with class names), and the table
+  counts flagged tiles, (tile, class) detections and the tiles the classifier ran on. It does not show recall.
+
+**No print:** tick "the files are the board images themselves" and pick the two
+`*_scaled.png` files instead of photos. The page then skips the corner squares. This is a quick
+digital check of the same chip pipeline.
+
 ## How it works
 
 The phone does what needs the whole photo, so the chip only ever holds one region:
@@ -102,6 +132,9 @@ defects found here and their ids, TP/FP, tiles run, times, memory).
 This makes simulated phone photos of the sheets and drives the real page in headless
 Chromium. Every region goes through the chip's own alignment code, compiled for the
 PC. Results on 2026-12-05: board 06 at 0.94 photo px per board px, every region aligned, and the
-binarized test region within 0.5–3 % of the PC binarization. The gate passed 24 of
+binarized test region within 0.5–3 % of the PC binarization.
+Custom board (PKU board 11 spur photo through `make_custom_sheet.py --pitch-px 103`): the page's
+Otsu levels were (69, 85) from the simulated photo and (63, 78) from the file directly, against
+(62, 78) on the PC. All 9 regions aligned. The gate passed 24 of
 500 tiles and every reachable defect, also with the photo upside down. On board 11 the gate
 passes more tiles (about 90 of 225), because this board is fine-pitched at the training scale.

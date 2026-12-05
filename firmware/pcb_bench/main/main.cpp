@@ -1537,46 +1537,66 @@ __attribute__((format(printf, 4, 5))) int append(char *buf, size_t cap, int n, c
 void command_full_region(const pcb::phone::Job &job)
 {
     const int64_t t_start = esp_timer_get_time();
-    if (job.full_board < 0 || job.full_board >= g_full.n) {
+    // Custom board: any PCB. No stored template and no labels; the page sends
+    // the copper levels it measured on the template photo and the region origin.
+    const bool custom = job.full_board == pcb::phone::kCustomBoard;
+    if (!custom && (job.full_board < 0 || job.full_board >= g_full.n)) {
         phone_note("FAILED: no full board %d in this build\n", job.full_board);
         return;
     }
-    const pcb::full::Board &fb = g_full.boards[job.full_board];
-    const pcb::full::Header &h = *fb.header;
-    const int test = job.full_test;
+    const pcb::full::Board *fbp = custom ? nullptr : &g_full.boards[job.full_board];
+    const int test = custom ? 0 : job.full_test;
     const int region = job.full_region;
-    if (test < 0 || test >= static_cast<int>(h.n_tests) || region < 0 ||
-        region >= static_cast<int>(h.n_regions)) {
-        phone_note("FAILED: board %.4s has no test %d / region %d\n", h.board, test, region);
+    char bname[8] = "custom";
+    char test_name[32] = "custom";
+    int x0 = job.custom_x0;
+    int y0 = job.custom_y0;
+    if (!custom) {
+        const pcb::full::Header &h = *fbp->header;
+        if (test < 0 || test >= static_cast<int>(h.n_tests) || region < 0 ||
+            region >= static_cast<int>(h.n_regions)) {
+            phone_note("FAILED: board %.4s has no test %d / region %d\n", h.board, test, region);
+            return;
+        }
+        memset(bname, 0, sizeof(bname));
+        memcpy(bname, h.board, 4);
+        snprintf(test_name, sizeof(test_name), "%.31s", fbp->tests[test].name);
+        x0 = fbp->regions[2 * region];
+        y0 = fbp->regions[2 * region + 1];
+    } else if (job.custom_t_red < 0 || job.custom_t_green < 0 || region < 0) {
+        phone_note("FAILED: custom board region without copper levels\n");
         return;
     }
-    char bname[5] = {};
-    memcpy(bname, h.board, 4);
     constexpr int W = pcb::live::kWarpSize;
     if (job.w != 2 * W || job.h != W) {
         phone_note("FAILED: expected a %dx%d region image, got %dx%d\n", 2 * W, W, job.w, job.h);
         return;
     }
     ESP_LOGI(TAG, "");
-    ESP_LOGI(TAG, "######## full board %.4s, test %d (%s), region %d of %u at (%u,%u) ########",
-             h.board, test + 1, fb.tests[test].name, region, static_cast<unsigned>(h.n_regions),
-             static_cast<unsigned>(fb.regions[2 * region]),
-             static_cast<unsigned>(fb.regions[2 * region + 1]));
+    ESP_LOGI(TAG, "######## full board %s, test %d (%s), region %d at (%d,%d) ########", bname,
+             test + 1, test_name, region, x0, y0);
 
-    // Template half: levels fitted against the stored template region.
-    pcb::full::unpack_region(fb, region, g.board.temp);
+    // Template half. Stored board: levels fitted against the stored template
+    // region. Custom board: the page's levels, no reference.
     int64_t t = esp_timer_get_time();
+    if (!custom) {
+        pcb::full::unpack_region(*fbp, region, g.board.temp);
+    }
     const pcb::live::AlignResult at = pcb::live::align_rectified_color(
-        job.rgb565, job.w, job.h, 0, 0, g.board.temp, -1, -1, g_full_temp, g.warp, g.warp_g);
+        job.rgb565, job.w, job.h, 0, 0, custom ? nullptr : g.board.temp,
+        custom ? job.custom_t_red : -1, custom ? job.custom_t_green : -1, g_full_temp, g.warp,
+        g.warp_g);
     if (!at.ok) {
         phone_note("FAILED: template region: %s\n", at.message);
         return;
     }
-    const pcb::live::LocalRefine lrt =
-        pcb::live::refine_local(g_full_temp, g.board.temp, g.refine_scratch);
+    int max_tshift = 0;
     int tdiff = 0;
-    for (int i = 0; i < pcb::kBoardSize * pcb::kBoardSize; ++i) {
-        tdiff += g_full_temp[i] != g.board.temp[i];
+    if (!custom) {
+        max_tshift = pcb::live::refine_local(g_full_temp, g.board.temp, g.refine_scratch).max_shift;
+        for (int i = 0; i < pcb::kBoardSize * pcb::kBoardSize; ++i) {
+            tdiff += g_full_temp[i] != g.board.temp[i];
+        }
     }
     // Test half: the template's levels, aligned to the template as photographed.
     const pcb::live::AlignResult ac = pcb::live::align_rectified_color(
@@ -1590,16 +1610,20 @@ void command_full_region(const pcb::phone::Job &job)
         pcb::live::refine_local(g.board.test, g_full_temp, g.refine_scratch);
     memcpy(g.board.temp, g_full_temp, static_cast<size_t>(pcb::kBoardSize) * pcb::kBoardSize);
     const double align_ms = (esp_timer_get_time() - t) / 1000.0;
-    const double tdiff_pct = 100.0 * tdiff / (pcb::kBoardSize * pcb::kBoardSize);
+    const double tdiff_pct = custom ? -1.0 : 100.0 * tdiff / (pcb::kBoardSize * pcb::kBoardSize);
     ESP_LOGI(TAG, "levels red %d green %d; template vs stored %.2f%% differ (tile shift up to %d); "
                   "test shift (%d,%d), %.2f%% -> %.2f%% differ from the template; %.0f ms",
-             at.t_red, at.t_green, tdiff_pct, lrt.max_shift, ac.shift_x, ac.shift_y,
+             at.t_red, at.t_green, tdiff_pct, max_tshift, ac.shift_x, ac.shift_y,
              lr.before_pct, lr.after_pct, align_ms);
-    phone_note("OK board %.4s test %d region %d\n", h.board, test, region);
+    phone_note("OK board %s test %d region %d\n", bname, test, region);
     phone_note("A %.2f %.2f %d %d %d %d %.0f\n", tdiff_pct, lr.after_pct, at.t_red, at.t_green,
                ac.shift_x, ac.shift_y, align_ms);
 
-    const pcb::BlobBoardMeta &meta = pcb::full::region_meta(fb, test, region);
+    // No labels on a custom board: score against an empty meta (every firing
+    // then counts as "fp"; the page shows them as detections instead).
+    static pcb::BlobBoardMeta empty_meta;
+    memset(&empty_meta, 0, sizeof(empty_meta));
+    const pcb::BlobBoardMeta &meta = custom ? empty_meta : pcb::full::region_meta(*fbp, test, region);
     for (int v = 0; v < kNumVariants; ++v) {
         const Variant &var = variant(v, g.set);
         dl::Model *model = v == g_variant ? g.model : load_model(var);
@@ -1651,10 +1675,10 @@ void command_full_region(const pcb::phone::Job &job)
         rec.add_str("source", "phone");
         rec.add_str("full_board", bname);
         rec.add_int("test", test + 1);
-        rec.add_str("test_name", fb.tests[test].name);
+        rec.add_str("test_name", test_name);
         rec.add_int("region", region);
-        rec.add_int("x0", fb.regions[2 * region]);
-        rec.add_int("y0", fb.regions[2 * region + 1]);
+        rec.add_int("x0", x0);
+        rec.add_int("y0", y0);
         rec.add_int("system_gate", var.system_gate);
         rec.add_int("t_red", at.t_red);
         rec.add_int("t_green", at.t_green);

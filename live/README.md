@@ -10,6 +10,7 @@
 | `pcb_log.txt` | full serial log |
 | `prints/pku_ablation/` | color print sheets (60/70 mm) and answer keys for the ablation boards |
 | `prints/pku_full/` | full-board sheets (boards 06 and 11, Letter and 11x17) and answer keys: `firmware/pcb_bench/FULL_BOARD.md` |
+| `prints/custom/` | sheets for any PCB, from `firmware/tools/make_custom_sheet.py` |
 | `prints/pku_demo/` | output of `firmware/tools/make_color_prints.py` (default) |
 | `archive/2026-12-03/` | the Dec 2–3 trial runs, kept out of the way of new results |
 

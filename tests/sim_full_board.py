@@ -146,24 +146,46 @@ def main() -> None:
     ap.add_argument("--test", type=int, default=1)
     ap.add_argument("--flip", action="store_true", help="photos upside down")
     ap.add_argument("--out", default="/tmp/sim_full")
+    ap.add_argument("--custom", default="",
+                    help="custom board: prefix of make_custom_sheet.py's *_template_scaled.png / "
+                         "*_test_scaled.png (e.g. live/prints/custom/custom_myboard)")
+    ap.add_argument("--direct", action="store_true",
+                    help="give the page the scaled board images themselves (no print, no photo)")
     ap.add_argument("--chromium", default="", help="browser binary, if Playwright has none")
     args = ap.parse_args()
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     boards = parse_blob(Path(args.blob))
-    bi = [b["name"] for b in boards].index(args.board)
-    B = boards[bi]
-    temp_rgb, temp_mask, thr, tests = mf.load_pair(Path(args.root), args.board)
-    fill = np.median(temp_rgb[temp_mask == 1], axis=0).astype(np.uint8)
-    t = args.test - 1
-    test_rgb = tests[t][2]
-    test_mask, _ = binarize_board(test_rgb, thresholds=thr)
-    pad = lambda m: np.pad(m, ((0, B["h"] - m.shape[0]), (0, B["w"] - m.shape[1])),
-                           constant_values=1)
-    test_mask, temp_mask = pad(test_mask), pad(temp_mask)
-    (out / "template.jpg").write_bytes(fake_photo(mf.pad_to(temp_rgb, fill), 1, args.flip))
-    (out / "test.jpg").write_bytes(fake_photo(mf.pad_to(test_rgb, fill), 2, args.flip))
+    if args.custom:
+        t_img = np.asarray(Image.open(args.custom + "_template_scaled.png").convert("RGB"))
+        d_img = np.asarray(Image.open(args.custom + "_test_scaled.png").convert("RGB"))
+        _, thr = binarize_board(t_img)
+        test_mask, _ = binarize_board(d_img, thresholds=thr)
+        bi, t = 99, 0
+        B = {"name": "custom", "w": t_img.shape[1], "h": t_img.shape[0], "template": None,
+             "regions": [[x, y] for y in mf.origins(t_img.shape[0]) for x in mf.origins(t_img.shape[1])]}
+        images = (t_img, d_img)
+    else:
+        bi = [b["name"] for b in boards].index(args.board)
+        B = boards[bi]
+        temp_rgb, temp_mask, thr, tests = mf.load_pair(Path(args.root), args.board)
+        fill = np.median(temp_rgb[temp_mask == 1], axis=0).astype(np.uint8)
+        t = args.test - 1
+        test_rgb = tests[t][2]
+        test_mask, _ = binarize_board(test_rgb, thresholds=thr)
+        pad = lambda m: np.pad(m, ((0, B["h"] - m.shape[0]), (0, B["w"] - m.shape[1])),
+                               constant_values=1)
+        test_mask = pad(test_mask)
+        images = (mf.pad_to(temp_rgb, fill), mf.pad_to(test_rgb, fill))
+    if args.direct:
+        Image.fromarray(images[0]).save(out / "template.png")
+        Image.fromarray(images[1]).save(out / "test.png")
+        files = (out / "template.png", out / "test.png")
+    else:
+        (out / "template.jpg").write_bytes(fake_photo(images[0], 1, args.flip))
+        (out / "test.jpg").write_bytes(fake_photo(images[1], 2, args.flip))
+        files = (out / "template.jpg", out / "test.jpg")
 
     cfg = {"warp": WARP, "margin": MARGIN, "tile": 160, "stride": 120, "classes": CLASSES,
            "models": [{"key": "oracle", "gate": 1, "label": "true classes where the gate fires"}],
@@ -201,13 +223,19 @@ def main() -> None:
             v = ((img[..., 0] >> 3) << 11) | ((img[..., 1] >> 2) << 5) | (img[..., 2] >> 3)
             rgb565 = np.stack([v >> 8, v & 255], -1).astype(np.uint8).tobytes()
             x0, y0 = B["regions"][fr]
-            stored = B["template"][y0:y0 + 640, x0:x0 + 640].astype(np.uint8)
             with tempfile.TemporaryDirectory() as d:
                 d = Path(d)
                 (d / "r.rgb565").write_bytes(rgb565)
-                (d / "s.bin").write_bytes(stored.tobytes())
-                res = subprocess.run([args.harness, d / "r.rgb565", d / "s.bin", d / "t.bin",
-                                      d / "m.bin"], capture_output=True, text=True)
+                if fb == 99:
+                    assert (int(q["x0"][0]), int(q["y0"][0])) == (x0, y0)
+                    cmd = [args.harness, d / "r.rgb565", "-", d / "t.bin", d / "m.bin",
+                           q["tr"][0], q["tg"][0]]
+                    print(f"  region {fr}: page levels r={q['tr'][0]} g={q['tg'][0]} (PC Otsu {thr})")
+                else:
+                    stored = B["template"][y0:y0 + 640, x0:x0 + 640].astype(np.uint8)
+                    (d / "s.bin").write_bytes(stored.tobytes())
+                    cmd = [args.harness, d / "r.rgb565", d / "s.bin", d / "t.bin", d / "m.bin"]
+                res = subprocess.run(cmd, capture_output=True, text=True)
                 kv = dict(p.split("=", 1) for p in res.stdout.split() if "=" in p)
                 if kv.get("ok") != "1":
                     self.send(200, "FAILED: " + res.stdout, "text/plain")
@@ -216,8 +244,12 @@ def main() -> None:
             truth = test_mask[y0:y0 + 640, x0:x0 + 640]
             err = float((live_test != truth).mean() * 100)
             gate = [int(g) for g in kv["gate"].split(",")]
-            meta = B["metas"][t][fr]
-            fired = [meta["y"][k] if gate[k] > 5 else 0 for k in range(25)]
+            if fb == 99:
+                meta = {"y": [0] * 25, "ign": [0] * 25, "defects": []}
+                fired = [1 if gate[k] > 5 else 0 for k in range(25)]
+            else:
+                meta = B["metas"][t][fr]
+                fired = [meta["y"][k] if gate[k] > 5 else 0 for k in range(25)]
             found = [gid for cls, gid, mask in meta["defects"]
                      if any(mask >> k & 1 and fired[k] >> cls & 1 for k in range(25))]
             stats.append((fr, x0, y0, kv["tdiff_pct"], kv["after_pct"], err, sum(g > 5 for g in gate),
@@ -225,7 +257,8 @@ def main() -> None:
             body = (f"OK board {B['name']} test {t} region {fr}\n"
                     f"A {kv['tdiff_pct']} {kv['after_pct']} {kv['t_red']} {kv['t_green']} 0 0 1\n"
                     f"M oracle 1 {sum(g > 5 for g in gate)} 1 "
-                    + "".join(f"{f:02x}" for f in fired) + " " + "00" * 25 + " "
+                    + "".join(f"{f:02x}" for f in fired) + " "
+                    + ("".join(f"{f:02x}" for f in fired) if fb == 99 else "00" * 25) + " "
                     + (",".join(map(str, found)) or "-") + "\nT 1\n")
             self.send(200, body, "text/plain")
 
@@ -240,11 +273,18 @@ def main() -> None:
         pg.on("console", lambda m: print("[page]", m.text))
         pg.goto(url)
         pg.wait_for_function("document.getElementById('bd').options.length>0")
-        pg.select_option("#bd", str(bi))
-        pg.select_option("#ts", str(t))
+        if args.custom:
+            pg.select_option("#bd", "custom")
+            pg.fill("#cwv", str(B["w"]))
+            pg.fill("#chv", str(B["h"]))
+        else:
+            pg.select_option("#bd", str(bi))
+            pg.select_option("#ts", str(t))
+        if args.direct:
+            pg.check("#direct")
         with pg.expect_file_chooser() as fc:
             pg.click("#bt")
-        fc.value.set_files(str(out / "template.jpg"))
+        fc.value.set_files(str(files[0]))
         pg.wait_for_function("/Template OK|FAILED/.test(document.getElementById('st').textContent)",
                              timeout=120000)
         print("template:", pg.inner_text("#st"))
@@ -253,7 +293,7 @@ def main() -> None:
             raise SystemExit(1)
         with pg.expect_file_chooser() as fc:
             pg.click("#bc")
-        fc.value.set_files(str(out / "test.jpg"))
+        fc.value.set_files(str(files[1]))
         pg.wait_for_function("/^(Done|Stopped)|FAILED/.test(document.getElementById('st').textContent)",
                              timeout=600000)
         print("test:", pg.inner_text("#st"))

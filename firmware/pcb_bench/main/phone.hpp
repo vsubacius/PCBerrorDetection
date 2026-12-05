@@ -20,6 +20,7 @@ constexpr const char *kPassword = "pcbdemo123";
 constexpr int kMaxW = 1600;
 constexpr int kMaxH = 1600;
 constexpr size_t kMaxJpegBytes = 3u << 20;
+constexpr int kCustomBoard = 99;   // full-board mode: any PCB, no stored template or labels
 
 struct Job {
     uint8_t *rgb565 = nullptr;   // PSRAM, w*h*2 bytes; owned by the phone module
@@ -31,6 +32,10 @@ struct Job {
     int full_board = -1;         // action 'f': which full board, test photo and region
     int full_test = -1;
     int full_region = -1;
+    int custom_t_red = -1;       // custom board (full_board == kCustomBoard): copper levels the
+    int custom_t_green = -1;     // page measured on the template photo, and the region origin
+    int custom_x0 = 0;
+    int custom_y0 = 0;
     uint8_t *jpeg = nullptr;     // the uploaded photo (PSRAM), freed with the job
     size_t jpeg_len = 0;
 };
