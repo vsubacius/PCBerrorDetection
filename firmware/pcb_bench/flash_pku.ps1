@@ -5,6 +5,8 @@
 #
 #   -Dataset pku_ablation          all 5 ablation models, boards 0-9 (live/prints/pku_ablation)
 #   -Dataset pku_ablation -Phone   same, but iPhone over Wi-Fi; the OV3660 is off
+#   -Dataset pku_full              the ablation build plus the phone page's FULL-BOARD
+#                                  comparison (always the phone build; FULL_BOARD.md)
 #   -Dataset pku_demo              the color demo (default)
 #   -Dataset pku | deeppcb         stored-image benchmark builds
 #   -BuildOnly                     compile only, no board needed
@@ -12,7 +14,7 @@
 #
 # Usage (from this folder):  .\flash_pku.ps1 -Dataset pku_ablation -Phone
 param([string]$Port = "",
-      [ValidateSet("pku_demo","pku","deeppcb","pku_ablation")][string]$Dataset = "pku_demo",
+      [ValidateSet("pku_demo","pku","deeppcb","pku_ablation","pku_full")][string]$Dataset = "pku_demo",
       [switch]$NoMonitor, [switch]$BuildOnly, [switch]$Phone,
       [string]$IdfPath = "",
       [string]$IdfTools = "",
@@ -67,6 +69,7 @@ if (-not (Get-Command idf.py -ErrorAction SilentlyContinue)) {
 
 $fw = $PSScriptRoot                                   # firmware/pcb_bench
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
+if ($Dataset -eq "pku_full") { $Phone = $true }   # the full-board page is phone-only
 $build = "build_$Dataset"
 $phoneArg = "-DPCB_PHONE=0"
 if ($Phone) { $build = "build_${Dataset}_phone"; $phoneArg = "-DPCB_PHONE=1" }

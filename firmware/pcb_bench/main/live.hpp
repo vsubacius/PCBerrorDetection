@@ -142,6 +142,17 @@ AlignResult align_frame_color(const Frame &gray_small, const ColorFrame &color,
                               const uint8_t *template_board, int t_red, int t_green,
                               uint8_t *out_test, uint8_t *warp_r, uint8_t *warp_g);
 
+// Full-board mode (phone page has already rectified the photo): the region is
+// the kWarpSize x kWarpSize block at (x_off, y_off) of an RGB565 image of
+// width w (high byte first), in board pixels -- the 640 board with a
+// kShiftRadius margin on every side. Levels are fitted to `template_board`
+// when t_red / t_green < 0 (a TEMPLATE region), otherwise used as given.
+// Writes the shifted 640x640 0/1 board to `out_test`. `template_board` may be
+// null when the levels are given (a custom board's template): no shift search.
+AlignResult align_rectified_color(const uint8_t *rgb565, int w, int h, int x_off, int y_off,
+                                  const uint8_t *template_board, int t_red, int t_green,
+                                  uint8_t *out_test, uint8_t *warp_r, uint8_t *warp_g);
+
 // Full pipeline. `template_board` is the stored 640x640 0/1 template.
 // `out_test` receives the 640x640 0/1 aligned test image.
 // `warp_scratch` must hold kWarpSize*kWarpSize bytes (resampled gray).

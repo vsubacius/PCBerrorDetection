@@ -1,0 +1,140 @@
+# Full-board comparison (phone page)
+
+The ablation sheets each show one 640 × 640 cut-out of a board. This mode checks a
+**whole** PKU board from one phone photo of its template and one of its test sheet.
+
+Two boards are included, both from the PKU **test fold**: no photo of either was used
+for training or for choosing thresholds (training used the other boards, validation
+used board 08).
+
+| Board | Size at the training scale (22.4 px/mm) | Regions of 640 px | Test sheets |
+|---|---|---|---|
+| 06 | 2868 × 2316 (padded to 2920 × 2320) | 20 | 6, one per defect class, 5 defects each (the photos the ablation boards were cut from) |
+| 11 | 1263 × 1244 (padded to 1360 × 1360) | 9 | 6, one per defect class, 5 defects each. Photographed at 40.6 px/mm in PKU, so a different capture scale |
+
+On board 06, one `short` (68 × 73 px) is not held to 70 % by any tile. It counts as a
+miss for every model, as in the tile metric everywhere else.
+
+## Print
+
+`live/prints/pku_full/`:
+
+| File | What |
+|---|---|
+| `pcb_full_board06_letter.pdf` | Board 06 on US Letter, landscape: page 1 TEMPLATE, pages 2–7 TEST 1–6 |
+| `pcb_full_board06_tabloid.pdf` | The same on 11 × 17 in (larger print, easier for the camera) |
+| `pcb_full_board11_letter.pdf`, `..._tabloid.pdf` | Board 11 |
+| `key_board06_test*.jpg`, `key_board11_test*.jpg` | Answer keys: defect boxes and the region grid |
+
+Print at 100 % ("actual size", no "fit to page"). The physical size does not matter
+to the chip (the corner squares fix the scale), but every corner square and the small
+square beside the top-left one must be on the paper.
+
+Regenerate: `python firmware/tools/make_fullboard.py --root data/PKU-DATASET`
+(writes the PDFs, the keys and `firmware/pcb_bench/models/pku_full/fullboard.bin`).
+
+## Flash
+
+From `firmware/pcb_bench/`:
+
+    .\flash_pku.ps1 -Dataset pku_full
+
+This is the `pku_ablation` phone build (same five models, same boards 0–9, same
+single-sheet page) plus the full boards. It always builds for the phone (OV3660 off)
+in its own folder, `build_pku_full_phone`, so the `pku_ablation` builds are not touched.
+To go back: `.\flash_pku.ps1 -Dataset pku_ablation -Phone`.
+
+## Use
+
+1. iPhone: join Wi-Fi **PCB-S3** (password **pcbdemo123**), open **http://192.168.4.1/full**
+   (or the "Full board comparison" link on the normal page).
+2. Pick the board (06 or 11) and the test sheet number.
+3. **1. TEMPLATE**: photograph the TEMPLATE page. Take Photo, or pick one from the library.
+   The page shows the photo with the 4 corner squares joined in green and "TL" at the
+   top-left one. It also says how many photo pixels there are per board pixel: 0.95 or more is good.
+   Below 0.75 it refuses the photo.
+4. **2. TEST**: photograph the TEST page. The page cuts the board into regions and sends
+   them to the chip one by one (each region takes a few seconds on the chip).
+5. The result: the board with every defect box green (found) or red (missed), the tiles
+   the chosen model fired on (blue = correct, orange = false alarm), and a table per model:
+   defects found, false alarms, how many tiles the classifier ran on (the rest the
+   gate skipped), and the chip time.
+
+For the next test sheet of the same board, pick it and press 2 again. The template photo is kept.
+"Run again" sends the same two photos again.
+
+Photo tips: the whole sheet in the frame and as large as possible, straight down,
+even light (no lamp on one side, no phone shadow), the same light for TEMPLATE and TEST.
+The phone may be held in any rotation.
+
+## Any PCB ("Custom board")
+
+The stored boards come with labels, so the page can count found and missed defects.
+To try **any** board, use a template image and a defective image of it:
+
+1. Make the print sheets (run once on the PC, from the repo root):
+
+       python firmware/tools/make_custom_sheet.py --template good.jpg --test bad.jpg --width-mm 100 --name myboard
+
+   `--width-mm` is the **real** width of the board in the image, not the print size. The models learned
+   copper at 22.4 px per real mm, so the tool resamples the images to that scale. If you do not know the width,
+   use `--pitch-px N` instead: N is the distance in image pixels between two neighbouring pins of a
+   2.54 mm header. The tool aligns the test image to the template, pads both, and writes
+   `live/prints/custom/custom_myboard_{letter,tabloid}.pdf` (TEMPLATE and TEST page). It also writes
+   the two scaled images `custom_myboard_{template,test}_scaled.png`.
+2. Print at any size. Each sheet shows a **size code**, for example `2920 x 2320`.
+3. On `/full`, choose **Board: Custom board**, type the size code, and photograph the TEMPLATE
+   and then the TEST sheet, as for the stored boards.
+
+What changes for a custom board:
+- There is no stored template. The page measures the copper levels on the template photo with the training rule
+  (Otsu on red for exposed metal, then Otsu on green for copper under the solder mask,
+  as `data/binarize.py`) and sends them with every region.
+- There are no labels. The board shows what each model flags (purple tiles with class names), and the table
+  counts flagged tiles, (tile, class) detections and the tiles the classifier ran on. It does not show recall.
+
+**No print:** tick "the files are the board images themselves" and pick the two
+`*_scaled.png` files instead of photos. The page then skips the corner squares. This is a quick
+digital check of the same chip pipeline.
+
+## How it works
+
+The phone does what needs the whole photo, so the chip only ever holds one region:
+
+1. **Phone page** (`main/full_page.hpp`): reads the photo at full resolution (at most 16 MP).
+   It finds the corner squares (dark, filled, square blobs, using max(R, G, B) so the green board is not
+   "dark"). It keeps the 4 that best make the sheet's rectangle and refines each centre on the
+   full-resolution pixels. The small square tells it which corner is top-left. A homography then maps
+   board pixels to photo pixels.
+2. For each region it resamples the TEMPLATE and TEST photos at board resolution, each
+   652 × 652 (the 640 region plus the 6 px margin of the shift search), side by side,
+   and POSTs that JPEG to `/upload?action=f&fb=<board>&ft=<test>&fr=<region>`.
+3. **Chip** (`main.cpp` `command_full_region`, `live.cpp` `align_rectified_color`):
+   - fits the copper levels on the template half so that they reproduce the stored
+     template region (`fullboard.bin`), the same fit as the `t` command;
+   - binarizes both halves with those levels, shift search, per-tile local refinement;
+   - runs all five models, each with its own gate setting (the baseline has no gate);
+   - scores with the region's labels (70 % rule, ignore masks) and answers the page.
+4. The page merges the regions. All region origins are multiples of 120 px, so all
+   regions share one global 160/120 tile grid. A defect counts once if any region finds
+   it. A false alarm counts once per (global tile, class).
+
+Every region also goes to the PC log: the JPEG the chip got is saved as
+`live/captures/phone_full<b>_test<t>_region<rr>_*.jpg`, and there is one row per model in
+`live/results/full_region.csv` (fields: board, test, region, levels, alignment,
+defects found here and their ids, TP/FP, tiles run, times, memory).
+
+## Check it without the board
+
+    g++ -O2 -std=c++17 -Ifirmware/pcb_bench/main tests/full_region_harness.cpp firmware/pcb_bench/main/live.cpp firmware/pcb_bench/main/gate.cpp -o /tmp/full_region_harness
+    python tests/sim_full_board.py --root data/PKU-DATASET --board 06 --test 1 [--flip]
+
+This makes simulated phone photos of the sheets and drives the real page in headless
+Chromium. Every region goes through the chip's own alignment code, compiled for the
+PC. Results on 2026-12-05: board 06 at 0.94 photo px per board px, every region aligned, and the
+binarized test region within 0.5–3 % of the PC binarization.
+Custom board (PKU board 11 spur photo through `make_custom_sheet.py --pitch-px 103`): the page's
+Otsu levels were (69, 85) from the simulated photo and (63, 78) from the file directly, against
+(62, 78) on the PC. All 9 regions aligned. The gate passed 24 of
+500 tiles and every reachable defect, also with the photo upside down. On board 11 the gate
+passes more tiles (about 90 of 225), because this board is fine-pitched at the training scale.

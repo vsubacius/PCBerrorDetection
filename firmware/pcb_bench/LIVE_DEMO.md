@@ -9,6 +9,7 @@ The results it produces land in `live/` in the repo root (`live/results/`, `live
 |---|---|
 | `.\flash_pku.ps1 -Dataset pku_ablation` | All 5 ablation models on one flash, boards 0–9, **OV3660 camera** |
 | `.\flash_pku.ps1 -Dataset pku_ablation -Phone` | Same models and boards, **iPhone over Wi-Fi**, OV3660 off |
+| `.\flash_pku.ps1 -Dataset pku_full` | The phone ablation build **plus full-board comparison** (whole boards 06 and 11, page `/full`). See [FULL_BOARD.md](FULL_BOARD.md) |
 | `.\flash_pku.ps1 -Dataset pku_demo` | The color demo (6 held-out boards) |
 | `.\flash_pku.ps1 -BuildOnly ...` | Compile only |
 | `.\monitor_pku.ps1` | Serial monitor only (opening it resets the board) |

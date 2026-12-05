@@ -36,6 +36,12 @@
 #ifndef PCB_PHONE
 #define PCB_PHONE 0
 #endif
+#ifndef PCB_FULLBOARD
+#define PCB_FULLBOARD 0
+#endif
+#if PCB_FULLBOARD
+#include "fullboard.hpp"
+#endif
 #include <stdarg.h>
 #include "driver/usb_serial_jtag.h"
 #include "driver/usb_serial_jtag_vfs.h"
@@ -1426,6 +1432,280 @@ void command_template()
     rec.emit();
 }
 
+#if PCB_FULLBOARD
+// --- full-board mode (PCB_DATASET=pku_full, FULL_BOARD.md) ------------------
+// The phone page maps a photo of the whole printed board to board pixels and
+// uploads one region at a time: a (2 x kWarpSize) x kWarpSize JPEG with the
+// TEMPLATE region on the left and the TEST region on the right, each the 640
+// board with a kShiftRadius margin. Here: fit the copper levels on the
+// template region against the stored template, binarize both, align, then
+// every model with its own gate setting, scored with the region's labels.
+
+extern "C" const uint8_t fullboard_bin_start[] asm("_binary_fullboard_bin_start");
+extern "C" const uint8_t fullboard_bin_end[] asm("_binary_fullboard_bin_end");
+
+pcb::full::Set g_full;
+uint8_t *g_full_temp = nullptr;   // 640x640 0/1: the template region as the phone saw it
+char *g_full_json = nullptr;
+
+__attribute__((format(printf, 4, 5))) int append(char *buf, size_t cap, int n, const char *fmt, ...)
+{
+    if (n < 0 || static_cast<size_t>(n) >= cap) {
+        return n;
+    }
+    va_list ap;
+    va_start(ap, fmt);
+    const int k = vsnprintf(buf + n, cap - n, fmt, ap);
+    va_end(ap);
+    return k > 0 ? std::min(n + k, static_cast<int>(cap) - 1) : n;
+}
+
+[[maybe_unused]] bool full_setup()
+{
+    const size_t size = static_cast<size_t>(fullboard_bin_end - fullboard_bin_start);
+    if (!pcb::full::parse(fullboard_bin_start, size, &g_full)) {
+        ESP_LOGE(TAG, "models/pku_full/fullboard.bin is missing or malformed");
+        return false;
+    }
+    g_full_temp = static_cast<uint8_t *>(heap_caps_malloc(
+        static_cast<size_t>(pcb::kBoardSize) * pcb::kBoardSize, MALLOC_CAP_SPIRAM));
+    constexpr size_t kCap = 24 * 1024;
+    g_full_json = static_cast<char *>(heap_caps_malloc(kCap, MALLOC_CAP_SPIRAM));
+    if (g_full_temp == nullptr || g_full_json == nullptr) {
+        ESP_LOGE(TAG, "full-board buffers: out of PSRAM");
+        return false;
+    }
+    int n = append(g_full_json, kCap, 0, "{\"warp\":%d,\"margin\":%d,\"tile\":%d,\"stride\":%d,"
+                   "\"classes\":[", pcb::live::kWarpSize, pcb::live::kShiftRadius, pcb::kTileSize,
+                   pcb::kTileStride);
+    for (int c = 0; c < pcb::kNumClasses; ++c) {
+        n = append(g_full_json, kCap, n, "%s\"%s\"", c ? "," : "", kClassNames[c]);
+    }
+    n = append(g_full_json, kCap, n, "],\"models\":[");
+    for (int v = 0; v < kNumVariants; ++v) {
+        n = append(g_full_json, kCap, n, "%s{\"key\":\"%s\",\"gate\":%d,\"label\":\"%s\"}",
+                   v ? "," : "", variant(v, g.set).key, variant(v, g.set).system_gate ? 1 : 0,
+                   variant(v, g.set).label);
+    }
+    n = append(g_full_json, kCap, n, "],\"boards\":[");
+    for (int b = 0; b < g_full.n; ++b) {
+        const pcb::full::Board &fb = g_full.boards[b];
+        const pcb::full::Header &h = *fb.header;
+        n = append(g_full_json, kCap, n,
+                   "%s{\"name\":\"%.4s\",\"w\":%u,\"h\":%u,\"pw\":%u,\"ph\":%u,\"fid\":%.1f,"
+                   "\"off\":%.1f,\"mark\":%.1f,\"mdx\":%.1f,\"regions\":[",
+                   b ? "," : "", h.board, static_cast<unsigned>(h.width),
+                   static_cast<unsigned>(h.height), static_cast<unsigned>(h.photo_w),
+                   static_cast<unsigned>(h.photo_h), h.fid_size, h.fid_offset, h.mark_size,
+                   h.mark_dx);
+        for (uint32_t r = 0; r < h.n_regions; ++r) {
+            n = append(g_full_json, kCap, n, "%s[%u,%u]", r ? "," : "",
+                       static_cast<unsigned>(fb.regions[2 * r]),
+                       static_cast<unsigned>(fb.regions[2 * r + 1]));
+        }
+        n = append(g_full_json, kCap, n, "],\"tests\":[");
+        for (uint32_t t = 0; t < h.n_tests; ++t) {
+            const pcb::full::Test &ts = fb.tests[t];
+            n = append(g_full_json, kCap, n, "%s{\"name\":\"%.31s\",\"boxes\":[", t ? "," : "",
+                       ts.name);
+            for (uint32_t k = 0; k < ts.n_boxes && k < pcb::full::kMaxBoxes; ++k) {
+                const pcb::full::Box &bx = ts.boxes[k];
+                n = append(g_full_json, kCap, n, "%s[%u,%u,%u,%u,%u]", k ? "," : "",
+                           static_cast<unsigned>(bx.x1), static_cast<unsigned>(bx.y1),
+                           static_cast<unsigned>(bx.x2), static_cast<unsigned>(bx.y2),
+                           static_cast<unsigned>(bx.cls));
+            }
+            n = append(g_full_json, kCap, n, "]}");
+        }
+        n = append(g_full_json, kCap, n, "]}");
+    }
+    n = append(g_full_json, kCap, n, "]}");
+    if (n >= static_cast<int>(kCap) - 1) {
+        ESP_LOGE(TAG, "full-board JSON does not fit in %u bytes", static_cast<unsigned>(kCap));
+        return false;
+    }
+    pcb::phone::set_full_json(g_full_json);
+    for (int b = 0; b < g_full.n; ++b) {
+        const pcb::full::Header &h = *g_full.boards[b].header;
+        ESP_LOGI(TAG, "full board %.4s: %ux%u px, %u regions, %u test photos", h.board,
+                 static_cast<unsigned>(h.width), static_cast<unsigned>(h.height),
+                 static_cast<unsigned>(h.n_regions), static_cast<unsigned>(h.n_tests));
+    }
+    return true;
+}
+
+void command_full_region(const pcb::phone::Job &job)
+{
+    const int64_t t_start = esp_timer_get_time();
+    // Custom board: any PCB. No stored template and no labels; the page sends
+    // the copper levels it measured on the template photo and the region origin.
+    const bool custom = job.full_board == pcb::phone::kCustomBoard;
+    if (!custom && (job.full_board < 0 || job.full_board >= g_full.n)) {
+        phone_note("FAILED: no full board %d in this build\n", job.full_board);
+        return;
+    }
+    const pcb::full::Board *fbp = custom ? nullptr : &g_full.boards[job.full_board];
+    const int test = custom ? 0 : job.full_test;
+    const int region = job.full_region;
+    char bname[8] = "custom";
+    char test_name[32] = "custom";
+    int x0 = job.custom_x0;
+    int y0 = job.custom_y0;
+    if (!custom) {
+        const pcb::full::Header &h = *fbp->header;
+        if (test < 0 || test >= static_cast<int>(h.n_tests) || region < 0 ||
+            region >= static_cast<int>(h.n_regions)) {
+            phone_note("FAILED: board %.4s has no test %d / region %d\n", h.board, test, region);
+            return;
+        }
+        memset(bname, 0, sizeof(bname));
+        memcpy(bname, h.board, 4);
+        snprintf(test_name, sizeof(test_name), "%.31s", fbp->tests[test].name);
+        x0 = fbp->regions[2 * region];
+        y0 = fbp->regions[2 * region + 1];
+    } else if (job.custom_t_red < 0 || job.custom_t_green < 0 || region < 0) {
+        phone_note("FAILED: custom board region without copper levels\n");
+        return;
+    }
+    constexpr int W = pcb::live::kWarpSize;
+    if (job.w != 2 * W || job.h != W) {
+        phone_note("FAILED: expected a %dx%d region image, got %dx%d\n", 2 * W, W, job.w, job.h);
+        return;
+    }
+    ESP_LOGI(TAG, "");
+    ESP_LOGI(TAG, "######## full board %s, test %d (%s), region %d at (%d,%d) ########", bname,
+             test + 1, test_name, region, x0, y0);
+
+    // Template half. Stored board: levels fitted against the stored template
+    // region. Custom board: the page's levels, no reference.
+    int64_t t = esp_timer_get_time();
+    if (!custom) {
+        pcb::full::unpack_region(*fbp, region, g.board.temp);
+    }
+    const pcb::live::AlignResult at = pcb::live::align_rectified_color(
+        job.rgb565, job.w, job.h, 0, 0, custom ? nullptr : g.board.temp,
+        custom ? job.custom_t_red : -1, custom ? job.custom_t_green : -1, g_full_temp, g.warp,
+        g.warp_g);
+    if (!at.ok) {
+        phone_note("FAILED: template region: %s\n", at.message);
+        return;
+    }
+    int max_tshift = 0;
+    int tdiff = 0;
+    if (!custom) {
+        max_tshift = pcb::live::refine_local(g_full_temp, g.board.temp, g.refine_scratch).max_shift;
+        for (int i = 0; i < pcb::kBoardSize * pcb::kBoardSize; ++i) {
+            tdiff += g_full_temp[i] != g.board.temp[i];
+        }
+    }
+    // Test half: the template's levels, aligned to the template as photographed.
+    const pcb::live::AlignResult ac = pcb::live::align_rectified_color(
+        job.rgb565, job.w, job.h, W, 0, g_full_temp, at.t_red, at.t_green, g.board.test, g.warp,
+        g.warp_g);
+    if (!ac.ok) {
+        phone_note("FAILED: test region: %s\n", ac.message);
+        return;
+    }
+    const pcb::live::LocalRefine lr =
+        pcb::live::refine_local(g.board.test, g_full_temp, g.refine_scratch);
+    memcpy(g.board.temp, g_full_temp, static_cast<size_t>(pcb::kBoardSize) * pcb::kBoardSize);
+    const double align_ms = (esp_timer_get_time() - t) / 1000.0;
+    const double tdiff_pct = custom ? -1.0 : 100.0 * tdiff / (pcb::kBoardSize * pcb::kBoardSize);
+    ESP_LOGI(TAG, "levels red %d green %d; template vs stored %.2f%% differ (tile shift up to %d); "
+                  "test shift (%d,%d), %.2f%% -> %.2f%% differ from the template; %.0f ms",
+             at.t_red, at.t_green, tdiff_pct, max_tshift, ac.shift_x, ac.shift_y,
+             lr.before_pct, lr.after_pct, align_ms);
+    phone_note("OK board %s test %d region %d\n", bname, test, region);
+    phone_note("A %.2f %.2f %d %d %d %d %.0f\n", tdiff_pct, lr.after_pct, at.t_red, at.t_green,
+               ac.shift_x, ac.shift_y, align_ms);
+
+    // No labels on a custom board: score against an empty meta (every firing
+    // then counts as "fp"; the page shows them as detections instead).
+    static pcb::BlobBoardMeta empty_meta;
+    memset(&empty_meta, 0, sizeof(empty_meta));
+    const pcb::BlobBoardMeta &meta = custom ? empty_meta : pcb::full::region_meta(*fbp, test, region);
+    for (int v = 0; v < kNumVariants; ++v) {
+        const Variant &var = variant(v, g.set);
+        dl::Model *model = v == g_variant ? g.model : load_model(var);
+        const RunConfig cfg = {var.rep, var.thresholds};
+        pcb::BoardOutput out;
+        const StageTiming tm =
+            run_board(model, cfg, g.board, g.gate_scratch, var.system_gate, &out, nullptr);
+        if (model != g.model) {
+            delete model;
+        }
+        pcb::BlobBoardMeta mv = meta;
+        mv.has_expect = 0;
+        const pcb::Score sc = pcb::score_board(mv, out);
+        char fired_hex[2 * pcb::kTilesPerBoard + 1];
+        char fp_hex[2 * pcb::kTilesPerBoard + 1];
+        static const char kHex[] = "0123456789abcdef";
+        for (int tile = 0; tile < pcb::kTilesPerBoard; ++tile) {
+            const uint8_t fired = out.fired[tile];
+            const uint8_t fp = fired & static_cast<uint8_t>(~meta.y_mask[tile]) &
+                               static_cast<uint8_t>(~meta.ignore_mask[tile]);
+            fired_hex[2 * tile] = kHex[fired >> 4];
+            fired_hex[2 * tile + 1] = kHex[fired & 15];
+            fp_hex[2 * tile] = kHex[fp >> 4];
+            fp_hex[2 * tile + 1] = kHex[fp & 15];
+        }
+        fired_hex[2 * pcb::kTilesPerBoard] = 0;
+        fp_hex[2 * pcb::kTilesPerBoard] = 0;
+        char found[160] = "-";
+        int nf = 0;
+        for (uint32_t d = 0; d < meta.n_defects && d < pcb::kMaxDefects; ++d) {
+            const pcb::BlobDefect &def = meta.defects[d];
+            bool hit = false;
+            for (int tile = 0; tile < pcb::kTilesPerBoard; ++tile) {
+                hit |= (def.tile_mask & (1u << tile)) && (out.fired[tile] & (1u << def.cls));
+            }
+            if (hit) {
+                nf = append(found, sizeof(found), nf, "%s%u", nf ? "," : "",
+                            static_cast<unsigned>(def.pad[0]));
+            }
+        }
+        phone_note("M %s %d %d %.0f %s %s %s\n", var.key, var.system_gate ? 1 : 0, tm.tiles_run,
+                   tm.total_us() / 1000.0, fired_hex, fp_hex, found);
+        ESP_LOGI(TAG, "%-9s gate %s: ran %2d/25 tiles, found %d/%d here, FP %d, %.0f ms", var.key,
+                 var.system_gate ? "on " : "off", tm.tiles_run, sc.n_found, sc.n_defects,
+                 sc.false_positives, tm.total_us() / 1000.0);
+
+        Record rec("full_region");
+        rec.add_str("variant", var.key);
+        rec.add_str("source", "phone");
+        rec.add_str("full_board", bname);
+        rec.add_int("test", test + 1);
+        rec.add_str("test_name", test_name);
+        rec.add_int("region", region);
+        rec.add_int("x0", x0);
+        rec.add_int("y0", y0);
+        rec.add_int("system_gate", var.system_gate);
+        rec.add_int("t_red", at.t_red);
+        rec.add_int("t_green", at.t_green);
+        rec.add("template_vs_stored_pct", tdiff_pct);
+        rec.add_int("shift_x", ac.shift_x);
+        rec.add_int("shift_y", ac.shift_y);
+        rec.add("refine_before_pct", lr.before_pct);
+        rec.add("refine_after_pct", lr.after_pct);
+        rec.add("sharpness", ac.sharpness);
+        rec.add_int("defects_here", sc.n_defects);
+        rec.add_int("found_here", sc.n_found);
+        rec.add_str("found_ids", found);
+        rec.add_int("tp", sc.true_positives);
+        rec.add_int("fp", sc.false_positives);
+        rec.add_int("ignored", sc.ignored_firings);
+        rec.add_int("tiles_run", tm.tiles_run);
+        rec.add("align_ms", align_ms);
+        rec.add("model_ms", tm.total_us() / 1000.0);
+        rec.add("gate_ms", tm.gate_us / 1000.0);
+        rec.add_memory();
+        rec.emit();
+        vTaskDelay(1);
+    }
+    phone_note("T %.0f\n", (esp_timer_get_time() - t_start) / 1000.0);
+}
+#endif
+
 // Energy: the model runs nonstop for 30 s, then the board idles for 30 s.
 // Read a USB power meter in each phase; energy per tile = (P_run - P_idle) /
 // tiles per second (or P_run / tiles per second for the whole board).
@@ -1540,6 +1820,9 @@ bool live_setup()
     // Phone build: the OV3660 stays off; photos come from the phone over Wi-Fi.
     g.camera_ok = false;
     if (g.color) {
+#if PCB_FULLBOARD
+        full_setup();   // before start(): the page asks for the board list
+#endif
         pcb::phone::start();
     }
 #else
@@ -1599,7 +1882,22 @@ extern "C" void app_main(void)
             g_from_phone = true;
             g_phone_reply_n = 0;
             g_phone_reply[0] = 0;
-            if (g_phone_job.board >= 0 && g_phone_job.board < static_cast<int>(g.set.header->n_boards)) {
+            if (g_phone_job.action == 'f') {
+#if PCB_FULLBOARD
+                if (g_phone_job.jpeg != nullptr) {   // monitor.py saves it in live/captures/
+                    printf("@@IMG phone_full%d_test%d_region%02d %d %d jpeg %u\n",
+                           g_phone_job.full_board, g_phone_job.full_test + 1,
+                           g_phone_job.full_region, g_phone_job.w, g_phone_job.h,
+                           static_cast<unsigned>(g_phone_job.jpeg_len));
+                    base64_stream(g_phone_job.jpeg, g_phone_job.jpeg_len);
+                    printf("@@END %08" PRIx32 "\n", crc32(g_phone_job.jpeg, g_phone_job.jpeg_len));
+                    fflush(stdout);
+                }
+                command_full_region(g_phone_job);
+#else
+                phone_note("FAILED: full-board mode needs the pku_full build\n");
+#endif
+            } else if (g_phone_job.board >= 0 && g_phone_job.board < static_cast<int>(g.set.header->n_boards)) {
                 g.selected = g_phone_job.board;
                 ESP_LOGI(TAG, "phone photo: board %d, %s", g.selected,
                          g_phone_job.action == 't' ? "TEMPLATE" : "TEST");
