@@ -860,7 +860,7 @@ double g_last_capture_ms = 0;
 bool g_from_phone = false;
 bool g_force_stored = false;     // phone "skip the template": compare with the stored one
 pcb::phone::Job g_phone_job;
-char g_phone_reply[1536];
+char g_phone_reply[2560];
 int g_phone_reply_n = 0;
 
 void phone_note(const char *fmt, ...)
@@ -1681,8 +1681,9 @@ void command_full_region(const pcb::phone::Job &job)
         dl::Model *model = v == g_variant ? g.model : load_model(var);
         const RunConfig cfg = {var.rep, var.thresholds};
         pcb::BoardOutput out;
+        static float region_logits[pcb::kTilesPerBoard][pcb::kNumClasses];
         const StageTiming tm =
-            run_board(model, cfg, g.board, g.gate_scratch, var.system_gate, &out, nullptr);
+            run_board(model, cfg, g.board, g.gate_scratch, var.system_gate, &out, region_logits);
         if (model != g.model) {
             delete model;
         }
@@ -1718,6 +1719,27 @@ void command_full_region(const pcb::phone::Job &job)
         }
         phone_note("M %s %d %d %.0f %s %s %s\n", var.key, var.system_gate ? 1 : 0, tm.tiles_run,
                    tm.total_us() / 1000.0, fired_hex, fp_hex, found);
+        // First model only (the one /demo shows): how sure it is of each
+        // firing, so the demo can rank them. One byte per fired (tile, class),
+        // in tile then class order: (logit - threshold) x 10, clipped to 0..255.
+        if (v == 0) {
+            char score_hex[2 * pcb::kTilesPerBoard * pcb::kNumClasses + 1];
+            int k = 0;
+            for (int tile = 0; tile < pcb::kTilesPerBoard; ++tile) {
+                for (int c = 0; c < pcb::kNumClasses; ++c) {
+                    if (!((out.fired[tile] >> c) & 1)) {
+                        continue;
+                    }
+                    float m = (region_logits[tile][c] - var.thresholds[c]) * 10.0f;
+                    m = m < 0 ? 0 : m > 255 ? 255 : m;
+                    const int b = static_cast<int>(m);
+                    score_hex[k++] = kHex[b >> 4];
+                    score_hex[k++] = kHex[b & 15];
+                }
+            }
+            score_hex[k] = 0;
+            phone_note("S %s %s\n", var.key, k ? score_hex : "-");
+        }
         ESP_LOGI(TAG, "%-9s gate %s: ran %2d/25 tiles, found %d/%d here, FP %d, %.0f ms", var.key,
                  var.system_gate ? "on " : "off", tm.tiles_run, sc.n_found, sc.n_defects,
                  sc.false_positives, tm.total_us() / 1000.0);
