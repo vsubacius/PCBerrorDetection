@@ -163,6 +163,29 @@ function levels(ph,B){
   const tr=otsu(hr),hg=new Float64Array(256);for(let i=0;i<n*m;i++)if(px[4*i]<=tr)hg[px[4*i+1]]++;
   return [tr,otsu(hg)];
 }
+// Exposure and light differ between the TEMPLATE and TEST photos (the phone
+// sets exposure and white balance per shot, a lamp or shadow moves). The test
+// half of a region is the template half plus a few small defects, so its
+// colour histograms should match: map each channel of the test half onto the
+// template half's (histogram matching). Done per quarter of the region and
+// blended, so light that changes across the region is matched too.
+function matchColors(d,W){
+  const Q=2,cell=W/Q,luts=[];
+  for(let qy=0;qy<Q;qy++)for(let qx=0;qx<Q;qx++){const L=[];
+    for(let c=0;c<3;c++){const ht=new Float64Array(256),hs=new Float64Array(256);
+      for(let y=Math.floor(qy*cell);y<Math.floor((qy+1)*cell);y++)for(let x=Math.floor(qx*cell);x<Math.floor((qx+1)*cell);x++){
+        const o=(y*2*W+x)*4;ht[d[o+c]]++;hs[d[o+4*W+c]]++;}
+      for(let i=1;i<256;i++){ht[i]+=ht[i-1];hs[i]+=hs[i-1];}
+      const lut=new Uint8Array(256);let j=0;
+      for(let i=0;i<256;i++){const p=hs[i]/hs[255]*ht[255];while(j<255&&ht[j]<p)j++;lut[i]=j;}
+      L.push(lut);}
+    luts.push(L);}
+  for(let y=0;y<W;y++){let fy=(y+0.5)/cell-0.5;fy=Math.max(0,Math.min(Q-1,fy));const y0=Math.min(Q-2,Math.floor(fy)),ay=fy-y0;
+    for(let x=0;x<W;x++){let fx=(x+0.5)/cell-0.5;fx=Math.max(0,Math.min(Q-1,fx));const x0=Math.min(Q-2,Math.floor(fx)),ax=fx-x0;
+      const o=(y*2*W+W+x)*4,a=luts[y0*Q+x0],b=luts[y0*Q+x0+1],c2=luts[(y0+1)*Q+x0],e=luts[(y0+1)*Q+x0+1];
+      for(let c=0;c<3;c++){const v=d[o+c];
+        d[o+c]=(1-ay)*((1-ax)*a[c][v]+ax*b[c][v])+ay*((1-ax)*c2[c][v]+ax*e[c][v]);}}}
+}
 )JS";
 
 const char kFullPage[] = R"HTML(<!DOCTYPE html>
@@ -286,7 +309,7 @@ async function runAll(){
     st('Region '+(r+1)+' of '+B.regions.length+': cutting and sending...');
     const img=x.createImageData(2*W,W);
     warp(TPL,x0-M,y0-M,W,W,1,img.data,0,2*W);
-    warp(TST,x0-M,y0-M,W,W,1,img.data,W,2*W);
+    warp(TST,x0-M,y0-M,W,W,1,img.data,W,2*W);matchColors(img.data,W);
     x.putImageData(img,0,0);
     const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.92));
     let txt='',ok=false;
@@ -416,7 +439,7 @@ async function run(){
     const [x0,y0]=B.regions[r];
     st('Checking the board on the chip... part '+(r+1)+' of '+B.regions.length);
     const img=x.createImageData(2*W,W);
-    warp(TPL,x0-M,y0-M,W,W,1,img.data,0,2*W);warp(TST,x0-M,y0-M,W,W,1,img.data,W,2*W);
+    warp(TPL,x0-M,y0-M,W,W,1,img.data,0,2*W);warp(TST,x0-M,y0-M,W,W,1,img.data,W,2*W);matchColors(img.data,W);
     x.putImageData(img,0,0);
     const blob=await new Promise(z=>c.toBlob(z,'image/jpeg',0.92));
     let txt='',ok=false;
@@ -431,8 +454,11 @@ async function run(){
 // One defect = neighbouring tiles that fired the same class (a defect in the
 // 40 px overlap of two tiles fires both).
 function defects(res){
-  const key=CFG.models[0].key,items=[];let run=0,regions=0;
+  const key=CFG.models[0].key,items=[];let run=0,regions=0,bad=0;
   for(const o of res){if(!o.ok)continue;regions++;const m=o.models[key];if(!m)continue;run+=m.run;
+    // a part whose two photos still differ in more than 8 % of pixels after
+    // alignment is a photo problem (light, blur, glare), not defects
+    if(o.diff>8){bad++;continue;}
     const [x0,y0]=B.regions[o.r];
     for(let t=0;t<25;t++)for(let c=0;c<6;c++)if(m.fired[t]>>c&1){
       const gx=x0/CFG.stride+t%5,gy=y0/CFG.stride+((t/5)|0);
@@ -457,7 +483,7 @@ function defects(res){
     for(const [p,q] of [[0,2],[1,3]])if(box[q]-box[p]<70){const m=(box[p]+box[q])/2;box[p]=m-35;box[q]=m+35;}
     else{box[p]-=12;box[q]+=12;}
     return {c:g.c,box};});
-  return {list:out,run,regions};
+  return {list:out,run,regions,bad};
 }
 // Largest difference blob of the tile at board (bx, by), in board pixels, or null.
 function diffBlob(bx,by){
@@ -486,6 +512,7 @@ function diffBlob(bx,by){
 function show(res,secs){
   const d=defects(res),n=d.list.length,c=$('res'),PW=B.pw||B.w,PH=B.ph||B.h,k=Math.min(760,PW)/PW;
   if(d.regions<B.regions.length){st('Only '+d.regions+' of '+B.regions.length+' parts were checked (connection problem): press 2 to try again.');}
+  else if(d.bad)st('Done, but '+d.bad+' of '+d.regions+' parts of the board did not match the template photo (light, glare or blur) and were left out. Retake both photos in even light for a full result.');
   else st('Done.');
   $('big').textContent=n===0?'No defects found':n+(n===1?' defect found':' defects found');
   $('big').className='big '+(n?'bad':'ok');

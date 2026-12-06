@@ -94,7 +94,8 @@ def page_parts() -> tuple[str, str, str]:
     return js, pages[0], pages[1]
 
 
-def fake_photo(rgb: np.ndarray, seed: int, flip: bool, size=(4032, 3024)) -> bytes:
+def fake_photo(rgb: np.ndarray, seed: int, flip: bool, size=(4032, 3024),
+               gain=(1.0, 1.0, 1.0), slope=0.22) -> bytes:
     """A phone photo of the printed sheet."""
     rng = np.random.default_rng(seed)
     sheet = mf.render_sheet(rgb, 0.0704, 300)            # ~ letter print at 300 dpi
@@ -121,8 +122,8 @@ def fake_photo(rgb: np.ndarray, seed: int, flip: bool, size=(4032, 3024)) -> byt
     bg.paste(warped, (0, 0), m)
     a = np.asarray(bg, np.float32)
     yy, xx = np.mgrid[0:H, 0:W]
-    light = 0.82 + 0.22 * (xx / W) + 0.08 * np.sin(yy / H * 3.0)
-    a = a * light[..., None] + rng.normal(0, 3.0, a.shape)
+    light = 0.82 + slope * (xx / W) + 0.08 * np.sin(yy / H * 3.0)
+    a = a * light[..., None] * np.asarray(gain) + rng.normal(0, 3.0, a.shape)
     img = Image.fromarray(a.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1))
     if flip:
         img = img.rotate(180)
@@ -154,6 +155,10 @@ def main() -> None:
                          "*_test_scaled.png (e.g. live/prints/custom/custom_myboard)")
     ap.add_argument("--direct", action="store_true",
                     help="give the page the scaled board images themselves (no print, no photo)")
+    ap.add_argument("--test-gain", type=float, nargs=3, default=[1.0, 1.0, 1.0],
+                    help="R G B gain of the TEST photo only (a different exposure / white balance)")
+    ap.add_argument("--test-slope", type=float, default=0.22,
+                    help="left-to-right light change in the TEST photo (template: 0.22)")
     ap.add_argument("--demo", action="store_true", help="drive the simple /demo page (board 06)")
     ap.add_argument("--chromium", default="", help="browser binary, if Playwright has none")
     args = ap.parse_args()
@@ -188,7 +193,8 @@ def main() -> None:
         files = (out / "template.png", out / "test.png")
     else:
         (out / "template.jpg").write_bytes(fake_photo(images[0], 1, args.flip))
-        (out / "test.jpg").write_bytes(fake_photo(images[1], 2, args.flip))
+        (out / "test.jpg").write_bytes(fake_photo(images[1], 2, args.flip,
+                                                  gain=tuple(args.test_gain), slope=args.test_slope))
         files = (out / "template.jpg", out / "test.jpg")
 
     cfg = {"warp": WARP, "margin": MARGIN, "tile": 160, "stride": 120, "classes": CLASSES,
