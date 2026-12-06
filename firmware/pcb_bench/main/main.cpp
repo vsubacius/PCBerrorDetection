@@ -61,6 +61,9 @@ const char *TAG = "pcb_bench";
 // Gate threshold on the eroded-XOR count. Selected on the validation fold in
 // Python, never here. The gate fires when score > threshold.
 constexpr int kGateThreshold = 5;
+// Full-board build: radius of the photo noise filter on the test region
+// (live::snap_to_template; 2 = 5x5 opening of the XOR with the template).
+constexpr int kSnapRadius = 2;
 
 const char *kClassNames[pcb::kNumClasses] = {"open", "short", "mousebite",
                                              "spur", "copper", "pin-hole"};
@@ -1616,12 +1619,18 @@ void command_full_region(const pcb::phone::Job &job)
     const pcb::live::LocalRefine lr =
         pcb::live::refine_local(g.board.test, g_full_temp, g.refine_scratch);
     memcpy(g.board.temp, g_full_temp, static_cast<size_t>(pcb::kBoardSize) * pcb::kBoardSize);
+    // Photo noise filter: keep only solid differences (see live.hpp). The
+    // warp buffers are free again and big enough for the two scratch planes.
+    const int snapped = pcb::live::snap_to_template(g.board.test, g.board.temp, kSnapRadius,
+                                                    g.warp, g.warp_g);
     const double align_ms = (esp_timer_get_time() - t) / 1000.0;
     const double tdiff_pct = custom ? -1.0 : 100.0 * tdiff / (pcb::kBoardSize * pcb::kBoardSize);
     ESP_LOGI(TAG, "levels red %d green %d; template vs stored %.2f%% differ (tile shift up to %d); "
                   "test shift (%d,%d), %.2f%% -> %.2f%% differ from the template; %.0f ms",
              at.t_red, at.t_green, tdiff_pct, max_tshift, ac.shift_x, ac.shift_y,
              lr.before_pct, lr.after_pct, align_ms);
+    ESP_LOGI(TAG, "photo noise filter: %.2f%% of test pixels set back to the template",
+             100.0 * snapped / (pcb::kBoardSize * pcb::kBoardSize));
     phone_note("OK board %s test %d region %d\n", bname, test, region);
     phone_note("A %.2f %.2f %d %d %d %d %.0f\n", tdiff_pct, lr.after_pct, at.t_red, at.t_green,
                ac.shift_x, ac.shift_y, align_ms);

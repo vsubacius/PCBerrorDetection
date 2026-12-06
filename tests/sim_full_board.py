@@ -177,6 +177,8 @@ def main() -> None:
                     help="barrel distortion k1 of the TEMPLATE and TEST photos (a real phone: ~0.01-0.03)")
     ap.add_argument("--curl", type=float, nargs=2, default=[0.0, 0.0],
                     help="paper not flat: wave amplitude in photo px, TEMPLATE and TEST photo")
+    ap.add_argument("--section", type=int, default=-1,
+                    help="with --demo: photograph only this 640 region (a section print)")
     ap.add_argument("--demo", action="store_true", help="drive the simple /demo page (board 06)")
     ap.add_argument("--no-stored", action="store_true",
                     help="do not serve /fulltpl.bin (firmware before the page aligned to it)")
@@ -207,6 +209,9 @@ def main() -> None:
                                constant_values=1)
         test_mask = pad(test_mask)
         images = (mf.pad_to(temp_rgb, fill), mf.pad_to(test_rgb, fill))
+    if args.section >= 0:
+        sx, sy = B["regions"][args.section]
+        images = tuple(a[sy:sy + 640, sx:sx + 640] for a in images)
     if args.direct:
         Image.fromarray(images[0]).save(out / "template.png")
         Image.fromarray(images[1]).save(out / "test.png")
@@ -315,6 +320,8 @@ def main() -> None:
         pg.goto(url)
         if args.demo:
             pg.wait_for_timeout(500)
+            if args.section >= 0:
+                pg.select_option("#md", str(args.section))
             with pg.expect_file_chooser() as fc:
                 pg.click("#bt")
             fc.value.set_files(str(files[0]))

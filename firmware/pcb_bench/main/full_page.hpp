@@ -129,6 +129,12 @@ function homography(s,d){
     for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c];}}
   const h=b.map((v,i)=>v/A[i][i]);h.push(1);return h;
 }
+// H for a sheet that shows only part of the board, starting at board pixel
+// (x0, y0): H'(p) = H(p - (x0, y0)), normalized so its last entry is 1
+function shiftH(H,x0,y0){
+  const h=[H[0],H[1],H[2]-H[0]*x0-H[1]*y0,H[3],H[4],H[5]-H[3]*x0-H[4]*y0,H[6],H[7],1-H[6]*x0-H[7]*y0];
+  return h.map(v=>v/h[8]);
+}
 // resample board pixels [bx0, bx0+n) x [by0, by0+m) at `step` into out (RGBA).
 // F (optional, from align()): a smooth correction field for one region; board
 // pixel p is then read from the photo at H(p + F(p)).
@@ -248,9 +254,9 @@ function parse(txt,r){
 function otsu(h){let tot=0,sum=0;for(let i=0;i<256;i++){tot+=h[i];sum+=i*h[i];}
   let w0=0,s0=0,best=-1,bt=255;for(let t=0;t<256;t++){w0+=h[t];s0+=t*h[t];const w1=tot-w0;if(!w0||!w1)continue;
     const m0=s0/w0,m1=(sum-s0)/w1,v=w0*w1*(m0-m1)*(m0-m1);if(v>best){best=v;bt=t;}}return bt;}
-function levels(ph,B){
+function levels(ph,B,x0,y0){
   const step=Math.max(1,Math.round(Math.sqrt(B.w*B.h/1.5e6))),n=Math.floor(B.w/step),m=Math.floor(B.h/step);
-  const px=new Uint8ClampedArray(n*m*4);warp(ph,0,0,n,m,step,px,0,n);
+  const px=new Uint8ClampedArray(n*m*4);warp(ph,x0||0,y0||0,n,m,step,px,0,n);
   const hr=new Float64Array(256);for(let i=0;i<n*m;i++)hr[px[4*i]]++;
   const tr=otsu(hr),hg=new Float64Array(256);for(let i=0;i<n*m;i++)if(px[4*i]<=tr)hg[px[4*i+1]]++;
   return [tr,otsu(hg)];
@@ -497,7 +503,8 @@ canvas{width:100%;border-radius:10px;background:#eee;margin:6px 0}
 .small{font-size:13px;color:#666}
 </style></head><body>
 <h1>PCB defect check</h1>
-<div class="sub">Board 06 &middot; ESP32-S3 &middot; whole board</div>
+<div class="sub">Board 06 &middot; ESP32-S3</div>
+<select id="md" style="font-size:17px;padding:10px;width:100%;margin:4px 0;border-radius:10px"></select>
 <button id="bt">1. Photo of the TEMPLATE board</button>
 <button id="bc" disabled>2. Photo of the TEST board</button>
 <input type="file" id="file" accept="image/*" style="display:none">
@@ -509,11 +516,25 @@ canvas{width:100%;border-radius:10px;background:#eee;margin:6px 0}
 <div id="info" class="small"></div>
 <script src="/fullcommon.js"></script>
 <script>
-let CFG=null,B=null,BI=0,TPL=null,TST=null,S=null,FLD=[],busy=false,action='t';
+let CFG=null,B=null,BI=0,TPL=null,TST=null,S=null,FLD=[],busy=false,action='t',SEC=-1;
+// Sections: one 640 x 640 region of board 06, printed on its own (about
+// 70 mm wide) by make_fullboard.py --sections. Must match those prints.
+const SECTIONS=[12,8];
+// what the photos show: the whole board, or one section of it
+function view(){
+  if(SEC<0)return {B,regs:B.regions.map((_,i)=>i),x0:0,y0:0,w:B.pw||B.w,h:B.ph||B.h};
+  const [x0,y0]=B.regions[SEC];
+  return {B:Object.assign({},B,{w:640,h:640,name:B.name+' section '+SEC}),regs:[SEC],x0,y0,w:640,h:640};
+}
 const st=s=>{$('st').textContent=s;},prog=f=>{$('pb').style.width=(100*f)+'%';};
 async function init(){
   CFG=await (await fetch('/fullboard.json')).json();
   BI=CFG.boards.findIndex(b=>b.name==='06');if(BI<0)BI=0;B=CFG.boards[BI];
+  const md=$('md');md.add(new Option('Whole board (full-board print)','-1'));
+  for(const r of SECTIONS)if(r<B.regions.length)md.add(new Option('Section '+r+' only (section '+r+' print, about 70 mm)',String(r)));
+  md.onchange=()=>{if(busy)return;SEC=+md.value;TPL=null;TST=null;clear();prog(0);buttons(true);
+    st(SEC<0?'Photograph the template sheet: the whole sheet, all 4 corner squares in view.':
+      'Photograph the SECTION '+SEC+' template sheet: all 4 corner squares in view.');};
 }
 $('bt').onclick=()=>{if(busy)return;action='t';$('file').value='';$('file').click();};
 $('bc').onclick=()=>{if(busy||!TPL)return;action='c';$('file').value='';$('file').click();};
@@ -522,10 +543,10 @@ $('file').onchange=async()=>{
   const what=action==='t'?'Template':'Test';
   try{
     st(what+' photo: finding the board...');prog(0);
-    const ph=await loadPhoto(f);const fit=findSheet(ph,B);
+    const V=view(),ph=await loadPhoto(f);const fit=findSheet(ph,V.B);
     if(!fit.ok){st(what+' photo not usable: '+fit.msg+' Please retake it.');return;}
-    ph.H=fit.H;
-    if(action==='t'){ph.levels=levels(ph,B);TPL=ph;$('bc').disabled=false;clear();st('Template stored. Now photograph the test board.');}
+    ph.H=SEC<0?fit.H:shiftH(fit.H,V.x0,V.y0);
+    if(action==='t'){ph.levels=levels(ph,V.B,V.x0,V.y0);TPL=ph;$('bc').disabled=false;clear();st('Template stored. Now photograph the test board.');}
     else{TST=ph;await run();}
   }catch(e){st('Something went wrong: '+e+'. Please retake the photo.');busy=false;buttons(true);}
 };
@@ -537,9 +558,10 @@ async function run(){
   const x=c.getContext('2d'),t0=Date.now(),res=[];
   st('Loading the stored board...');
   S=S||await loadStored(BI,B);FLD=[];
-  for(let r=0;r<B.regions.length;r++){
-    const [x0,y0]=B.regions[r];
-    st('Checking the board on the chip... part '+(r+1)+' of '+B.regions.length);
+  const V=view();
+  for(let i=0;i<V.regs.length;i++){
+    const r=V.regs[i],[x0,y0]=B.regions[r];
+    st('Checking the board on the chip... part '+(i+1)+' of '+V.regs.length);
     await new Promise(z=>setTimeout(z,0));
     const ref=S?storedWindow(S,x0,y0):photoWindow(TPL,x0,y0),key=(S?'s':'p')+r;
     TPL.al=TPL.al||{};
@@ -554,7 +576,7 @@ async function run(){
       const rp=await fetch('/upload?board=0&action=f&fb='+BI+'&ft=-1&fr='+r,{method:'POST',body:blob,headers:{'Content-Type':'image/jpeg'}});
       txt=await rp.text();ok=rp.ok&&txt.startsWith('OK');}catch(e){txt=String(e);}
       if(!ok)await new Promise(z=>setTimeout(z,1500));}
-    res.push(parse(txt,r));prog((r+1)/B.regions.length);
+    res.push(parse(txt,r));prog((i+1)/V.regs.length);
   }
   prog(1);show(res,(Date.now()-t0)/1000);busy=false;buttons(true);
 }
@@ -582,15 +604,14 @@ function defects(res){
   for(const o of blobsOut){const g=groups.find(h=>h.c===o.c&&near(h.box,o.box));
     if(g)g.box=[Math.min(g.box[0],o.box[0]),Math.min(g.box[1],o.box[1]),Math.max(g.box[2],o.box[2]),Math.max(g.box[3],o.box[3])];
     else groups.push({c:o.c,box:o.box.slice()});}
-  // tiles with no clear blob: a group where all their tiles overlap
-  for(const it of loose){const a=it.gx*S,b=it.gy*S;
-    if(groups.some(h=>h.c===it.c&&near(h.box,[a,b,a+T,b+T])&&h.box[0]>=a-6&&h.box[2]<=a+T+6&&h.box[1]>=b-6&&h.box[3]<=b+T+6))continue;
-    groups.push({c:it.c,box:[a,b,a+T,b+T]});}
+  // A tile a model fired on where the two photos show no solid difference
+  // is not counted: on photos that is edge noise, not a defect (loose.length
+  // of them, shown in the small print).
   const out=groups.map(g=>{const box=g.box.slice();
     for(const [p,q] of [[0,2],[1,3]])if(box[q]-box[p]<70){const m=(box[p]+box[q])/2;box[p]=m-35;box[q]=m+35;}
     else{box[p]-=12;box[q]+=12;}
     return {c:g.c,box};});
-  return {list:out,run,regions,bad};
+  return {list:out,run,regions,bad,loose:loose.length};
 }
 // Largest difference blob of the tile at board (bx, by), in board pixels, or
 // null. Both photos are read through region r's alignment fields.
@@ -607,19 +628,22 @@ function diffBlob(bx,by,r){
     if(m<best){best=m;sx=dx;sy=dy;}}
   const X=new Uint8Array(T*T);
   for(let y=0;y<T;y++){const o=(y+R+sy)*N+R+sx;for(let x=0;x<T;x++)X[y*T+x]=A[y*T+x]^Bm[o+x];}
-  const E=new Uint8Array(T*T);   // 3x3 erosion: edge slivers from a 1 px misfit go away
-  for(let y=1;y<T-1;y++)for(let x=1;x<T-1;x++){let k=1;
-    for(let v=-1;v<=1&&k;v++)for(let u=-1;u<=1;u++)if(!X[(y+v)*T+x+u]){k=0;break;}E[y*T+x]=k;}
+  // 5x5 erosion, as the chip's photo noise filter: the 1-3 px outline that
+  // blur and exposure leave along every copper edge goes away, solid
+  // differences (real defects) keep a core
+  const E=new Uint8Array(T*T);
+  for(let y=2;y<T-2;y++)for(let x=2;x<T-2;x++){let k=1;
+    for(let v=-2;v<=2&&k;v++)for(let u=-2;u<=2;u++)if(!X[(y+v)*T+x+u]){k=0;break;}E[y*T+x]=k;}
   const lab=new Int32Array(T*T).fill(-1);let bestN=0,bb=null;
   for(let i=0;i<T*T;i++){if(!E[i]||lab[i]>=0)continue;const st=[i];lab[i]=i;let n=0,x0=T,y0=T,x1=0,y1=0;
     while(st.length){const j=st.pop(),x=j%T,y=(j/T)|0;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
       for(const k of [j-1,j+1,j-T,j+T]){if(k<0||k>=T*T||lab[k]>=0||!E[k])continue;if(Math.abs((k%T)-x)>1)continue;lab[k]=i;st.push(k);}}
-    if(n>bestN){bestN=n;bb=[bx+x0-1,by+y0-1,bx+x1+2,by+y1+2];}}
-  return bestN>=12?bb:null;
+    if(n>bestN){bestN=n;bb=[bx+x0-2,by+y0-2,bx+x1+3,by+y1+3];}}
+  return bestN>=6?bb:null;
 }
 function show(res,secs){
-  const d=defects(res),n=d.list.length,c=$('res'),PW=B.pw||B.w,PH=B.ph||B.h,k=Math.min(760,PW)/PW;
-  if(d.regions<B.regions.length){st('Only '+d.regions+' of '+B.regions.length+' parts were checked (connection problem): press 2 to try again.');}
+  const V=view(),d=defects(res),n=d.list.length,c=$('res'),PW=V.w,PH=V.h,k=Math.min(760,PW)/PW;
+  if(d.regions<V.regs.length){st('Only '+d.regions+' of '+V.regs.length+' parts were checked (connection problem): press 2 to try again.');}
   else if(d.bad)st('Done, but '+d.bad+' of '+d.regions+' parts of the board did not match the template photo (light, glare or blur) and were left out. Retake both photos in even light for a full result.');
   else st('Done.');
   $('big').textContent=n===0?'No defects found':n+(n===1?' defect found':' defects found');
@@ -627,14 +651,15 @@ function show(res,secs){
   const per={};d.list.forEach(o=>{const name=CFG.classes[o.c].replace('_',' ');per[name]=(per[name]||0)+1;});
   $('types').textContent=Object.entries(per).map(([a,b])=>a+(b>1?' ×'+b:'')).join(',  ');
   c.width=Math.round(PW*k);c.height=Math.round(PH*k);const x=c.getContext('2d');
-  const img=x.createImageData(c.width,c.height);warp(TST,0,0,c.width,c.height,1/k,img.data,0,c.width);x.putImageData(img,0,0);
-  d.list.forEach((o,i)=>{const [a,b,e,f]=o.box;x.lineWidth=3;x.strokeStyle='#ff2d2d';
+  const img=x.createImageData(c.width,c.height);warp(TST,V.x0,V.y0,c.width,c.height,1/k,img.data,0,c.width);x.putImageData(img,0,0);
+  d.list.forEach((o,i)=>{const [a,b,e,f]=[o.box[0]-V.x0,o.box[1]-V.y0,o.box[2]-V.x0,o.box[3]-V.y0];x.lineWidth=3;x.strokeStyle='#ff2d2d';
     x.strokeRect(a*k,b*k,(e-a)*k,(f-b)*k);x.font='bold 13px sans-serif';
     const label=(i+1)+' '+CFG.classes[o.c].replace('_',' ');const w=x.measureText(label).width+6;
     x.fillStyle='#ff2d2d';x.fillRect(a*k,Math.max(0,b*k-17),w,17);x.fillStyle='#fff';x.fillText(label,a*k+3,Math.max(13,b*k-4));});
   const total=25*d.regions;
   $('info').textContent='Checked in '+secs.toFixed(0)+' s. The gate skipped '+(total-d.run)+' of '+total+
-    ' tiles as matching the template; the int8 classifier ran on '+d.run+'.';
+    ' tiles as matching the template; the int8 classifier ran on '+d.run+'.'+
+    (d.loose?' '+d.loose+' firings with no solid difference between the photos were not counted.':'');
 }
 init().catch(e=>st('Could not reach the chip: '+e));
 </script></body></html>)HTML";

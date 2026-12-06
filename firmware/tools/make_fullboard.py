@@ -219,7 +219,9 @@ def render_sheet(rgb: np.ndarray, mm_per_px: float, dpi: int) -> Image.Image:
     return img
 
 
-def make_pdf(sheets, page: str, out: Path) -> None:
+def make_pdf(sheets, page: str, out: Path, board_mm: float | None = None) -> None:
+    """board_mm: print the board (without the corner squares) this wide;
+    default: as large as the page allows."""
     w_in, h_in, dpi = PAGES[page]
     margin_mm, label_mm = 8.0, 12.0
     avail_w = w_in * 25.4 - 2 * margin_mm
@@ -227,6 +229,8 @@ def make_pdf(sheets, page: str, out: Path) -> None:
     pad_h, pad_w = sheets[0][2].shape[:2]
     extent = 2 * (FID_OFFSET + FID_SIZE / 2)
     mm_per_px = min(avail_w / (pad_w + extent), avail_h / (pad_h + extent))
+    if board_mm is not None:
+        mm_per_px = min(mm_per_px, board_mm / pad_w)
     dots_mm = dpi / 25.4
     try:
         font = ImageFont.truetype("DejaVuSans.ttf", int(4.0 * dots_mm))
@@ -264,6 +268,11 @@ def main() -> None:
     ap.add_argument("--blob", default="firmware/pcb_bench/models/pku_full/fullboard.bin")
     ap.add_argument("--out-dir", default="live/prints/pku_full")
     ap.add_argument("--pages", default="letter,tabloid")
+    ap.add_argument("--sections", default="06:12,06:8",
+                    help="board:region pairs printed on their own (the /demo page's "
+                         "'Section N only' mode; its SECTIONS list must match)")
+    ap.add_argument("--section-mm", type=float, default=70.0,
+                    help="printed width of a section (640 board px)")
     args = ap.parse_args()
 
     root = Path(args.root)
@@ -309,6 +318,29 @@ def main() -> None:
 
         for page in args.pages.split(","):
             make_pdf(sheets, page, out_dir / f"pcb_full_board{board}_{page}.pdf")
+
+        # One region printed on its own, like the ablation cut-outs: the same
+        # corner squares, so the /demo page finds it the same way.
+        for item in filter(None, args.sections.split(",")):
+            sb, sr = item.split(":")
+            if sb != board:
+                continue
+            r = int(sr)
+            x0, y0 = regions[r]
+            cut = lambda a: a[y0:y0 + REGION, x0:x0 + REGION]
+            sec = [(f"BOARD {board}  SECTION {r}  -  TEMPLATE",
+                    f"Phone page /demo: 'Section {r} only', 1. TEMPLATE. All 4 corner squares in view.",
+                    cut(pad_to(temp_rgb, fill)))]
+            for k, (name, kind, rgb, boxes, shift) in enumerate(tests):
+                inside = [b for b in boxes if b[0] >= x0 and b[2] <= x0 + REGION
+                          and b[1] >= y0 and b[3] <= y0 + REGION]
+                kinds = sorted({CLASS_NAMES[int(b[4])] for b in inside})
+                what = f"{len(inside)} x {', '.join(kinds)}" if inside else "no defects in this section"
+                sec.append((f"BOARD {board}  SECTION {r}  -  TEST {k + 1}  ({what})",
+                            f"{name}.  Phone page /demo: 'Section {r} only', 2. TEST.",
+                            cut(pad_to(rgb, fill))))
+            make_pdf(sec, "letter", out_dir / f"pcb_section{r}_board{board}_letter.pdf",
+                     board_mm=args.section_mm)
 
     out = Path(args.blob)
     out.parent.mkdir(parents=True, exist_ok=True)

@@ -1350,5 +1350,48 @@ AlignResult align_rectified_color(const uint8_t *rgb565, int w, int h, int x_off
     return r;
 }
 
+namespace {
+// One pass of a separable min (erode) or max (dilate) over a kBoardSize
+// square, along rows (horizontal) or columns, edges clamped.
+void morph_pass(const uint8_t *src, uint8_t *dst, int radius, bool horizontal, bool take_max)
+{
+    constexpr int N = kBoardPx;
+    for (int y = 0; y < N; ++y) {
+        for (int x = 0; x < N; ++x) {
+            uint8_t v = take_max ? 0 : 1;
+            for (int k = -radius; k <= radius; ++k) {
+                int xx = horizontal ? x + k : x;
+                int yy = horizontal ? y : y + k;
+                xx = xx < 0 ? 0 : xx >= N ? N - 1 : xx;
+                yy = yy < 0 ? 0 : yy >= N ? N - 1 : yy;
+                const uint8_t s = src[yy * N + xx];
+                v = take_max ? (v | s) : (v & s);
+            }
+            dst[y * N + x] = v;
+        }
+    }
+}
+}  // namespace
+
+int snap_to_template(uint8_t *test, const uint8_t *temp, int radius, uint8_t *a, uint8_t *b)
+{
+    constexpr int N = kBoardPx;
+    for (int i = 0; i < N * N; ++i) {
+        a[i] = static_cast<uint8_t>((test[i] ^ temp[i]) & 1);
+    }
+    morph_pass(a, b, radius, true, false);
+    morph_pass(b, a, radius, false, false);
+    yield_now();
+    morph_pass(a, b, radius, true, true);
+    morph_pass(b, a, radius, false, true);
+    int changed = 0;
+    for (int i = 0; i < N * N; ++i) {
+        const uint8_t v = static_cast<uint8_t>(temp[i] ^ a[i]);
+        changed += v != test[i];
+        test[i] = v;
+    }
+    return changed;
+}
+
 }  // namespace live
 }  // namespace pcb
