@@ -30,6 +30,9 @@ bool g_pending = false;
 bool g_taken = false;
 char g_reply[1536];
 const char *g_full_json = nullptr;   // full-board build only
+constexpr int kMaxFullTemplates = 4;
+const uint8_t *g_full_tpl[kMaxFullTemplates] = {};   // packed stored boards (flash)
+size_t g_full_tpl_bytes[kMaxFullTemplates] = {};
 
 // The page: pick the board, photograph the TEMPLATE sheet, then the TEST sheet.
 const char kPage[] = R"HTML(<!DOCTYPE html>
@@ -132,6 +135,33 @@ esp_err_t full_json_get(httpd_req_t *req)
     }
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_sendstr(req, g_full_json);
+}
+
+int query_int(const char *query, const char *key, int fallback);
+
+// The stored template of full board ?b=N, packed rows (1 = no copper): the
+// page lines each region of the photos up against it before sending.
+esp_err_t full_tpl_get(httpd_req_t *req)
+{
+    char query[32] = {};
+    httpd_req_get_url_query_str(req, query, sizeof(query));
+    const int b = query_int(query, "b", -1);
+    if (b < 0 || b >= kMaxFullTemplates || g_full_tpl[b] == nullptr) {
+        httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "no such board");
+        return ESP_OK;
+    }
+    httpd_resp_set_type(req, "application/octet-stream");
+    httpd_resp_set_hdr(req, "Cache-Control", "max-age=3600");
+    constexpr size_t kChunk = 16 * 1024;
+    for (size_t at = 0; at < g_full_tpl_bytes[b]; at += kChunk) {
+        const size_t n = g_full_tpl_bytes[b] - at < kChunk ? g_full_tpl_bytes[b] - at : kChunk;
+        if (httpd_resp_send_chunk(req, reinterpret_cast<const char *>(g_full_tpl[b] + at),
+                                  static_cast<ssize_t>(n)) != ESP_OK) {
+            httpd_resp_send_chunk(req, nullptr, 0);
+            return ESP_FAIL;
+        }
+    }
+    return httpd_resp_send_chunk(req, nullptr, 0);
 }
 
 esp_err_t icon_get(httpd_req_t *req)
@@ -314,7 +344,7 @@ bool start()
     httpd_handle_t server = nullptr;
     httpd_config_t hc = HTTPD_DEFAULT_CONFIG();
     hc.stack_size = 8192;
-    hc.max_uri_handlers = 12;
+    hc.max_uri_handlers = 13;
     hc.recv_wait_timeout = 15;
     hc.send_wait_timeout = 15;
     if (httpd_start(&server, &hc) != ESP_OK) {
@@ -328,11 +358,13 @@ bool start()
     static const httpd_uri_t full_json = {"/fullboard.json", HTTP_GET, full_json_get, nullptr};
     static const httpd_uri_t full_js = {"/fullcommon.js", HTTP_GET, full_js_get, nullptr};
     static const httpd_uri_t demo = {"/demo", HTTP_GET, demo_page_get, nullptr};
+    static const httpd_uri_t full_tpl = {"/fulltpl.bin", HTTP_GET, full_tpl_get, nullptr};
     httpd_register_uri_handler(server, &page);
     httpd_register_uri_handler(server, &full);
     httpd_register_uri_handler(server, &full_json);
     httpd_register_uri_handler(server, &full_js);
     httpd_register_uri_handler(server, &demo);
+    httpd_register_uri_handler(server, &full_tpl);
     httpd_register_uri_handler(server, &upload);
     httpd_register_uri_handler(server, &icon);
     ESP_LOGI(TAG, "phone camera: join Wi-Fi \"%s\" (password %s), open http://192.168.4.1",
@@ -343,6 +375,14 @@ bool start()
 void set_full_json(const char *json)
 {
     g_full_json = json;
+}
+
+void set_full_template(int board, const uint8_t *packed, size_t bytes)
+{
+    if (board >= 0 && board < kMaxFullTemplates) {
+        g_full_tpl[board] = packed;
+        g_full_tpl_bytes[board] = bytes;
+    }
 }
 
 bool take(Job *job)

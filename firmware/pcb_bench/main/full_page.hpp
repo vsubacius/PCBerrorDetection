@@ -129,16 +129,108 @@ function homography(s,d){
     for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<8;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c];}}
   const h=b.map((v,i)=>v/A[i][i]);h.push(1);return h;
 }
-// resample board pixels [bx0, bx0+n) x [by0, by0+m) at `step` into out (RGBA)
-function warp(ph,bx0,by0,n,m,step,out,ox,ostride){
-  const H=ph.H,d=ph.d,w=ph.w,hh=ph.h;
-  for(let j=0;j<m;j++){const by=by0+j*step;
-    for(let i=0;i<n;i++){const bx=bx0+i*step,z=H[6]*bx+H[7]*by+1,
-      x=(H[0]*bx+H[1]*by+H[2])/z,y=(H[3]*bx+H[4]*by+H[5])/z,o=(j*ostride+ox+i)*4;
+// resample board pixels [bx0, bx0+n) x [by0, by0+m) at `step` into out (RGBA).
+// F (optional, from align()): a smooth correction field for one region; board
+// pixel p is then read from the photo at H(p + F(p)).
+function warp(ph,bx0,by0,n,m,step,out,ox,ostride,F){
+  const H=ph.H,d=ph.d,w=ph.w,hh=ph.h,G=F?F.g:0,C=F?F.c:1,P0=F?F.c/2:0;
+  for(let j=0;j<m;j++){let by=by0+j*step,ay=0,yi=0;
+    if(F){let fy=(by-F.y0-P0)/C;fy=fy<0?0:fy>G-1?G-1:fy;yi=Math.min(G-2,fy|0);ay=fy-yi;}
+    for(let i=0;i<n;i++){let bx=bx0+i*step,qx=bx,qy=by;
+      if(F){let fx=(bx-F.x0-P0)/C;fx=fx<0?0:fx>G-1?G-1:fx;const xi=Math.min(G-2,fx|0),ax=fx-xi,k=yi*G+xi;
+        const w00=(1-ax)*(1-ay),w01=ax*(1-ay),w10=(1-ax)*ay,w11=ax*ay;
+        qx+=w00*F.dx[k]+w01*F.dx[k+1]+w10*F.dx[k+G]+w11*F.dx[k+G+1];
+        qy+=w00*F.dy[k]+w01*F.dy[k+1]+w10*F.dy[k+G]+w11*F.dy[k+G+1];}
+      const z=H[6]*qx+H[7]*qy+1,
+      x=(H[0]*qx+H[1]*qy+H[2])/z,y=(H[3]*qx+H[4]*qy+H[5])/z,o=(j*ostride+ox+i)*4;
       if(x<0||y<0||x>=w-1||y>=hh-1){out[o]=out[o+1]=out[o+2]=255;out[o+3]=255;continue;}
-      const x0=x|0,y0=y|0,ax=x-x0,ay=y-y0,p=(y0*w+x0)*4,q=p+w*4;
-      for(let c=0;c<3;c++){const t=d[p+c]+ax*(d[p+4+c]-d[p+c]),u=d[q+c]+ax*(d[q+4+c]-d[q+c]);out[o+c]=t+ay*(u-t);}
+      const x0=x|0,y0=y|0,ax=x-x0,ay2=y-y0,p=(y0*w+x0)*4,q=p+w*4;
+      for(let c=0;c<3;c++){const t=d[p+c]+ax*(d[p+4+c]-d[p+c]),u=d[q+c]+ax*(d[q+4+c]-d[q+c]);out[o+c]=t+ay2*(u-t);}
       out[o+3]=255;}}
+}
+// ---- per-region alignment ----
+// The four corner squares pin the sheet only at its corners. A phone lens
+// bends straight lines and paper is never quite flat, so inside the sheet
+// the homography alone can be 10-30 board px off: more than the chip's
+// +-6 px shift search, and the chip then sees hundreds of "differences".
+// So before a region is sent, the page lines the photo up with a reference
+// (the stored template of the board, or for a custom board the template
+// photo): it binarizes the photo around the region, finds the best overall
+// shift (search up to +-48 px), then the best shift of each of 4x4 blocks of
+// 160 px (+-6 px more), fits a smooth (affine) field through the blocks it
+// trusts, and resamples the region through that field.
+const AL={R:64,G:4,C:160,far:48,near:6};
+function binarize(px,N){
+  const hr=new Float64Array(256);for(let i=0;i<N;i++)hr[px[4*i]]++;
+  const tr=otsu(hr),hg=new Float64Array(256);for(let i=0;i<N;i++)if(px[4*i]<=tr)hg[px[4*i+1]]++;
+  const tg=otsu(hg),b=new Uint8Array(N);
+  for(let i=0;i<N;i++){const r=px[4*i];b[i]=(r>tr||(px[4*i+1]>tg))?0:1;}
+  return b;
+}
+// the region plus AL.R px around it, binarized: from the photo ...
+function photoWindow(ph,x0,y0){
+  const R=AL.R,N=640+2*R,px=new Uint8ClampedArray(N*N*4);
+  warp(ph,x0-R,y0-R,N,N,1,px,0,N);return binarize(px,N*N);
+}
+// ... or from the stored board (packed rows, 1 = no copper)
+function storedWindow(S,x0,y0){
+  const R=AL.R,N=640+2*R,b=new Uint8Array(N*N),rb=S.w>>3;
+  for(let j=0;j<N;j++){const y=y0-R+j;if(y<0||y>=S.h)continue;
+    for(let i=0;i<N;i++){const x=x0-R+i;if(x<0||x>=S.w)continue;b[j*N+i]=(S.bits[y*rb+(x>>3)]>>(7-(x&7)))&1;}}
+  return b;
+}
+async function loadStored(bi,B){
+  try{const r=await fetch('/fulltpl.bin?b='+bi);if(!r.ok)return null;
+    const a=new Uint8Array(await r.arrayBuffer());return a.length>=(B.w>>3)*B.h?{w:B.w,h:B.h,bits:a}:null;}
+  catch(e){return null;}
+}
+// XOR count of photo window P shifted by (sx,sy) against reference W over
+// [x0,x1) x [y0,y1) (window coordinates), every `st` px
+function xorScore(P,W,N,sx,sy,x0,x1,y0,y1,st){
+  let m=0;const off=sy*N+sx;
+  for(let y=y0;y<y1;y+=st){const o=y*N;for(let x=x0+o,e=x1+o;x<e;x+=st)m+=P[x+off]^W[x];}
+  return m;
+}
+function align(ph,W,x0,y0){
+  const R=AL.R,N=640+2*R,G=AL.G,C=AL.C,P=photoWindow(ph,x0,y0);
+  // 1. the overall shift: coarse (4 px steps) then fine
+  let best=Infinity,gx=0,gy=0;
+  for(let sy=-AL.far;sy<=AL.far;sy+=4)for(let sx=-AL.far;sx<=AL.far;sx+=4){
+    const m=xorScore(P,W,N,sx,sy,R,R+640,R,R+640,4);if(m<best){best=m;gx=sx;gy=sy;}}
+  const cx=gx,cy=gy;best=Infinity;
+  for(let sy=cy-3;sy<=cy+3;sy++)for(let sx=cx-3;sx<=cx+3;sx++){
+    const m=xorScore(P,W,N,sx,sy,R,R+640,R,R+640,2);if(m<best){best=m;gx=sx;gy=sy;}}
+  const lim=R-AL.near;gx=Math.max(-lim,Math.min(lim,gx));gy=Math.max(-lim,Math.min(lim,gy));
+  // 2. each block: best shift near the overall one; trusted only if the
+  // best is clearly better than shifts 3+ px away and not on the search edge
+  const bl=[],F=AL.near,ns=(C/2)*(C/2);
+  for(let by=0;by<G;by++)for(let bx=0;bx<G;bx++){
+    const X0=R+bx*C,Y0=R+by*C,sc=[];let b=Infinity,bsx=0,bsy=0;
+    for(let sy=-F;sy<=F;sy++)for(let sx=-F;sx<=F;sx++){
+      const m=xorScore(P,W,N,gx+sx,gy+sy,X0,X0+C,Y0,Y0+C,2);sc.push([sx,sy,m]);if(m<b){b=m;bsx=sx;bsy=sy;}}
+    let far=0,nf=0;for(const [sx,sy,m] of sc)if(Math.max(Math.abs(sx-bsx),Math.abs(sy-bsy))>=3){far+=m;nf++;}
+    const contrast=(far/nf-b)/ns,edge=Math.abs(bsx)===F||Math.abs(bsy)===F;
+    // sub-pixel: a parabola through the best score and its two neighbours
+    const at=(u,v)=>sc[(v+F)*(2*F+1)+u+F][2],sub=(m,c,p)=>{const d=m-2*c+p;return d>0?Math.max(-0.5,Math.min(0.5,(m-p)/(2*d))):0;};
+    const ux=edge?0:sub(at(bsx-1,bsy),b,at(bsx+1,bsy)),uy=edge?0:sub(at(bsx,bsy-1),b,at(bsx,bsy+1));
+    bl.push({x:(bx+0.5)*C,y:(by+0.5)*C,dx:gx+bsx+ux,dy:gy+bsy+uy,ok:contrast>0.03&&!edge&&b/ns<0.25});}
+  // 3. affine fit through trusted blocks, twice, dropping blocks > 2 px off
+  const fit=use=>{const A=[[0,0,0],[0,0,0],[0,0,0]],bx=[0,0,0],by=[0,0,0];
+    for(const k of use){const v=[1,(k.x-320)/320,(k.y-320)/320];
+      for(let i=0;i<3;i++){bx[i]+=v[i]*k.dx;by[i]+=v[i]*k.dy;for(let j=0;j<3;j++)A[i][j]+=v[i]*v[j];}}
+    const sol=(M,r)=>{const a=M.map((row,i)=>[...row,r[i]]);
+      for(let c=0;c<3;c++){let p=c;for(let q=c+1;q<3;q++)if(Math.abs(a[q][c])>Math.abs(a[p][c]))p=q;[a[c],a[p]]=[a[p],a[c]];
+        if(Math.abs(a[c][c])<1e-9)return null;for(let q=0;q<3;q++){if(q===c)continue;const f=a[q][c]/a[c][c];for(let k=c;k<4;k++)a[q][k]-=f*a[c][k];}}
+      return a.map((row,i)=>row[3]/row[i]);};
+    const ax=sol(A,bx),ay=sol(A,by);if(!ax||!ay)return null;
+    return k=>{const v=[1,(k.x-320)/320,(k.y-320)/320];return [ax[0]+ax[1]*v[1]+ax[2]*v[2],ay[0]+ay[1]*v[1]+ay[2]*v[2]];};};
+  let use=bl.filter(k=>k.ok),model=use.length>=4?fit(use):null;
+  if(model){use=use.filter(k=>{const [px,py]=model(k);return Math.hypot(px-k.dx,py-k.dy)<=2;});model=use.length>=4?fit(use):null;}
+  const dx=new Float32Array(G*G),dy=new Float32Array(G*G);
+  bl.forEach((k,i)=>{if(model){const [px,py]=model(k);const inl=use.includes(k);dx[i]=inl?k.dx:px;dy[i]=inl?k.dy:py;}else{dx[i]=gx;dy[i]=gy;}});
+  // how far off the photo is after alignment, for the log
+  let after=0;for(const k of bl)after+=xorScore(P,W,N,Math.round(dx[bl.indexOf(k)]),Math.round(dy[bl.indexOf(k)]),R+k.x-C/2,R+k.x+C/2,R+k.y-C/2,R+k.y+C/2,2);
+  return {x0,y0,g:G,c:C,dx,dy,gx,gy,trusted:use.length,offPct:100*after/(G*G*ns)};
 }
 function parse(txt,r){
   const o={r,ok:false,models:{}};
@@ -302,14 +394,20 @@ function showDetection(ph,fit){
 async function runAll(){
   busy=true;stop=false;results=[];const B=board(),T=test(),W=CFG.warp,M=CFG.margin;
   document.querySelectorAll('button').forEach(b=>{if(b.id!=='sp')b.disabled=true;});
+  st('Loading the stored board...');
+  const S=B.custom?null:await loadStored($('bd').value,B);
   const c=document.createElement('canvas');c.width=2*W;c.height=W;const x=c.getContext('2d');
   const t0=Date.now();
   for(let r=0;r<B.regions.length&&!stop;r++){
     const [x0,y0]=B.regions[r];
     st('Region '+(r+1)+' of '+B.regions.length+': cutting and sending...');
+    st('Region '+(r+1)+' of '+B.regions.length+': lining up the photos...');await new Promise(z=>setTimeout(z,0));
+    const ref=S?storedWindow(S,x0,y0):photoWindow(TPL,x0,y0),key=(S?'s':'p')+r;
+    TPL.al=TPL.al||{};
+    const ft=S?(TPL.al[key]=TPL.al[key]||align(TPL,ref,x0,y0)):null,fs=align(TST,ref,x0,y0);
     const img=x.createImageData(2*W,W);
-    warp(TPL,x0-M,y0-M,W,W,1,img.data,0,2*W);
-    warp(TST,x0-M,y0-M,W,W,1,img.data,W,2*W);matchColors(img.data,W);
+    warp(TPL,x0-M,y0-M,W,W,1,img.data,0,2*W,ft);
+    warp(TST,x0-M,y0-M,W,W,1,img.data,W,2*W,fs);matchColors(img.data,W);
     x.putImageData(img,0,0);
     const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.92));
     let txt='',ok=false;
@@ -321,6 +419,8 @@ async function runAll(){
         if(!ok&&/busy/.test(txt)){await new Promise(z=>setTimeout(z,1500));}else if(!ok)break;
       }catch(e){txt=String(e);await new Promise(z=>setTimeout(z,1500));}}
     const res=parse(txt,r);results.push(res);
+    const al=f=>f?('('+f.gx+','+f.gy+') '+f.trusted+'/16 '+f.offPct.toFixed(1)+'%'):'-';
+    log('region '+r+' aligned: template '+al(ft)+', test '+al(fs));
     log('region '+r+' ('+x0+','+y0+'): '+(res.ok?((B.custom?'':'template '+res.tdiff.toFixed(1)+'% off stored, ')+'test '+res.diff.toFixed(1)+'% differ, '+res.ms.toFixed(0)+' ms'):'FAILED '+txt.trim()));
     draw();
   }
@@ -409,7 +509,7 @@ canvas{width:100%;border-radius:10px;background:#eee;margin:6px 0}
 <div id="info" class="small"></div>
 <script src="/fullcommon.js"></script>
 <script>
-let CFG=null,B=null,BI=0,TPL=null,TST=null,busy=false,action='t';
+let CFG=null,B=null,BI=0,TPL=null,TST=null,S=null,FLD=[],busy=false,action='t';
 const st=s=>{$('st').textContent=s;},prog=f=>{$('pb').style.width=(100*f)+'%';};
 async function init(){
   CFG=await (await fetch('/fullboard.json')).json();
@@ -435,11 +535,18 @@ async function run(){
   busy=true;buttons(false);clear();
   const W=CFG.warp,M=CFG.margin,c=document.createElement('canvas');c.width=2*W;c.height=W;
   const x=c.getContext('2d'),t0=Date.now(),res=[];
+  st('Loading the stored board...');
+  S=S||await loadStored(BI,B);FLD=[];
   for(let r=0;r<B.regions.length;r++){
     const [x0,y0]=B.regions[r];
     st('Checking the board on the chip... part '+(r+1)+' of '+B.regions.length);
+    await new Promise(z=>setTimeout(z,0));
+    const ref=S?storedWindow(S,x0,y0):photoWindow(TPL,x0,y0),key=(S?'s':'p')+r;
+    TPL.al=TPL.al||{};
+    const ft=S?(TPL.al[key]=TPL.al[key]||align(TPL,ref,x0,y0)):null,fs=align(TST,ref,x0,y0);
+    FLD[r]={t:ft,s:fs};
     const img=x.createImageData(2*W,W);
-    warp(TPL,x0-M,y0-M,W,W,1,img.data,0,2*W);warp(TST,x0-M,y0-M,W,W,1,img.data,W,2*W);matchColors(img.data,W);
+    warp(TPL,x0-M,y0-M,W,W,1,img.data,0,2*W,ft);warp(TST,x0-M,y0-M,W,W,1,img.data,W,2*W,fs);matchColors(img.data,W);
     x.putImageData(img,0,0);
     const blob=await new Promise(z=>c.toBlob(z,'image/jpeg',0.92));
     let txt='',ok=false;
@@ -462,14 +569,14 @@ function defects(res){
     const [x0,y0]=B.regions[o.r];
     for(let t=0;t<25;t++)for(let c=0;c<6;c++)if(m.fired[t]>>c&1){
       const gx=x0/CFG.stride+t%5,gy=y0/CFG.stride+((t/5)|0);
-      if(!items.some(i=>i.gx===gx&&i.gy===gy&&i.c===c))items.push({gx,gy,c});}}
+      if(!items.some(i=>i.gx===gx&&i.gy===gy&&i.c===c))items.push({gx,gy,c,r:o.r});}}
   // Where exactly is each defect? In every fired tile, compare the two photos
   // (same copper rule and levels as the chip, best small shift) and keep the
   // largest difference blob. Blobs of the same class that touch are one
   // defect, so a defect seen by 2-4 overlapping tiles counts once, and two
   // defects in neighbouring tiles count twice.
   const S=CFG.stride,T=CFG.tile,blobsOut=[],loose=[];
-  for(const it of items){const bb=diffBlob(it.gx*S,it.gy*S);if(bb)blobsOut.push({c:it.c,box:bb});else loose.push(it);}
+  for(const it of items){const bb=diffBlob(it.gx*S,it.gy*S,it.r);if(bb)blobsOut.push({c:it.c,box:bb});else loose.push(it);}
   const near=(p,q)=>p[0]<=q[2]+6&&q[0]<=p[2]+6&&p[1]<=q[3]+6&&q[1]<=p[3]+6;
   const groups=[];
   for(const o of blobsOut){const g=groups.find(h=>h.c===o.c&&near(h.box,o.box));
@@ -485,11 +592,12 @@ function defects(res){
     return {c:g.c,box};});
   return {list:out,run,regions,bad};
 }
-// Largest difference blob of the tile at board (bx, by), in board pixels, or null.
-function diffBlob(bx,by){
-  const T=CFG.tile,R=4,N=T+2*R,L=TPL.levels;
+// Largest difference blob of the tile at board (bx, by), in board pixels, or
+// null. Both photos are read through region r's alignment fields.
+function diffBlob(bx,by,r){
+  const T=CFG.tile,R=4,N=T+2*R,L=TPL.levels,F=FLD[r]||{};
   const a=new Uint8ClampedArray(T*T*4),b=new Uint8ClampedArray(N*N*4);
-  warp(TPL,bx,by,T,T,1,a,0,T);warp(TST,bx-R,by-R,N,N,1,b,0,N);
+  warp(TPL,bx,by,T,T,1,a,0,T,F.t);warp(TST,bx-R,by-R,N,N,1,b,0,N,F.s);
   const bin=(d,i)=>{const r=d[4*i],g=d[4*i+1];return (r>L[0]||(g>L[1]&&r<=L[0]))?0:1;};
   const A=new Uint8Array(T*T),Bm=new Uint8Array(N*N);
   for(let i=0;i<T*T;i++)A[i]=bin(a,i);for(let i=0;i<N*N;i++)Bm[i]=bin(b,i);

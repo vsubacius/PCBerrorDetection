@@ -44,6 +44,11 @@ struct Job {
 // caller). Call before start(). Without it /full and /fullboard.json are 404.
 void set_full_json(const char *json);
 
+// Full-board build: the stored template of board `board` (packed rows of
+// width / 8 bytes, 1 = no copper; kept by the caller), served as
+// /fulltpl.bin?b=N so the page can line the photos up with it. Before start().
+void set_full_template(int board, const uint8_t *packed, size_t bytes);
+
 // Start the hotspot and the web server. Returns false if Wi-Fi failed.
 bool start();
 

@@ -1526,6 +1526,11 @@ __attribute__((format(printf, 4, 5))) int append(char *buf, size_t cap, int n, c
     }
     pcb::phone::set_full_json(g_full_json);
     for (int b = 0; b < g_full.n; ++b) {
+        const pcb::full::Board &fb = g_full.boards[b];
+        pcb::phone::set_full_template(b, fb.packed, static_cast<size_t>(fb.header->width / 8) *
+                                                        fb.header->height);
+    }
+    for (int b = 0; b < g_full.n; ++b) {
         const pcb::full::Header &h = *g_full.boards[b].header;
         ESP_LOGI(TAG, "full board %.4s: %ux%u px, %u regions, %u test photos", h.board,
                  static_cast<unsigned>(h.width), static_cast<unsigned>(h.height),
