@@ -86,9 +86,12 @@ def parse_blob(path: Path):
     return boards
 
 
-def page_html() -> str:
+def page_parts() -> tuple[str, str, str]:
+    """(/fullcommon.js, /full, /demo) exactly as the firmware serves them."""
     src = (_REPO / "firmware/pcb_bench/main/full_page.hpp").read_text()
-    return re.search(r'R"HTML\((.*)\)HTML"', src, re.S).group(1)
+    js = re.search(r'R"JS\((.*?)\)JS"', src, re.S).group(1)
+    pages = re.findall(r'R"HTML\((.*?)\)HTML"', src, re.S)
+    return js, pages[0], pages[1]
 
 
 def fake_photo(rgb: np.ndarray, seed: int, flip: bool, size=(4032, 3024)) -> bytes:
@@ -151,6 +154,7 @@ def main() -> None:
                          "*_test_scaled.png (e.g. live/prints/custom/custom_myboard)")
     ap.add_argument("--direct", action="store_true",
                     help="give the page the scaled board images themselves (no print, no photo)")
+    ap.add_argument("--demo", action="store_true", help="drive the simple /demo page (board 06)")
     ap.add_argument("--chromium", default="", help="browser binary, if Playwright has none")
     args = ap.parse_args()
 
@@ -205,8 +209,13 @@ def main() -> None:
             self.wfile.write(body.encode() if isinstance(body, str) else body)
 
         def do_GET(self):
+            js, full, demo = page_parts()
             if self.path == "/full":
-                self.send(200, page_html(), "text/html")
+                self.send(200, full, "text/html")
+            elif self.path == "/demo":
+                self.send(200, demo, "text/html")
+            elif self.path == "/fullcommon.js":
+                self.send(200, js, "application/javascript")
             elif self.path == "/fullboard.json":
                 self.send(200, json.dumps(cfg), "application/json")
             else:
@@ -217,7 +226,7 @@ def main() -> None:
             n = int(self.headers["Content-Length"])
             jpeg = self.rfile.read(n)
             fb, ft, fr = int(q["fb"][0]), int(q["ft"][0]), int(q["fr"][0])
-            assert fb == bi and ft == t, (fb, ft)
+            assert fb == bi and ft in (t, -1), (fb, ft)
             img = np.asarray(Image.open(io.BytesIO(jpeg)).convert("RGB"), np.uint16)
             assert img.shape == (WARP, 2 * WARP, 3), img.shape
             v = ((img[..., 0] >> 3) << 11) | ((img[..., 1] >> 2) << 5) | (img[..., 2] >> 3)
@@ -264,7 +273,7 @@ def main() -> None:
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{srv.server_port}/full"
+    url = f"http://127.0.0.1:{srv.server_port}/" + ("demo" if args.demo else "full")
 
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
@@ -272,6 +281,22 @@ def main() -> None:
         pg = br.new_page(viewport={"width": 800, "height": 1400})
         pg.on("console", lambda m: print("[page]", m.text))
         pg.goto(url)
+        if args.demo:
+            pg.wait_for_timeout(500)
+            with pg.expect_file_chooser() as fc:
+                pg.click("#bt")
+            fc.value.set_files(str(files[0]))
+            pg.wait_for_function("/Template stored|not usable|wrong/.test(document.getElementById('st').textContent)", timeout=120000)
+            print("template:", pg.inner_text("#st"))
+            with pg.expect_file_chooser() as fc:
+                pg.click("#bc")
+            fc.value.set_files(str(files[1]))
+            pg.wait_for_function("/^Done|Only|not usable|wrong/.test(document.getElementById('st').textContent)", timeout=600000)
+            print("demo:", pg.inner_text("#st"), "|", pg.inner_text("#big"), "|", pg.inner_text("#types"), "|", pg.inner_text("#info"))
+            pg.screenshot(path=str(out / "demo.png"), full_page=True)
+            br.close()
+            srv.shutdown()
+            return
         pg.wait_for_function("document.getElementById('bd').options.length>0")
         if args.custom:
             pg.select_option("#bd", "custom")

@@ -1553,14 +1553,16 @@ void command_full_region(const pcb::phone::Job &job)
     int y0 = job.custom_y0;
     if (!custom) {
         const pcb::full::Header &h = *fbp->header;
-        if (test < 0 || test >= static_cast<int>(h.n_tests) || region < 0 ||
+        // test == -1: the demo page does not say which test sheet it is, so
+        // the region is checked without labels (detections only).
+        if (test < -1 || test >= static_cast<int>(h.n_tests) || region < 0 ||
             region >= static_cast<int>(h.n_regions)) {
             phone_note("FAILED: board %.4s has no test %d / region %d\n", h.board, test, region);
             return;
         }
         memset(bname, 0, sizeof(bname));
         memcpy(bname, h.board, 4);
-        snprintf(test_name, sizeof(test_name), "%.31s", fbp->tests[test].name);
+        snprintf(test_name, sizeof(test_name), "%.31s", test >= 0 ? fbp->tests[test].name : "unknown");
         x0 = fbp->regions[2 * region];
         y0 = fbp->regions[2 * region + 1];
     } else if (job.custom_t_red < 0 || job.custom_t_green < 0 || region < 0) {
@@ -1623,7 +1625,7 @@ void command_full_region(const pcb::phone::Job &job)
     // then counts as "fp"; the page shows them as detections instead).
     static pcb::BlobBoardMeta empty_meta;
     memset(&empty_meta, 0, sizeof(empty_meta));
-    const pcb::BlobBoardMeta &meta = custom ? empty_meta : pcb::full::region_meta(*fbp, test, region);
+    const pcb::BlobBoardMeta &meta = custom || test < 0 ? empty_meta : pcb::full::region_meta(*fbp, test, region);
     for (int v = 0; v < kNumVariants; ++v) {
         const Variant &var = variant(v, g.set);
         dl::Model *model = v == g_variant ? g.model : load_model(var);

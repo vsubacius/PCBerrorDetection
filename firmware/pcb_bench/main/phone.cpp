@@ -48,7 +48,7 @@ pre.bad{border-color:#c0392b;background:#fbeeee}
 #st{font-size:15px;margin:8px 0}
 </style></head><body>
 <h1>PCB defect check &mdash; phone camera</h1>
-<a id="fl" href="/full" style="display:none;font-size:18px;margin:4px 0 10px">Full board comparison &rarr;</a>
+<div id="fl" style="display:none;font-size:18px;margin:4px 0 10px"><a href="/demo">Demo: whole board 06 &rarr;</a> &middot; <a href="/full">Full board comparison &rarr;</a></div>
 <label>Board under the phone</label>
 <select id="board"></select>
 <button id="bt" class="b">1. Photo of the TEMPLATE sheet</button>
@@ -106,6 +106,22 @@ esp_err_t full_page_get(httpd_req_t *req)
     }
     httpd_resp_set_type(req, "text/html");
     return httpd_resp_send(req, kFullPage, sizeof(kFullPage) - 1);
+}
+
+esp_err_t demo_page_get(httpd_req_t *req)
+{
+    if (g_full_json == nullptr) {
+        httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "not a full-board build");
+        return ESP_OK;
+    }
+    httpd_resp_set_type(req, "text/html");
+    return httpd_resp_send(req, kDemoPage, sizeof(kDemoPage) - 1);
+}
+
+esp_err_t full_js_get(httpd_req_t *req)
+{
+    httpd_resp_set_type(req, "application/javascript");
+    return httpd_resp_send(req, kFullCommonJs, sizeof(kFullCommonJs) - 1);
 }
 
 esp_err_t full_json_get(httpd_req_t *req)
@@ -298,6 +314,7 @@ bool start()
     httpd_handle_t server = nullptr;
     httpd_config_t hc = HTTPD_DEFAULT_CONFIG();
     hc.stack_size = 8192;
+    hc.max_uri_handlers = 12;
     hc.recv_wait_timeout = 15;
     hc.send_wait_timeout = 15;
     if (httpd_start(&server, &hc) != ESP_OK) {
@@ -309,9 +326,13 @@ bool start()
     static const httpd_uri_t upload = {"/upload", HTTP_POST, upload_post, nullptr};
     static const httpd_uri_t full = {"/full", HTTP_GET, full_page_get, nullptr};
     static const httpd_uri_t full_json = {"/fullboard.json", HTTP_GET, full_json_get, nullptr};
+    static const httpd_uri_t full_js = {"/fullcommon.js", HTTP_GET, full_js_get, nullptr};
+    static const httpd_uri_t demo = {"/demo", HTTP_GET, demo_page_get, nullptr};
     httpd_register_uri_handler(server, &page);
     httpd_register_uri_handler(server, &full);
     httpd_register_uri_handler(server, &full_json);
+    httpd_register_uri_handler(server, &full_js);
+    httpd_register_uri_handler(server, &demo);
     httpd_register_uri_handler(server, &upload);
     httpd_register_uri_handler(server, &icon);
     ESP_LOGI(TAG, "phone camera: join Wi-Fi \"%s\" (password %s), open http://192.168.4.1",

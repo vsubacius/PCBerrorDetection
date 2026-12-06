@@ -44,7 +44,22 @@ single-sheet page) plus the full boards. It always builds for the phone (OV3660 
 in its own folder, `build_pku_full_phone`, so the `pku_ablation` builds are not touched.
 To go back: `.\flash_pku.ps1 -Dataset pku_ablation -Phone`.
 
-## Use
+## Demo page (board 06): http://192.168.4.1/demo
+
+The simplest page, for the class demo. It has two buttons, **1. Photo of the TEMPLATE board** and
+**2. Photo of the TEST board**, then one answer: "**N defects found**", the defect types,
+and the board with a red box and class name on each defect. There is no board or test-sheet choice:
+it is always board 06, and any of its 6 test sheets works. The template photo is kept, so
+you can photograph test sheet after test sheet.
+
+It shows our system only (gate + defect-aware KD student, input C). It does not show recall,
+because the page does not know which test sheet is under the phone. The chip checks the
+regions without labels (`ft=-1`). A defect seen by 2–4 overlapping tiles counts once. In each fired tile the
+page compares the two photos with the chip's copper rule, finds the largest difference blob,
+and joins blobs of the same class that touch. This also draws the box tightly around the defect.
+The bottom line says how many of the 500 tiles the gate skipped.
+
+## Use (comparison page /full)
 
 1. iPhone: join Wi-Fi **PCB-S3** (password **pcbdemo123**), open **http://192.168.4.1/full**
    (or the "Full board comparison" link on the normal page).
