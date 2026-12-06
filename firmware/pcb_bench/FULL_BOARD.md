@@ -121,16 +121,27 @@ The phone does what needs the whole photo, so the chip only ever holds one regio
    "dark"). It keeps the 4 that best make the sheet's rectangle and refines each centre on the
    full-resolution pixels. The small square tells it which corner is top-left. A homography then maps
    board pixels to photo pixels.
-2. For each region it resamples the TEMPLATE and TEST photos at board resolution, each
+2. **Per-region alignment.** The corner squares pin the sheet only at its corners. A phone lens
+   bends straight lines and paper is never quite flat, so inside the sheet the homography alone is
+   often 10–30 board px off (measured on the 2026-12-06 demo photos). That is more than the chip's
+   ±6 px shift search, and every misfit edge then looks like a defect (that run reported 340).
+   So the page first downloads the stored template (`/fulltpl.bin?b=N`, packed bits, cached) and,
+   for each region and each photo, binarizes the photo around the region, finds the best overall
+   shift (up to ±48 px), then the best shift of each of 4 × 4 blocks of 160 px (±6 px more,
+   sub-pixel), fits an affine field through the blocks it trusts and resamples through that field.
+   A custom board has no stored template, so the test photo is aligned to the template photo.
+   The /full log shows each region's alignment: overall shift, trusted blocks, % still off.
+3. For each region it resamples the TEMPLATE and TEST photos at board resolution, each
    652 × 652 (the 640 region plus the 6 px margin of the shift search), side by side,
+   matches the test half's colours to the template half (histogram matching per quarter),
    and POSTs that JPEG to `/upload?action=f&fb=<board>&ft=<test>&fr=<region>`.
-3. **Chip** (`main.cpp` `command_full_region`, `live.cpp` `align_rectified_color`):
+4. **Chip** (`main.cpp` `command_full_region`, `live.cpp` `align_rectified_color`):
    - fits the copper levels on the template half so that they reproduce the stored
      template region (`fullboard.bin`), the same fit as the `t` command;
    - binarizes both halves with those levels, shift search, per-tile local refinement;
    - runs all five models, each with its own gate setting (the baseline has no gate);
    - scores with the region's labels (70 % rule, ignore masks) and answers the page.
-4. The page merges the regions. All region origins are multiples of 120 px, so all
+5. The page merges the regions. All region origins are multiples of 120 px, so all
    regions share one global 160/120 tile grid. A defect counts once if any region finds
    it. A false alarm counts once per (global tile, class).
 
@@ -153,3 +164,9 @@ Otsu levels were (69, 85) from the simulated photo and (63, 78) from the file di
 (62, 78) on the PC. All 9 regions aligned. The gate passed 24 of
 500 tiles and every reachable defect, also with the photo upside down. On board 11 the gate
 passes more tiles (about 90 of 225), because this board is fine-pitched at the training scale.
+
+Lens and paper bend (`--lens 0.02 -0.01 --curl 12 -10`, 2026-12-06): without the per-region
+alignment (`--no-stored` shows the old behaviour for the template) regions were up to 34 % off the
+stored template and the gate passed 190 of 500 tiles, as in the real run. With it, every region is
+within 2.3 %, the gate passes 43–67 tiles, and the demo page counts 5 of 5 (open, missing hole,
+spur) and 4 (short, all reachable), also upside down.

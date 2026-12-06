@@ -94,8 +94,13 @@ def page_parts() -> tuple[str, str, str]:
     return js, pages[0], pages[1]
 
 
-def fake_photo(rgb: np.ndarray, seed: int, flip: bool, size=(4032, 3024)) -> bytes:
-    """A phone photo of the printed sheet."""
+def fake_photo(rgb: np.ndarray, seed: int, flip: bool, size=(4032, 3024),
+               gain=(1.0, 1.0, 1.0), slope=0.22, lens=0.0, curl=0.0) -> bytes:
+    """A phone photo of the printed sheet.
+
+    lens: radial (barrel) distortion k1 of the phone lens; curl: the paper is
+    not flat, a wave of this many photo pixels across the sheet. Both bend
+    straight lines, which a 4-corner homography cannot follow."""
     rng = np.random.default_rng(seed)
     sheet = mf.render_sheet(rgb, 0.0704, 300)            # ~ letter print at 300 dpi
     arr = np.asarray(sheet, np.float32)
@@ -121,8 +126,18 @@ def fake_photo(rgb: np.ndarray, seed: int, flip: bool, size=(4032, 3024)) -> byt
     bg.paste(warped, (0, 0), m)
     a = np.asarray(bg, np.float32)
     yy, xx = np.mgrid[0:H, 0:W]
-    light = 0.82 + 0.22 * (xx / W) + 0.08 * np.sin(yy / H * 3.0)
-    a = a * light[..., None] + rng.normal(0, 3.0, a.shape)
+    light = 0.82 + slope * (xx / W) + 0.08 * np.sin(yy / H * 3.0)
+    if lens or curl:
+        cx, cy, r2n = W / 2, H / 2, (W / 2) ** 2 + (H / 2) ** 2
+        r2 = ((xx - cx) ** 2 + (yy - cy) ** 2) / r2n
+        f = 1 + lens * r2
+        sx = cx + (xx - cx) * f + curl * np.sin(yy / H * np.pi * 1.3 + seed)
+        sy = cy + (yy - cy) * f + curl * np.sin(xx / W * np.pi * 1.1 + 2 * seed)
+        x0 = np.clip(sx.astype(np.int32), 0, W - 2); y0 = np.clip(sy.astype(np.int32), 0, H - 2)
+        ax = np.clip(sx - x0, 0, 1)[..., None]; ay = np.clip(sy - y0, 0, 1)[..., None]
+        a = ((1 - ay) * ((1 - ax) * a[y0, x0] + ax * a[y0, x0 + 1])
+             + ay * ((1 - ax) * a[y0 + 1, x0] + ax * a[y0 + 1, x0 + 1]))
+    a = a * light[..., None] * np.asarray(gain) + rng.normal(0, 3.0, a.shape)
     img = Image.fromarray(a.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.1))
     if flip:
         img = img.rotate(180)
@@ -154,7 +169,17 @@ def main() -> None:
                          "*_test_scaled.png (e.g. live/prints/custom/custom_myboard)")
     ap.add_argument("--direct", action="store_true",
                     help="give the page the scaled board images themselves (no print, no photo)")
+    ap.add_argument("--test-gain", type=float, nargs=3, default=[1.0, 1.0, 1.0],
+                    help="R G B gain of the TEST photo only (a different exposure / white balance)")
+    ap.add_argument("--test-slope", type=float, default=0.22,
+                    help="left-to-right light change in the TEST photo (template: 0.22)")
+    ap.add_argument("--lens", type=float, nargs=2, default=[0.0, 0.0],
+                    help="barrel distortion k1 of the TEMPLATE and TEST photos (a real phone: ~0.01-0.03)")
+    ap.add_argument("--curl", type=float, nargs=2, default=[0.0, 0.0],
+                    help="paper not flat: wave amplitude in photo px, TEMPLATE and TEST photo")
     ap.add_argument("--demo", action="store_true", help="drive the simple /demo page (board 06)")
+    ap.add_argument("--no-stored", action="store_true",
+                    help="do not serve /fulltpl.bin (firmware before the page aligned to it)")
     ap.add_argument("--chromium", default="", help="browser binary, if Playwright has none")
     args = ap.parse_args()
 
@@ -187,8 +212,11 @@ def main() -> None:
         Image.fromarray(images[1]).save(out / "test.png")
         files = (out / "template.png", out / "test.png")
     else:
-        (out / "template.jpg").write_bytes(fake_photo(images[0], 1, args.flip))
-        (out / "test.jpg").write_bytes(fake_photo(images[1], 2, args.flip))
+        (out / "template.jpg").write_bytes(fake_photo(images[0], 1, args.flip, lens=args.lens[0],
+                                                      curl=args.curl[0]))
+        (out / "test.jpg").write_bytes(fake_photo(images[1], 2, args.flip,
+                                                  gain=tuple(args.test_gain), slope=args.test_slope,
+                                                  lens=args.lens[1], curl=args.curl[1]))
         files = (out / "template.jpg", out / "test.jpg")
 
     cfg = {"warp": WARP, "margin": MARGIN, "tile": 160, "stride": 120, "classes": CLASSES,
@@ -216,6 +244,10 @@ def main() -> None:
                 self.send(200, demo, "text/html")
             elif self.path == "/fullcommon.js":
                 self.send(200, js, "application/javascript")
+            elif self.path.startswith("/fulltpl.bin") and not args.no_stored:
+                b = boards[int(parse_qs(urlparse(self.path).query)["b"][0])]
+                self.send(200, np.packbits(b["template"], axis=1).tobytes(),
+                          "application/octet-stream")
             elif self.path == "/fullboard.json":
                 self.send(200, json.dumps(cfg), "application/json")
             else:
@@ -294,36 +326,34 @@ def main() -> None:
             pg.wait_for_function("/^Done|Only|not usable|wrong/.test(document.getElementById('st').textContent)", timeout=600000)
             print("demo:", pg.inner_text("#st"), "|", pg.inner_text("#big"), "|", pg.inner_text("#types"), "|", pg.inner_text("#info"))
             pg.screenshot(path=str(out / "demo.png"), full_page=True)
-            br.close()
-            srv.shutdown()
-            return
-        pg.wait_for_function("document.getElementById('bd').options.length>0")
-        if args.custom:
-            pg.select_option("#bd", "custom")
-            pg.fill("#cwv", str(B["w"]))
-            pg.fill("#chv", str(B["h"]))
         else:
-            pg.select_option("#bd", str(bi))
-            pg.select_option("#ts", str(t))
-        if args.direct:
-            pg.check("#direct")
-        with pg.expect_file_chooser() as fc:
-            pg.click("#bt")
-        fc.value.set_files(str(files[0]))
-        pg.wait_for_function("/Template OK|FAILED/.test(document.getElementById('st').textContent)",
-                             timeout=120000)
-        print("template:", pg.inner_text("#st"))
-        pg.screenshot(path=str(out / "after_template.png"), full_page=True)
-        if "FAILED" in pg.inner_text("#st"):
-            raise SystemExit(1)
-        with pg.expect_file_chooser() as fc:
-            pg.click("#bc")
-        fc.value.set_files(str(files[1]))
-        pg.wait_for_function("/^(Done|Stopped)|FAILED/.test(document.getElementById('st').textContent)",
-                             timeout=600000)
-        print("test:", pg.inner_text("#st"))
-        print(pg.inner_text("#tb"))
-        pg.screenshot(path=str(out / "result.png"), full_page=True)
+            pg.wait_for_function("document.getElementById('bd').options.length>0")
+            if args.custom:
+                pg.select_option("#bd", "custom")
+                pg.fill("#cwv", str(B["w"]))
+                pg.fill("#chv", str(B["h"]))
+            else:
+                pg.select_option("#bd", str(bi))
+                pg.select_option("#ts", str(t))
+            if args.direct:
+                pg.check("#direct")
+            with pg.expect_file_chooser() as fc:
+                pg.click("#bt")
+            fc.value.set_files(str(files[0]))
+            pg.wait_for_function("/Template OK|FAILED/.test(document.getElementById('st').textContent)",
+                                 timeout=120000)
+            print("template:", pg.inner_text("#st"))
+            pg.screenshot(path=str(out / "after_template.png"), full_page=True)
+            if "FAILED" in pg.inner_text("#st"):
+                raise SystemExit(1)
+            with pg.expect_file_chooser() as fc:
+                pg.click("#bc")
+            fc.value.set_files(str(files[1]))
+            pg.wait_for_function("/^(Done|Stopped)|FAILED/.test(document.getElementById('st').textContent)",
+                                 timeout=600000)
+            print("test:", pg.inner_text("#st"))
+            print(pg.inner_text("#tb"))
+            pg.screenshot(path=str(out / "result.png"), full_page=True)
         br.close()
     srv.shutdown()
     print("region  x0   y0  tmpl-vs-stored%  test-vs-tmpl%  test-vs-PC%  gate-tiles  tshift  shift")
