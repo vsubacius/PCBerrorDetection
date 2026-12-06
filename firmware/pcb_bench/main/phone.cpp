@@ -16,6 +16,8 @@
 #include "freertos/semphr.h"
 #include "nvs_flash.h"
 
+#include "full_page.hpp"
+
 namespace pcb::phone {
 namespace {
 
@@ -27,6 +29,7 @@ Job g_job;
 bool g_pending = false;
 bool g_taken = false;
 char g_reply[1536];
+const char *g_full_json = nullptr;   // full-board build only
 
 // The page: pick the board, photograph the TEMPLATE sheet, then the TEST sheet.
 const char kPage[] = R"HTML(<!DOCTYPE html>
@@ -45,6 +48,7 @@ pre.bad{border-color:#c0392b;background:#fbeeee}
 #st{font-size:15px;margin:8px 0}
 </style></head><body>
 <h1>PCB defect check &mdash; phone camera</h1>
+<div id="fl" style="display:none;font-size:18px;margin:4px 0 10px"><a href="/demo">Demo: whole board 06 &rarr;</a> &middot; <a href="/full">Full board comparison &rarr;</a></div>
 <label>Board under the phone</label>
 <select id="board"></select>
 <button id="bt" class="b">1. Photo of the TEMPLATE sheet</button>
@@ -54,6 +58,7 @@ pre.bad{border-color:#c0392b;background:#fbeeee}
 <div id="st">Hold the phone flat over ONE sheet, centred, all 4 corner squares in view. Cover or fold away the other sheet on the page if you can.</div>
 <pre id="out"></pre>
 <script>
+fetch('/fullboard.json').then(r=>{if(r.ok)document.getElementById('fl').style.display='block';}).catch(()=>{});
 const sel=document.getElementById('board');
 for(let i=0;i<10;i++){const o=document.createElement('option');o.value=i;o.text='Board '+i+(i>=8?' (clean: same sheet twice)':'');sel.appendChild(o);}
 let action='t';const file=document.getElementById('file'),st=document.getElementById('st'),out=document.getElementById('out');
@@ -93,6 +98,42 @@ esp_err_t page_get(httpd_req_t *req)
     return httpd_resp_send(req, kPage, sizeof(kPage) - 1);
 }
 
+esp_err_t full_page_get(httpd_req_t *req)
+{
+    if (g_full_json == nullptr) {
+        httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "not a full-board build");
+        return ESP_OK;
+    }
+    httpd_resp_set_type(req, "text/html");
+    return httpd_resp_send(req, kFullPage, sizeof(kFullPage) - 1);
+}
+
+esp_err_t demo_page_get(httpd_req_t *req)
+{
+    if (g_full_json == nullptr) {
+        httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "not a full-board build");
+        return ESP_OK;
+    }
+    httpd_resp_set_type(req, "text/html");
+    return httpd_resp_send(req, kDemoPage, sizeof(kDemoPage) - 1);
+}
+
+esp_err_t full_js_get(httpd_req_t *req)
+{
+    httpd_resp_set_type(req, "application/javascript");
+    return httpd_resp_send(req, kFullCommonJs, sizeof(kFullCommonJs) - 1);
+}
+
+esp_err_t full_json_get(httpd_req_t *req)
+{
+    if (g_full_json == nullptr) {
+        httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "not a full-board build");
+        return ESP_OK;
+    }
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, g_full_json);
+}
+
 esp_err_t icon_get(httpd_req_t *req)
 {
     httpd_resp_set_status(req, "204 No Content");
@@ -117,7 +158,7 @@ esp_err_t reply_text(httpd_req_t *req, const char *status, const char *text)
 
 esp_err_t upload_post(httpd_req_t *req)
 {
-    char query[96] = {};
+    char query[128] = {};
     httpd_req_get_url_query_str(req, query, sizeof(query));
     const int board = query_int(query, "board", 0);
     char action[4] = "c";
@@ -206,7 +247,23 @@ esp_err_t upload_post(httpd_req_t *req)
 
     xSemaphoreTake(g_done, 0);   // clear a stale signal
     xSemaphoreTake(g_lock, portMAX_DELAY);
-    g_job = {rgb, w, h, board, action[0], buf, n};   // the JPEG goes to the PC log too
+    g_job = Job{};
+    g_job.rgb565 = rgb;
+    g_job.w = w;
+    g_job.h = h;
+    g_job.board = board;
+    g_job.action = action[0];
+    g_job.jpeg = buf;              // the JPEG goes to the PC log too
+    g_job.jpeg_len = n;
+    if (action[0] == 'f') {
+        g_job.full_board = query_int(query, "fb", -1);
+        g_job.full_test = query_int(query, "ft", -1);
+        g_job.full_region = query_int(query, "fr", -1);
+        g_job.custom_t_red = query_int(query, "tr", -1);
+        g_job.custom_t_green = query_int(query, "tg", -1);
+        g_job.custom_x0 = query_int(query, "x0", 0);
+        g_job.custom_y0 = query_int(query, "y0", 0);
+    }
     g_pending = true;
     xSemaphoreGive(g_lock);
 
@@ -257,6 +314,7 @@ bool start()
     httpd_handle_t server = nullptr;
     httpd_config_t hc = HTTPD_DEFAULT_CONFIG();
     hc.stack_size = 8192;
+    hc.max_uri_handlers = 12;
     hc.recv_wait_timeout = 15;
     hc.send_wait_timeout = 15;
     if (httpd_start(&server, &hc) != ESP_OK) {
@@ -266,12 +324,25 @@ bool start()
     static const httpd_uri_t page = {"/", HTTP_GET, page_get, nullptr};
     static const httpd_uri_t icon = {"/favicon.ico", HTTP_GET, icon_get, nullptr};
     static const httpd_uri_t upload = {"/upload", HTTP_POST, upload_post, nullptr};
+    static const httpd_uri_t full = {"/full", HTTP_GET, full_page_get, nullptr};
+    static const httpd_uri_t full_json = {"/fullboard.json", HTTP_GET, full_json_get, nullptr};
+    static const httpd_uri_t full_js = {"/fullcommon.js", HTTP_GET, full_js_get, nullptr};
+    static const httpd_uri_t demo = {"/demo", HTTP_GET, demo_page_get, nullptr};
     httpd_register_uri_handler(server, &page);
+    httpd_register_uri_handler(server, &full);
+    httpd_register_uri_handler(server, &full_json);
+    httpd_register_uri_handler(server, &full_js);
+    httpd_register_uri_handler(server, &demo);
     httpd_register_uri_handler(server, &upload);
     httpd_register_uri_handler(server, &icon);
     ESP_LOGI(TAG, "phone camera: join Wi-Fi \"%s\" (password %s), open http://192.168.4.1",
              kSsid, kPassword);
     return true;
+}
+
+void set_full_json(const char *json)
+{
+    g_full_json = json;
 }
 
 bool take(Job *job)
