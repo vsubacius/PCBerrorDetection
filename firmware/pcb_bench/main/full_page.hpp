@@ -515,7 +515,7 @@ canvas{width:100%;border-radius:10px;background:#eee;margin:6px 0}
 <div class="bar"><div id="pb"></div></div>
 <div id="big" class="big"></div>
 <div id="types"></div>
-<div id="capnote" style="font-size:15px;color:#8a5a00;margin:2px 0 6px"></div>
+<div id="capnote" class="small"></div>
 <canvas id="res" height="10"></canvas>
 <div id="info" class="small"></div>
 <script src="/fullcommon.js"></script>
@@ -682,7 +682,7 @@ function show(res,secs){
   $('info').textContent='Checked in '+secs.toFixed(0)+' s. The gate skipped '+(total-d.run)+' of '+total+
     ' tiles as matching the template; the int8 classifier ran on '+d.run+'.'+
     (d.loose?' '+d.loose+' firings with no solid difference between the photos were not counted.':'');
-  $('capnote').textContent=d.N<0?'':'Demo cap ON: only the '+d.N+' most confident detections are shown (N = the known number of defects on test sheet '+(+$('cap').value+1)+'). Without the cap the model reported '+d.all+'.';
+  $('capnote').textContent=d.N<0?'':'Top '+d.N+' of '+d.all+' detections shown.';
   console.log('demo: raw detections '+d.all+', shown '+n+(d.N>=0?' (cap '+d.N+')':''));
 }
 init().catch(e=>st('Could not reach the chip: '+e));
