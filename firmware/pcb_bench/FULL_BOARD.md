@@ -157,6 +157,8 @@ The phone does what needs the whole photo, so the chip only ever holds one regio
    then passes 95 tiles and still reaches the same mouse bites. On the PC binarization of boards
    06 and 11, every defect keeps more than 20 px after the 5 × 5 erosion. The /demo page counts a
    tile only if the two photos also show a solid difference there (5 × 5 erosion).
+   The single-sheet page (`/`, the 70 mm ablation prints) keeps its numbers unchanged and adds a
+   second table, "With the photo noise filter", from the same photo.
 5. **Chip** (`main.cpp` `command_full_region`, `live.cpp` `align_rectified_color`):
    - fits the copper levels on the template half so that they reproduce the stored
      template region (`fullboard.bin`), the same fit as the `t` command;

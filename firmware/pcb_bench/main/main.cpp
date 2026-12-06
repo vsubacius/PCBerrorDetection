@@ -1193,6 +1193,7 @@ void command_capture()
     // (one variant in the normal builds), gate off and gate on.
     struct VariantRun {
         pcb::Score off, on, ref;
+        pcb::Score flt;          // after the photo noise filter (extra row; -1 defects = not run)
         StageTiming t_off, t_on;
         pcb::BoardOutput out_off;
         int changed = 0;
@@ -1219,6 +1220,32 @@ void command_capture()
             delete model;
         }
         vTaskDelay(1);
+    }
+
+    // Extra pass: the same models after the photo noise filter
+    // (live::snap_to_template, as in the full-board build). The numbers above
+    // are unchanged; this adds one row per model on the phone page.
+    const bool do_filter = g.color && g.warp_g != nullptr && g.refine_scratch != nullptr;
+    if (do_filter) {
+        const size_t n = static_cast<size_t>(pcb::kBoardSize) * pcb::kBoardSize;
+        memcpy(g.refine_scratch, g.board.test, n);
+        const int changed = pcb::live::snap_to_template(g.board.test, g.board.temp, kSnapRadius,
+                                                        g.warp, g.warp_g);
+        ESP_LOGI(TAG, "photo noise filter: %.2f%% of test pixels set back to the template",
+                 100.0 * changed / n);
+        for (int v = 0; v < kNumVariants; ++v) {
+            const Variant &var = variant(v, g.set);
+            dl::Model *model = v == g_variant ? g.model : load_model(var);
+            const RunConfig cfg = {var.rep, var.thresholds};
+            pcb::BoardOutput out_f;
+            run_board(model, cfg, g.board, g.gate_scratch, var.system_gate, &out_f, nullptr);
+            runs[v].flt = pcb::score_board(meta_for(var, meta), out_f);
+            if (model != g.model) {
+                delete model;
+            }
+            vTaskDelay(1);
+        }
+        memcpy(g.board.test, g.refine_scratch, n);
     }
 
     ESP_LOGI(TAG, "pixels different from the stored image: %d (%.2f%%)", pixel_err,
@@ -1267,6 +1294,15 @@ void command_capture()
         phone_note("%-10s %d/%d    %3d           (%d/%d, %d)\n", variant(v, g.set).key,
                    sc.n_found, sc.n_defects, sc.false_positives, r.ref.n_found, r.ref.n_defects,
                    r.ref.false_positives);
+    }
+    if (do_filter) {
+        phone_note("\nWith the photo noise filter (thin edge outlines ignored):\n"
+                   "model      found  false alarms\n");
+        for (int v = 0; v < kNumVariants; ++v) {
+            const VariantRun &r = runs[v];
+            phone_note("%-10s %d/%d    %3d\n", variant(v, g.set).key, r.flt.n_found,
+                       r.flt.n_defects, r.flt.false_positives);
+        }
     }
     for (int v = 0; v < kNumVariants; ++v) {
         const VariantRun &r = runs[v];
