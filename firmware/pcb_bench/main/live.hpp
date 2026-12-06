@@ -176,6 +176,18 @@ struct LocalRefine {
 };
 LocalRefine refine_local(uint8_t *test, const uint8_t *temp, uint8_t *scratch, int radius = 6);
 
+// Photo noise filter for the binarized test board (full-board build). Two
+// photos of the same print never binarize exactly alike: blur, exposure and a
+// sub-pixel misfit move every copper edge by 1-3 px, so the XOR with the
+// template is a thin outline along every edge. On the 2026-12-06 board 06
+// photos that outline made the gate pass ~280 of 500 tiles and every model
+// fire on most of them. Real defects are solid blobs (on PKU boards 06 and 11
+// every defect keeps > 20 px after a 5x5 erosion of the XOR). So: open the XOR
+// (erode, then dilate, square of side 2*radius+1) and keep only what survives:
+// test = template XOR opened(test XOR template). `a` and `b` are scratch of
+// kBoardPx^2 bytes each. Returns the number of test pixels changed.
+int snap_to_template(uint8_t *test, const uint8_t *temp, int radius, uint8_t *a, uint8_t *b);
+
 // Optional: called between long steps and every few rows, so the firmware can
 // let other tasks run (the task watchdog). Not needed on a PC.
 void set_yield(void (*fn)());

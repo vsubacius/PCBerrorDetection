@@ -59,6 +59,19 @@ page compares the two photos with the chip's copper rule, finds the largest diff
 and joins blobs of the same class that touch. This also draws the box tightly around the defect.
 The bottom line says how many of the 500 tiles the gate skipped.
 
+### Whole board or one section
+
+The /demo page has a choice at the top: **Whole board** (the full-board print) or **Section 12 only** /
+**Section 8 only**. A section is one 640 × 640 region of board 06 printed on its own, about 70 mm
+wide, like the ablation cut-outs: `live/prints/pku_full/pcb_section12_board06_letter.pdf` and
+`pcb_section8_board06_letter.pdf` (template, then the 6 test sheets; the title of each page says
+which defects lie in that section). Section 12 holds 2 shorts, a mouse bite, a spur and a missing
+hole; section 8 holds 2 opens, a spur and a spurious copper. A section print gives the camera
+about 4 times more pixels per board pixel than the whole-board print, so comparing the two shows
+whether a problem comes from photo resolution. Pick the mode first, then take both photos.
+Make other sections with `make_fullboard.py --sections 06:<region>` and add the region to
+`SECTIONS` in the demo page (`main/full_page.hpp`).
+
 ## Use (comparison page /full)
 
 1. iPhone: join Wi-Fi **PCB-S3** (password **pcbdemo123**), open **http://192.168.4.1/full**
@@ -135,13 +148,22 @@ The phone does what needs the whole photo, so the chip only ever holds one regio
    652 × 652 (the 640 region plus the 6 px margin of the shift search), side by side,
    matches the test half's colours to the template half (histogram matching per quarter),
    and POSTs that JPEG to `/upload?action=f&fb=<board>&ft=<test>&fr=<region>`.
-4. **Chip** (`main.cpp` `command_full_region`, `live.cpp` `align_rectified_color`):
+4. **Photo noise filter** (chip, `live.cpp` `snap_to_template`). Two photos of the same print
+   never binarize exactly alike: blur, exposure and a sub-pixel misfit move every copper edge by
+   1–3 px, so the XOR with the template is a thin outline along every edge. On the 2026-12-06
+   photos of board 06 that outline let the gate pass ~290 of 500 tiles and the models fired on
+   most of them (the "hundreds of defects"). The chip now opens the XOR with a 5 × 5 square and
+   sets every test pixel outside what survives back to the template. On those photos the gate
+   then passes 95 tiles and still reaches the same mouse bites. On the PC binarization of boards
+   06 and 11, every defect keeps more than 20 px after the 5 × 5 erosion. The /demo page counts a
+   tile only if the two photos also show a solid difference there (5 × 5 erosion).
+5. **Chip** (`main.cpp` `command_full_region`, `live.cpp` `align_rectified_color`):
    - fits the copper levels on the template half so that they reproduce the stored
      template region (`fullboard.bin`), the same fit as the `t` command;
    - binarizes both halves with those levels, shift search, per-tile local refinement;
    - runs all five models, each with its own gate setting (the baseline has no gate);
    - scores with the region's labels (70 % rule, ignore masks) and answers the page.
-5. The page merges the regions. All region origins are multiples of 120 px, so all
+6. The page merges the regions. All region origins are multiples of 120 px, so all
    regions share one global 160/120 tile grid. A defect counts once if any region finds
    it. A false alarm counts once per (global tile, class).
 

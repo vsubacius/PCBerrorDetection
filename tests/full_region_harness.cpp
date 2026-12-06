@@ -71,6 +71,13 @@ int main(int argc, char **argv)
     const AlignResult ac = align_rectified_color(rgb.data(), 2 * W, W, W, 0, temp.data(), at.t_red,
                                                  at.t_green, test.data(), wr.data(), wg.data());
     const LocalRefine lr = refine_local(test.data(), temp.data(), scratch.data());
+    // photo noise filter, as main.cpp kSnapRadius (SNAP_RADIUS=0 turns it off)
+    const char *sr = getenv("SNAP_RADIUS");
+    const int snap_radius = sr ? atoi(sr) : 2;
+    if (snap_radius > 0) {
+        std::vector<uint8_t> sa(N), sb(N);
+        snap_to_template(test.data(), temp.data(), snap_radius, sa.data(), sb.data());
+    }
     std::vector<uint8_t> gscratch(pcb::gate_scratch_bytes());
     printf("ok=1 t_red=%d t_green=%d tshift=%d,%d tdiff_pct=%.3f trefine=%d shift=%d,%d "
            "before_pct=%.3f after_pct=%.3f gate=",
