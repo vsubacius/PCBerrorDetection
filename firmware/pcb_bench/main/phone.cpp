@@ -28,7 +28,7 @@ SemaphoreHandle_t g_done = nullptr;   // given by finish()
 Job g_job;
 bool g_pending = false;
 bool g_taken = false;
-char g_reply[1536];
+char g_reply[2560];
 const char *g_full_json = nullptr;   // full-board build only
 constexpr int kMaxFullTemplates = 4;
 const uint8_t *g_full_tpl[kMaxFullTemplates] = {};   // packed stored boards (flash)

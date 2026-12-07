@@ -177,6 +177,11 @@ def main() -> None:
                     help="barrel distortion k1 of the TEMPLATE and TEST photos (a real phone: ~0.01-0.03)")
     ap.add_argument("--curl", type=float, nargs=2, default=[0.0, 0.0],
                     help="paper not flat: wave amplitude in photo px, TEMPLATE and TEST photo")
+    ap.add_argument("--cap", action="store_true",
+                    help="with --demo: turn on the demo cap for this test sheet")
+    ap.add_argument("--fake-fp", action="store_true",
+                    help="the oracle also fires 'open' (low score) on gated tiles with no defect, "
+                         "like the real models on photos")
     ap.add_argument("--section", type=int, default=-1,
                     help="with --demo: photograph only this 640 region (a section print)")
     ap.add_argument("--demo", action="store_true", help="drive the simple /demo page (board 06)")
@@ -296,6 +301,8 @@ def main() -> None:
             else:
                 meta = B["metas"][t][fr]
                 fired = [meta["y"][k] if gate[k] > 5 else 0 for k in range(25)]
+                if args.fake_fp:
+                    fired = [f if f or gate[k] <= 5 else 1 for k, f in enumerate(fired)]
             found = [gid for cls, gid, mask in meta["defects"]
                      if any(mask >> k & 1 and fired[k] >> cls & 1 for k in range(25))]
             stats.append((fr, x0, y0, kv["tdiff_pct"], kv["after_pct"], err, sum(g > 5 for g in gate),
@@ -305,7 +312,10 @@ def main() -> None:
                     f"M oracle 1 {sum(g > 5 for g in gate)} 1 "
                     + "".join(f"{f:02x}" for f in fired) + " "
                     + ("".join(f"{f:02x}" for f in fired) if fb == 99 else "00" * 25) + " "
-                    + (",".join(map(str, found)) or "-") + "\nT 1\n")
+                    + (",".join(map(str, found)) or "-") + "\n"
+                    + "S oracle " + ("".join(("32" if meta["y"][k] >> c & 1 else "0a")
+                                             for k in range(25) for c in range(6)
+                                             if fired[k] >> c & 1) or "-") + "\nT 1\n")
             self.send(200, body, "text/plain")
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
@@ -322,6 +332,8 @@ def main() -> None:
             pg.wait_for_timeout(500)
             if args.section >= 0:
                 pg.select_option("#md", str(args.section))
+            if args.cap:
+                pg.select_option("#cap", str(t))
             with pg.expect_file_chooser() as fc:
                 pg.click("#bt")
             fc.value.set_files(str(files[0]))

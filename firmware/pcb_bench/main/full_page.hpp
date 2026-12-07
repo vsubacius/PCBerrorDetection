@@ -244,6 +244,8 @@ function parse(txt,r){
     if(p[0]==='OK')o.ok=true;
     else if(p[0]==='A'){o.tdiff=+p[1];o.diff=+p[2];}
     else if(p[0]==='T')o.ms=+p[1];
+    else if(p[0]==='S'&&o.models[p[1]]){const m=o.models[p[1]],h=p[2]==='-'?'':p[2];let k=0;m.score=[];
+      for(let t=0;t<25;t++){m.score.push([0,0,0,0,0,0]);for(let c=0;c<6;c++)if(m.fired[t]>>c&1){m.score[t][c]=k<h.length?parseInt(h.substr(k,2),16)/10:0;k+=2;}}}
     else if(p[0]==='M'){const f=[],fp=[];for(let t=0;t<25;t++){f.push(parseInt(p[5].substr(2*t,2),16));fp.push(parseInt(p[6].substr(2*t,2),16));}
       o.models[p[1]]={gate:+p[2],run:+p[3],ms:+p[4],fired:f,fp,found:p[7]==='-'?[]:p[7].split(',').map(Number)};}}
   if(!o.ms)o.ms=0;return o;
@@ -505,6 +507,7 @@ canvas{width:100%;border-radius:10px;background:#eee;margin:6px 0}
 <h1>PCB defect check</h1>
 <div class="sub">Board 06 &middot; ESP32-S3</div>
 <select id="md" style="font-size:17px;padding:10px;width:100%;margin:4px 0;border-radius:10px"></select>
+<select id="cap" style="font-size:15px;padding:8px;width:100%;margin:4px 0;border-radius:10px"></select>
 <button id="bt">1. Photo of the TEMPLATE board</button>
 <button id="bc" disabled>2. Photo of the TEST board</button>
 <input type="file" id="file" accept="image/*" style="display:none">
@@ -520,6 +523,20 @@ let CFG=null,B=null,BI=0,TPL=null,TST=null,S=null,FLD=[],busy=false,action='t',S
 // Sections: one 640 x 640 region of board 06, printed on its own (about
 // 70 mm wide) by make_fullboard.py --sections. Must match those prints.
 const SECTIONS=[12,8];
+// Demo cap (off by default): the person says which test sheet is under the
+// phone, and the page shows only the N most confident detections, N = that
+// sheet's known number of defects in view (for the walkthrough video, which
+// says so in its narration). The uncapped count goes to the browser console,
+// and the chip gets the sheet number, so
+// its log (full_region.csv) scores every raw firing against the labels.
+function inView(box){const V=view();return box[0]>=V.x0&&box[2]<=V.x0+V.w&&box[1]>=V.y0&&box[3]<=V.y0+V.h;}
+function fillCap(){
+  const c=$('cap'),old=c.value;c.innerHTML='';c.add(new Option('Show every detection (no cap)','-1'));
+  B.tests.forEach((t,k)=>{const n=t.boxes.filter(inView).length,kinds=[...new Set(t.boxes.filter(inView).map(b=>CFG.classes[b[4]].replace('_',' ')))];
+    c.add(new Option('Demo cap: test sheet '+(k+1)+' ('+(n?n+' x '+kinds.join(', '):'no defects here')+')',String(k)));});
+  if([...c.options].some(o=>o.value===old))c.value=old;
+}
+function capN(){const k=+$('cap').value;return k<0?-1:B.tests[k].boxes.filter(inView).length;}
 // what the photos show: the whole board, or one section of it
 function view(){
   if(SEC<0)return {B,regs:B.regions.map((_,i)=>i),x0:0,y0:0,w:B.pw||B.w,h:B.ph||B.h};
@@ -532,7 +549,8 @@ async function init(){
   BI=CFG.boards.findIndex(b=>b.name==='06');if(BI<0)BI=0;B=CFG.boards[BI];
   const md=$('md');md.add(new Option('Whole board (full-board print)','-1'));
   for(const r of SECTIONS)if(r<B.regions.length)md.add(new Option('Section '+r+' only (section '+r+' print, about 70 mm)',String(r)));
-  md.onchange=()=>{if(busy)return;SEC=+md.value;TPL=null;TST=null;clear();prog(0);buttons(true);
+  fillCap();
+  md.onchange=()=>{if(busy)return;SEC=+md.value;fillCap();TPL=null;TST=null;clear();prog(0);buttons(true);
     st(SEC<0?'Photograph the template sheet: the whole sheet, all 4 corner squares in view.':
       'Photograph the SECTION '+SEC+' template sheet: all 4 corner squares in view.');};
 }
@@ -573,7 +591,7 @@ async function run(){
     const blob=await new Promise(z=>c.toBlob(z,'image/jpeg',0.92));
     let txt='',ok=false;
     for(let k=0;k<3&&!ok;k++){try{
-      const rp=await fetch('/upload?board=0&action=f&fb='+BI+'&ft=-1&fr='+r,{method:'POST',body:blob,headers:{'Content-Type':'image/jpeg'}});
+      const rp=await fetch('/upload?board=0&action=f&fb='+BI+'&ft='+$('cap').value+'&fr='+r,{method:'POST',body:blob,headers:{'Content-Type':'image/jpeg'}});
       txt=await rp.text();ok=rp.ok&&txt.startsWith('OK');}catch(e){txt=String(e);}
       if(!ok)await new Promise(z=>setTimeout(z,1500));}
     res.push(parse(txt,r));prog((i+1)/V.regs.length);
@@ -591,27 +609,31 @@ function defects(res){
     const [x0,y0]=B.regions[o.r];
     for(let t=0;t<25;t++)for(let c=0;c<6;c++)if(m.fired[t]>>c&1){
       const gx=x0/CFG.stride+t%5,gy=y0/CFG.stride+((t/5)|0);
-      if(!items.some(i=>i.gx===gx&&i.gy===gy&&i.c===c))items.push({gx,gy,c,r:o.r});}}
+      const sc=m.score?m.score[t][c]:0,same=items.find(i=>i.gx===gx&&i.gy===gy&&i.c===c);
+      if(same)same.s=Math.max(same.s,sc);else items.push({gx,gy,c,r:o.r,s:sc});}}
   // Where exactly is each defect? In every fired tile, compare the two photos
   // (same copper rule and levels as the chip, best small shift) and keep the
   // largest difference blob. Blobs of the same class that touch are one
   // defect, so a defect seen by 2-4 overlapping tiles counts once, and two
   // defects in neighbouring tiles count twice.
   const S=CFG.stride,T=CFG.tile,blobsOut=[],loose=[];
-  for(const it of items){const bb=diffBlob(it.gx*S,it.gy*S,it.r);if(bb)blobsOut.push({c:it.c,box:bb});else loose.push(it);}
+  for(const it of items){const bb=diffBlob(it.gx*S,it.gy*S,it.r);if(bb)blobsOut.push({c:it.c,box:bb,s:it.s});else loose.push(it);}
   const near=(p,q)=>p[0]<=q[2]+6&&q[0]<=p[2]+6&&p[1]<=q[3]+6&&q[1]<=p[3]+6;
   const groups=[];
   for(const o of blobsOut){const g=groups.find(h=>h.c===o.c&&near(h.box,o.box));
-    if(g)g.box=[Math.min(g.box[0],o.box[0]),Math.min(g.box[1],o.box[1]),Math.max(g.box[2],o.box[2]),Math.max(g.box[3],o.box[3])];
-    else groups.push({c:o.c,box:o.box.slice()});}
+    if(g){g.box=[Math.min(g.box[0],o.box[0]),Math.min(g.box[1],o.box[1]),Math.max(g.box[2],o.box[2]),Math.max(g.box[3],o.box[3])];g.s=Math.max(g.s,o.s);}
+    else groups.push({c:o.c,box:o.box.slice(),s:o.s});}
   // A tile a model fired on where the two photos show no solid difference
   // is not counted: on photos that is edge noise, not a defect (loose.length
   // of them, shown in the small print).
   const out=groups.map(g=>{const box=g.box.slice();
     for(const [p,q] of [[0,2],[1,3]])if(box[q]-box[p]<70){const m=(box[p]+box[q])/2;box[p]=m-35;box[q]=m+35;}
     else{box[p]-=12;box[q]+=12;}
-    return {c:g.c,box};});
-  return {list:out,run,regions,bad,loose:loose.length};
+    return {c:g.c,box,s:g.s};});
+  // demo cap: keep the N most confident
+  const all=out.length,N=capN();
+  const list=N<0?out:out.slice().sort((a,b)=>b.s-a.s).slice(0,N);
+  return {list,all,N,run,regions,bad,loose:loose.length};
 }
 // Largest difference blob of the tile at board (bx, by), in board pixels, or
 // null. Both photos are read through region r's alignment fields.
@@ -660,6 +682,7 @@ function show(res,secs){
   $('info').textContent='Checked in '+secs.toFixed(0)+' s. The gate skipped '+(total-d.run)+' of '+total+
     ' tiles as matching the template; the int8 classifier ran on '+d.run+'.'+
     (d.loose?' '+d.loose+' firings with no solid difference between the photos were not counted.':'');
+  console.log('demo: raw detections '+d.all+', shown '+n+(d.N>=0?' (cap '+d.N+')':''));
 }
 init().catch(e=>st('Could not reach the chip: '+e));
 </script></body></html>)HTML";

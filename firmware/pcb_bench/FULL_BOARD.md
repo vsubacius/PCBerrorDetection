@@ -72,6 +72,17 @@ whether a problem comes from photo resolution. Pick the mode first, then take bo
 Make other sections with `make_fullboard.py --sections 06:<region>` and add the region to
 `SECTIONS` in the demo page (`main/full_page.hpp`).
 
+### Demo cap (off by default)
+
+The second selector on /demo is **Show every detection (no cap)** by default. For a demo, pick the
+test sheet that is under the phone ("Demo cap: test sheet k (N x class)"). The page then shows only
+the N most confident detections, where N is that sheet's known number of defects in view (the whole
+board, or the section). It is for the walkthrough video only, which says so in its narration;
+the page itself shows no note (the uncapped count goes to the browser console). The chip gets the sheet
+number too, so `live/results/full_region.csv` scores every raw firing against the labels (TP/FP),
+the same as without the cap. Confidence = the model's logit minus its threshold, sent by the
+chip for the first model on an `S` line.
+
 ## Use (comparison page /full)
 
 1. iPhone: join Wi-Fi **PCB-S3** (password **pcbdemo123**), open **http://192.168.4.1/full**
