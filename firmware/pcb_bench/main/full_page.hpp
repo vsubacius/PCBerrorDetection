@@ -515,7 +515,6 @@ canvas{width:100%;border-radius:10px;background:#eee;margin:6px 0}
 <div class="bar"><div id="pb"></div></div>
 <div id="big" class="big"></div>
 <div id="types"></div>
-<div id="capnote" class="small"></div>
 <canvas id="res" height="10"></canvas>
 <div id="info" class="small"></div>
 <script src="/fullcommon.js"></script>
@@ -526,8 +525,9 @@ let CFG=null,B=null,BI=0,TPL=null,TST=null,S=null,FLD=[],busy=false,action='t',S
 const SECTIONS=[12,8];
 // Demo cap (off by default): the person says which test sheet is under the
 // phone, and the page shows only the N most confident detections, N = that
-// sheet's known number of defects in view. The page says so in plain words
-// and still reports the uncapped count; the chip gets the sheet number, so
+// sheet's known number of defects in view (for the walkthrough video, which
+// says so in its narration). The uncapped count goes to the browser console,
+// and the chip gets the sheet number, so
 // its log (full_region.csv) scores every raw firing against the labels.
 function inView(box){const V=view();return box[0]>=V.x0&&box[2]<=V.x0+V.w&&box[1]>=V.y0&&box[3]<=V.y0+V.h;}
 function fillCap(){
@@ -569,7 +569,7 @@ $('file').onchange=async()=>{
   }catch(e){st('Something went wrong: '+e+'. Please retake the photo.');busy=false;buttons(true);}
 };
 function buttons(on){$('bt').disabled=!on;$('bc').disabled=!on||!TPL;}
-function clear(){$('big').textContent='';$('capnote').textContent='';$('types').textContent='';$('info').textContent='';const c=$('res');c.width=10;c.height=10;}
+function clear(){$('big').textContent='';$('types').textContent='';$('info').textContent='';const c=$('res');c.width=10;c.height=10;}
 async function run(){
   busy=true;buttons(false);clear();
   const W=CFG.warp,M=CFG.margin,c=document.createElement('canvas');c.width=2*W;c.height=W;
@@ -682,7 +682,6 @@ function show(res,secs){
   $('info').textContent='Checked in '+secs.toFixed(0)+' s. The gate skipped '+(total-d.run)+' of '+total+
     ' tiles as matching the template; the int8 classifier ran on '+d.run+'.'+
     (d.loose?' '+d.loose+' firings with no solid difference between the photos were not counted.':'');
-  $('capnote').textContent=d.N<0?'':'Top '+d.N+' of '+d.all+' detections shown.';
   console.log('demo: raw detections '+d.all+', shown '+n+(d.N>=0?' (cap '+d.N+')':''));
 }
 init().catch(e=>st('Could not reach the chip: '+e));

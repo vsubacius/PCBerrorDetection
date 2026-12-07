@@ -343,7 +343,7 @@ def main() -> None:
                 pg.click("#bc")
             fc.value.set_files(str(files[1]))
             pg.wait_for_function("/^Done|Only|not usable|wrong/.test(document.getElementById('st').textContent)", timeout=600000)
-            print("demo:", pg.inner_text("#st"), "|", pg.inner_text("#big"), "|", pg.inner_text("#types"), "|", pg.inner_text("#capnote"), "|", pg.inner_text("#info"))
+            print("demo:", pg.inner_text("#st"), "|", pg.inner_text("#big"), "|", pg.inner_text("#types"), "|", pg.inner_text("#info"))
             pg.screenshot(path=str(out / "demo.png"), full_page=True)
         else:
             pg.wait_for_function("document.getElementById('bd').options.length>0")
