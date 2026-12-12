@@ -1,0 +1,41 @@
+{
+  "teacher_s0": {
+    "model": "teacher",
+    "representation": "C",
+    "loss_kind": "plain",
+    "alpha": 1.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 0,
+    "best_val_macro_ap": 0.9680231785273387,
+    "best_epoch": 15,
+    "epochs_run": 24
+  },
+  "teacher_s1": {
+    "model": "teacher",
+    "representation": "C",
+    "loss_kind": "plain",
+    "alpha": 1.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 1,
+    "best_val_macro_ap": 0.9734987613568512,
+    "best_epoch": 17,
+    "epochs_run": 26
+  },
+  "teacher_s2": {
+    "model": "teacher",
+    "representation": "C",
+    "loss_kind": "plain",
+    "alpha": 1.0,
+    "lam": 1.0,
+    "temperature": 2.0,
+    "use_class_weights": false,
+    "seed": 2,
+    "best_val_macro_ap": 0.9726051562115874,
+    "best_epoch": 16,
+    "epochs_run": 25
+  }
+}
