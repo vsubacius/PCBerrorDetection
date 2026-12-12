@@ -1,0 +1,6 @@
+pc_time,kind,uptime_s,camera,variant,variants,model_flash_bytes,input_mode,dataset,boards,cpu_mhz,gate_threshold,sram_free_min_bytes,psram_free_min_bytes,sram_peak_used_bytes,psram_peak_used_bytes
+2026-12-06 17:09:58,session,3.1,phone,full,5,131888,C,pku,10,240,5,116471,5199376,171976,3189232
+2026-12-06 17:32:20,session,3.1,phone,full,5,131888,C,pku,10,240,5,115631,4765192,172136,3623416
+2026-12-06 18:06:59,session,3.1,phone,full,5,131888,C,pku,10,240,5,115559,4765192,172176,3623416
+2026-12-06 18:27:22,session,3.1,phone,full,5,131888,C,pku,10,240,5,115559,4765192,172176,3623416
+2026-12-06 18:44:17,session,3.1,phone,full,5,131888,C,pku,10,240,5,115119,4765192,172176,3623416
