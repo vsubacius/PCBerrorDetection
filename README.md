@@ -113,10 +113,17 @@ runs/       DeepPCB training runs (config, metrics, best.pt)
 runs_pku/   PKU training runs (the models in the on-chip ablation)
 docs/       measured results and dataset reports
 live/       everything the board produces: results/, captures/, prints/
+dashboard/  local browser dashboard for USB camera preview, serial logs and timing runs
 paper/      workshop-style write-up
 ```
 
 Each folder has its own README with details.
+
+## Local USB dashboard
+
+The [PCB Lab dashboard](dashboard/README.md) is a local browser interface for USB camera
+preview, serial logs, timing runs and CSV/JSON exports. It has its own small set of
+dependencies and needs no training setup.
 
 ## Datasets
 
