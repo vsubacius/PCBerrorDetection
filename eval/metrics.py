@@ -7,7 +7,7 @@ its area predicts that defect's class above threshold. This is deliberately the
 *same* rule the tile labels use, so the metric measures the model rather than
 the grid.
 
-The older rule in ``CLAUDE.md`` -- a tile *fully containing* the defect -- caps
+The older rule in the original project plan -- a tile *fully containing* the defect -- caps
 recall at 95.17% on trainval and 95.89% on test for purely geometric reasons,
 so it is not used here. Under the 0.70 rule the ceiling is 99.93% on trainval
 and **100.00%** on the official test split: all five unreachable defects

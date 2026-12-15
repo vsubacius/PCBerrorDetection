@@ -24,7 +24,7 @@ A defect counts as **found** if a tile holding at least `pos_thresh` (0.70) of i
 predicts that defect's class above threshold — deliberately the *same* rule the tile labels
 use, so the metric measures the model rather than the grid.
 
-The older rule in `CLAUDE.md` (a tile *fully containing* the defect) caps recall at 95.17% on
+The older rule in the original project plan (a tile *fully containing* the defect) caps recall at 95.17% on
 trainval and 95.89% on test for purely geometric reasons, and is not used.
 
 Measured ceilings under the 0.70 rule:
@@ -106,7 +106,7 @@ defect-tile scores and never checked the recall that threshold achieves. When th
 lands on a tie mass at zero — exactly what a 5×5 erosion produces — the reported pair is
 not an operating point the gate can reach.
 
-That is the origin of the wrong claim in `docs/Findings.md`. For `erode2`, `skip@98 = 98.4%`
+That is the origin of a wrong claim in an earlier write-up of this analysis. For `erode2`, `skip@98 = 98.4%`
 and `recall@skip50 = 86.9%` described the **same** threshold of zero; the gate never
 reached 98% recall at all. Measured directly: **15.4% of defect tiles score exactly 0
 under a 5×5 erosion**, versus **0.0% under 3×3**.
