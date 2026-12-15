@@ -9,7 +9,7 @@ Fall 2026). Target hardware: Seeed XIAO ESP32-S3 Sense (ESP32-S3, 8 MB PSRAM, 8 
 1. A test board and its defect-free template are binarized and aligned, then cut into a 5×5
    grid of 160×160 tiles with stride 120 (40 px overlap).
 2. **Stage 1, gate.** A classical gate counts the pixels of `erode3x3(XOR(test, template))`.
-   Tiles under the threshold match their template and exit early.
+   Tiles with 5 or fewer surviving pixels match their template and exit early.
 3. **Stage 2, classifier.** A 61K-parameter depthwise-separable int8 CNN runs only on the
    tiles that pass the gate. It takes the test tile and the XOR tile (input C, 2 channels) and
    gives 6 sigmoid outputs, one per defect class.
@@ -28,22 +28,25 @@ ResNet-18 adapted to 2-channel input.
 
 ## Results
 
-### PC, PKU-Market-PCB validation fold (float32, mean ± std over 3 seeds)
+### PC, PKU-Market-PCB validation fold (float32, mean ± sample std over 3 seeds)
 
 | model | input | macro AP |
 | --- | --- | --- |
-| student, no reference (naive baseline) | A: test only | 0.157 ± 0.034 |
-| student | B: test + template | 0.818 ± 0.026 |
-| student | C: test + XOR | 0.850 ± 0.019 |
-| student + Hinton KD | C | 0.909 ± 0.010 |
-| student + defect-aware KD (ours) | C | 0.908 ± 0.009 |
-| ResNet-18 teacher | C | 0.971 ± 0.002 |
+| student, no reference (naive baseline) | A: test only | 0.157 ± 0.041 |
+| student | B: test + template | 0.818 ± 0.032 |
+| student | C: test + XOR | 0.850 ± 0.023 |
+| student + Hinton KD | C | 0.909 ± 0.012 |
+| student + defect-aware KD (ours) | C | 0.908 ± 0.011 |
+| ResNet-18 teacher | C | 0.971 ± 0.003 |
 
 Source: `runs_pku/summary_*.json`. A reference image is the largest single gain. Both
 distillation losses add about 6 points over the student alone; on validation AP the
 defect-aware loss ties Hinton KD.
 
-### On the chip (XIAO ESP32-S3, 240 MHz, int8, 10 stored boards)
+### On the chip (XIAO ESP32-S3, 240 MHz, int8, 10 stored PKU test boards)
+
+These boards are stored in flash and already aligned, so this is the best case for the gate.
+Source: `live/results/bench_summary.csv`.
 
 | | gate off | gate on |
 | --- | --- | --- |
@@ -51,14 +54,18 @@ defect-aware loss ties Hinton KD.
 | tiles sent to Stage 2 (of 250) | 250 | 15 |
 | defect recall (10 / 11 defects) | 0.91 | 0.91 |
 
-* Chip vs. PC int8: **0 of 1,500** tile decisions differ.
-* Model in flash: 132 KB. Peak internal SRAM: 187 KB.
-* Per-model rows (baseline, input B, no KD, Hinton KD, ours): `live/results/bench_summary.csv`.
+* Chip vs. PC int8, our model: **0 of 1,500** decisions differ (10 boards × 25 tiles × 6 classes).
+* Classifier: 18.4 ms per tile. Model in flash: 131,888 bytes (129 KiB). All five ablation
+  models together: 633,648 bytes.
+* Peak internal SRAM: 187,276 bytes (183 KiB) in this benchmark, and up to 209,128 bytes
+  (204 KiB) in the phone-photo build (`live/results/full_region.csv`).
+* Rows for every model (baseline, input B, no KD, Hinton KD, ours) are in the same CSV.
 
 Photo tests on printed color PKU boards (phone camera → Wi-Fi → chip) are in
 `live/results/` and described in [`firmware/pcb_bench/LIVE_DEMO.md`](firmware/pcb_bench/LIVE_DEMO.md)
 and [`firmware/pcb_bench/FULL_BOARD.md`](firmware/pcb_bench/FULL_BOARD.md).
 
+The full write-up is the final report, [`paper/ECE690D_Final_Report.pdf`](paper/ECE690D_Final_Report.pdf).
 The earlier DeepPCB phase (tile-grid choice, gate analysis, input ablation) is documented in
 [`docs/RESULTS.md`](docs/RESULTS.md).
 
@@ -74,7 +81,8 @@ Build the tile dataset and train:
 ```bash
 python data/pku.py --download --convert            # PKU photos -> aligned binary pairs
 python data/build_tiles.py --dataset pku --split-by board
-python training/run_matrix.py --set input_ablation --out-dir runs_pku
+python training/run_matrix.py --set input_ablation --out-dir runs_pku \
+    --npz data/tiles_pku/pku_tiles_t160_s120.npz
 ```
 
 The teachers and KD runs need a GPU. Open
@@ -84,7 +92,8 @@ GitHub to run the whole matrix.
 Export to ESP-DL (int8) and check accuracy on the PC:
 
 ```bash
-python export/to_espdl.py --in-channels 2 --representation C --weights <run>/best.pt --espdl
+python export/to_espdl.py --in-channels 2 --representation C --weights <run>/best.pt \
+    --npz data/tiles_pku/pku_tiles_t160_s120.npz --espdl
 python export/int8_eval.py --run runs_pku/defect_kd_s0 --onnx export/artifacts/student_c2.onnx
 ```
 
@@ -114,10 +123,10 @@ runs_pku/   PKU training runs (the models in the on-chip ablation)
 docs/       measured results and dataset reports
 live/       everything the board produces: results/, captures/, prints/
 dashboard/  local browser dashboard for USB camera preview, serial logs and timing runs
-paper/      workshop-style write-up
+paper/      final report (PDF)
 ```
 
-Each folder has its own README with details.
+`training/`, `export/`, `firmware/`, `eval/`, `live/` and `dashboard/` each have a README with details.
 
 ## Local USB dashboard
 
