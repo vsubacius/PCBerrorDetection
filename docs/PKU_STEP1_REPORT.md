@@ -1,4 +1,4 @@
-# PKU-Market-PCB — Step 1 inspection (Checkpoint 1)
+# PKU-Market-PCB — Step 1 inspection
 
 > **Superseded in one place.** §5 recommends a global Otsu on the green
 > channel. That holds for nine of the ten boards and fails outright on board
@@ -6,22 +6,22 @@
 > The binarization that ships uses two thresholds; see
 > `PKU_STEP2_REPORT.md` and `data/binarize.py`. Everything else below stands.
 
-Branch `pku-dataset`, tag `deeppcb-v1` on `095f32b`. Nothing is committed yet.
+Branch `pku-dataset`, tag `deeppcb-v1` on `095f32b`.
 Every number below was measured on this machine; the scripts are in `tools/`.
 
 Dataset: [Ironbrotherstyle/PCB-DATASET](https://github.com/Ironbrotherstyle/PCB-DATASET)
 (`a5769f5`), the GitHub mirror of PKU-Market-PCB. The official page gives a Baidu
-Pan link only, which needs an account; the mirror has the layout the brief
+Pan link only, which needs an account; the mirror has the layout the original plan
 describes, including `PCB_USED/`. 3.7 GB on disk, gitignored.
 
 ## Headline
 
-The architecture carries over, but **two of the brief's assumptions are wrong**,
+The architecture carries over, but **two of the original plan's assumptions are wrong**,
 and one of them changes a decision in Step 2:
 
 1. **The binarization channel must be green, not red.** Red separates pads from
    board best (Otsu bimodality 0.90 vs 0.64 for green), which is the criterion
-   the brief names — but five of the six defect classes sit on traces *under the
+   the original plan names — but five of the six defect classes sit on traces *under the
    solder mask*, which red does not see. On red, defect visibility after erosion
    is 0–4.5% for everything except missing_hole. On green it is 87.5–100%.
 2. **PKU pairs are pixel-aligned, with no shift at all.** The test images are the
@@ -73,9 +73,9 @@ resample, not one global factor.
 resolution: `IMAGE_SIZE = 640`, `TileGrid(tile=160, stride=120)`. There is no
 0.5× / 24 px/mm path anywhere in `data/`, `eval/` or `firmware/`.
 
-**DeepPCB's own scale** is not recorded in the dataset, so I measured it off
+**DeepPCB's own scale** is not recorded in the dataset, so it was measured off
 pad geometry: an isolated through-hole pad is ~105 px across with a ~35 px
-hole, i.e. ~2.0 mm and ~0.8 mm, giving **45–52 px/mm**. The brief's ~48 px/mm
+hole, i.e. ~2.0 mm and ~0.8 mm, giving **45–52 px/mm**. The original plan's ~48 px/mm
 is right. (Note: DeepPCB polarity is copper = *black*; `data/deeppcb.py`'s
 docstring says copper is white. Harmless for XOR, but the docstring is wrong.)
 
@@ -113,7 +113,7 @@ This is the quantitative reason not to match DeepPCB's px/mm. A 160 px tile:
 
 At 48 px/mm the biggest shorts cannot fit in any tile, so the 70% rule could
 never label them and defect-level recall would be capped by geometry — the same
-failure Finding 1 in `Findings.md` warns about. At ~22 px/mm the ratio of defect
+failure the DeepPCB tile-grid check guards against. At ~22 px/mm the ratio of defect
 to tile is close to DeepPCB's own. Keep 160/120; change the resample target.
 
 ## 4. Alignment
@@ -142,7 +142,7 @@ Consequences, both worth stating in the paper:
 ## 5. Binarization: channel choice, measured on defect visibility
 
 Otsu bimodality (between-class / total variance) on the 10 templates — the
-brief's criterion, "copper/laminate contrast":
+plan's criterion, "copper/laminate contrast":
 
 | channel | gray | R | G | B |
 | --- | --- | --- | --- | --- |
@@ -182,40 +182,15 @@ of max |test − template| per channel: green 56–62 for every class, red only
 **Recommendation for Step 2:** green channel, and keep binarize-then-XOR as the
 primary path (87.5–100%, same structure as the firmware, no gate rewrite). Carry
 `|diff| > 16` as the measured fallback — it reaches 100% on all six classes at a
-~1.4× higher noise floor. The decision between them belongs at Checkpoint 2,
+~1.4× higher noise floor. The decision between them belongs at Step 2,
 where the gate's skip-rate-vs-recall curve exists.
 
 ## 6. Class mapping
 
 PKU `missing_hole, mouse_bite, open_circuit, short, spur, spurious_copper`;
 DeepPCB `open(1), short(2), mousebite(3), spur(4), spurious copper(5),
-pin-hole(6)`. Five match by name. Agreed with the brief: keep the 6-output head
+pin-hole(6)`. Five match by name. Agreed with the original plan: keep the 6-output head
 and let **slot 6 = missing_hole** in PKU mode, with the class list taken from
 the dataset mode rather than hardcoded. Do not merge missing_hole with pin-hole:
 a pin-hole is a void *in* copper, a missing hole is an undrilled pad, and in
 these photos they look nothing alike.
-
-## 7. State of the repo
-
-- `deeppcb-v1` tags `095f32b`, the newest commit holding DeepPCB results — the
-  tip of the unmerged `claude/lucid-cannon-eyj5yg`, not `main`. `main` has only
-  the Nov-3 merge plus your brief upload.
-- `pku-dataset` branches from `095f32b` with `main` merged in, so it carries the
-  Nov-4 teacher/ablation work *and* the brief.
-- Existing tests on this branch: **197 passed, 8 skipped**, no failures. The
-  remaining skips are environmental: no host C++ compiler (3 gate-parity tests,
-  so firmware↔Python gate parity is unverified on this machine) and no
-  `onnxscript` (2 dynamo-exporter tests); the rest needed the tile dataset.
-- The DeepPCB tile dataset rebuilt cleanly from the pinned clone
-  (`08e98c4`): 1,500 pairs → `data/tiles/deeppcb_tiles_t160_s120.npz`, 53–55%
-  clean tiles per fold, matching the committed numbers.
-- Uncommitted: `.gitignore` (adds `data/PKU-DATASET/`, `data/tiles_pku/`),
-  `tools/*.py` (the six inspection scripts), `eval/figures_pku/*.png`, and this
-  report. No pipeline file has been touched.
-
-## Open question for Checkpoint 1
-
-The scale target. §2 recommends 22.4 px/mm (and *not* DeepPCB's 48), but the
-number that actually matters is what the ESP32 camera sees at the 82 mm stand
-height. If you can capture one frame of a ruler or a 2.54 mm header at that
-height, I will set the resample factor from it instead of from the dataset.

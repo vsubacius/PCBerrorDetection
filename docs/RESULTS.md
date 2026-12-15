@@ -4,11 +4,9 @@ Every number here was measured in this repo and can be regenerated with the comm
 given beside it. Nothing is estimated. Where something is pending or blocked it says so
 rather than being left blank.
 
-**Status:** PC-side float32 results are complete for the control and the input ablation.
-**No on-device numbers exist yet** — the benchmark firmware is written but has never been
-run on hardware, and int8 quantization needs `esp-ppq`, which pins `python >=3.11,<3.13`.
-
-Last updated 2026-11-04.
+**Scope:** this file covers the DeepPCB phase of the project (up to 2026-11-04). The
+final results on PKU-Market-PCB, including the on-chip numbers, are summarised in the
+top-level [`README.md`](../README.md).
 
 ### Run matrix status
 
@@ -43,7 +41,7 @@ reported test ceiling is 100%. Two of the five fall in the seed-0 validation fol
 the five sit within 0.011 of the threshold, so `pos_thresh = 0.66` would make all 10,013
 reachable — the 0.70 value is still **pending team confirmation**.
 
-The older full-containment rule from `CLAUDE.md` caps recall at 95.17% (trainval) and
+The older full-containment rule from the original project plan caps recall at 95.17% (trainval) and
 95.89% (test) for purely geometric reasons and is **not used**.
 
 ### The official test split is not board-disjoint
@@ -72,7 +70,7 @@ Measured on 40 validation boards, at a 98% defect-tile recall target:
 | **3×3 erosion** | **7** | **83.1%** | the classical gate |
 | 5×5 erosion | — | — | **cannot reach 98% at any threshold** (ceiling 91.1%) |
 
-**`Findings.md` is wrong that a 5×5 erosion reaches 98% recall.** Directly measured:
+**An earlier write-up of this analysis was wrong that a 5×5 erosion reaches 98% recall.** Directly measured:
 **15.4% of defect tiles score exactly 0 under a 5×5 erosion**, versus **0.0% under 3×3**. A
 tile scoring 0 only fires under a negative threshold, which fires on every clean tile too,
 so those defects are unrecoverable.

@@ -4,8 +4,8 @@ ESP-IDF projects for the Seeed XIAO ESP32-S3 Sense.
 
 | Project | State |
 | --- | --- |
-| [`pcb_bench/`](pcb_bench/) | benchmark mode — written, **not yet run on hardware** |
-| live demo mode | deferred to ~Nov 29 (see `CLAUDE.md`) |
+| [`pcb_bench/`](pcb_bench/) | benchmark mode — run on the XIAO ESP32-S3 (results in `live/results/bench_summary.csv`) |
+| live demo mode | see [`pcb_bench/LIVE_DEMO.md`](pcb_bench/LIVE_DEMO.md) and [`pcb_bench/FULL_BOARD.md`](pcb_bench/FULL_BOARD.md) |
 
 ## `pcb_bench` — benchmark mode
 

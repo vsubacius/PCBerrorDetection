@@ -1,4 +1,4 @@
-# PKU-Market-PCB — Steps 2 and 3 (Checkpoint 2)
+# PKU-Market-PCB — Steps 2 and 3
 
 Branch `pku-dataset`. DeepPCB results are tagged `deeppcb-v1` (`095f32b`) and
 nothing on that path changed.
@@ -20,7 +20,7 @@ gate are untouched: the converter writes DeepPCB's own on-disk shape, and
 
 ## The result that changed the design
 
-A single global Otsu on green — what Checkpoint 1 recommended — **fails
+A single global Otsu on green — what Step 1 recommended — **fails
 completely on board 08**, and only on board 08. Measured per board on the
 converted tiles, with the classical gate (3×3 erosion, radius 1):
 
@@ -180,13 +180,13 @@ everywhere except inside the annotated boxes, and the clean crops are entirely
 empty (0 surviving pixels), which is the single best evidence that the scale
 factor, the board-to-template pairing and the binarization are all right.
 
-## What I did not do
+## Not done in this step
 
 - **Parity is unverified on this machine.** `tests/test_binarize_parity.py` and
   the three existing gate-parity tests skip here: there is no host C++
   compiler. The firmware binarization is therefore *written* to match and
   *untested* against the Python. Installing MinGW or LLVM would run them.
-- No training. Step 4 is next and needs your go-ahead.
+- No training (that is Step 4).
 - `eval/gate.py`, `tiling.py`, `tile_dataset.py` and `training/` are unchanged;
   `build_tiles.py` and `grid_sweep.py` gained a `--dataset` switch only.
 - Tests: **258 passed, 17 skipped**, no failures. The DeepPCB tile dataset and
