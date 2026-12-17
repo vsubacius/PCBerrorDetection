@@ -4,6 +4,18 @@ A **reference-guided, gated tile cascade with defect-aware distillation** for ba
 inspection on a microcontroller. Course project for ECE 690OD (On-Device ML, UMass Amherst,
 Fall 2026). Target hardware: Seeed XIAO ESP32-S3 Sense (ESP32-S3, 8 MB PSRAM, 8 MB flash).
 
+By Joshua Dai, Vytas Subacius and Sze Nga Wong. The full write-up is the
+[final report](paper/ECE690D_Final_Report.pdf).
+
+![Three stages on one board: the phone photo, the binary copper mask, and the difference from the template with flagged tiles boxed](docs/pipeline.png)
+
+*From left: the phone photo, the copper mask after warping and alignment, and the difference from the
+known-good template with the flagged tiles boxed.*
+
+**In short:** giving the network a known-good reference is what makes this work (macro AP 0.16 to 0.85).
+The gate cuts classification from 539 to 169 ms per stored board. On phone photos of unseen boards the
+system finds 29 of 37 defects, but false alarms rise about sevenfold, mostly from glare and misalignment.
+
 ## How it works
 
 1. A test board and its defect-free template are binarized and aligned, then cut into a 5×5
